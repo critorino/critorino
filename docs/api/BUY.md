@@ -68,7 +68,7 @@ phone, because what it tells the exchange comes from the connection. From a serv
 
 | Call | What it does |
 |---|---|
-| `GET /v1/ramp/status` | `{ "buy": true, "sell": false, "swap": true, "fees": { "buy": "4", "swap": "1" } }`. When `buy` is false, show nothing. `fees` are Critorino's, in percent |
+| `GET /v1/ramp/status` | `{ "buy": true, "sell": false, "swap": true, "fees": { "buy": "2", "swap": "1" } }`. When `buy` is false, show nothing. `fees` are Critorino's, in percent |
 | `GET /v1/ramp/options?fiat=usd` | Accepted currencies and the coins that can be bought |
 | `GET /v1/ramp/quote?fiat=usd&amount=100&to=sol:sol` | Estimate: `receive` with every fee already taken out, `serviceFeePercent` (Critorino's part of them), `min`, `max`, `cardPageDiffers` |
 | `POST /v1/ramp/purchases` | Body `{ fiat, amount, to, address, memo? }`. Returns `{ id, checkoutUrl, receive, status }`. Send the buyer to `checkoutUrl` |

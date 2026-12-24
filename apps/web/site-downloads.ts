@@ -55,6 +55,7 @@ export function downloadSection(repository: string, release: Release | null, sto
       : apk ? row("android", "phone", "Android", "Android asks you to allow installs from your browser the first time. It signs on the phone.", button(apk, "Download for Android"), `${steps("<ol><li>Open the file you downloaded.</li><li>If Android asks, allow your browser to install apps.</li><li>Press Install. Later versions go over this one and keep your wallet.</li></ol>")}${checksum([apk])}`)
       : row("android", "phone", "Android", "Coming to F-Droid, a store that builds apps from their public code.", '<span class="tag">Not published yet</span>'),
     row("server", "code", "Any computer or server", "From the code, with Node 24 and Rust. The same console, checkout and server, to change as you like.", `<a class="button shelf-get" href="${repository}#run-your-own-copy">Read the guide</a>`, steps(`${command(`git clone ${repository}.git &amp;&amp; cd critorino`)}${command("npm ci &amp;&amp; npm run build:web &amp;&amp; npm start")}<p>Then open localhost:3001 in your browser.</p>`)),
+    page && release ? row("woocommerce", "store", "WooCommerce", "A plugin for your store. Customers pay your own wallet and each order moves by itself.", `<a class="button shelf-get" href="${link(`critorino-woocommerce-${release.version}.zip`)}">Get the plugin</a>`, '<p class="shelf-more"><a href="/guides/woocommerce-crypto-payments">How it works, step by step</a></p>') : "",
   ].filter(Boolean);
 
   const heading = page

@@ -156,3 +156,21 @@ test("an address that does not exist answers 404 with a page of its own, never w
     assert.match(await answer.text(), words, path);
   }
 });
+
+test("every page fits in a search result and says what it is", { skip }, () => {
+  const text = (html: string, pattern: RegExp): string => (pattern.exec(html)?.[1] ?? "").replace(/&\w+;/g, "&");
+  for (const [, url] of readFileSync(`${DIST}sitemap.xml`, "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const path = new URL(url!).pathname;
+    const html = readFileSync(`${DIST}${path.endsWith("/") ? `${path.slice(1)}index` : path.slice(1)}.html`, "utf8");
+    const title = text(html, /<title>(.*?)<\/title>/);
+    const description = text(html, /<meta name="description" content="([^"]*)"/);
+    assert.ok(title.length >= 15 && title.length <= 65, `${path}: a title of ${title.length} letters`);
+    assert.ok(description.length >= 70 && description.length <= 165, `${path}: a description of ${description.length} letters`);
+    const graph = Array.from(html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g), (match) => (JSON.parse(match[1]!) as { "@graph": { "@type": string; itemListElement?: { item: string }[] }[] })["@graph"]).flat();
+    const kinds = graph.map((node) => node["@type"]);
+    assert.ok(kinds.includes("Organization") && (kinds.includes("BreadcrumbList") || /^\/(?:\w\w\/)?$/.test(path)), `${path}: ${kinds.join(", ")}`);
+    assert.equal(kinds.includes("WebSite"), path === "/", path);
+    const last = graph.find((node) => node["@type"] === "BreadcrumbList")?.itemListElement?.at(-1)?.item;
+    if (last) assert.equal(last, url);
+  }
+});

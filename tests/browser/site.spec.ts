@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 import { CONSOLE, expect, fits, SITE, test } from "./helpers.ts";
 
-const PAGES = ["/", "/request", "/buy", "/swap", "/docs", "/support", "/shop", "/license", "/download", "/integrations", "/open-source", "/terms", "/privacy", "/guides/accept-usdt", "/guides/ai-app-builders", "/guides/card-payments", "/guides/coinbase-commerce-alternative", "/guides/fees-and-limits", "/guides/get-paid-without-stripe", "/guides/invoice-in-usdc", "/guides/lemon-squeezy-alternative", "/guides/self-hosted-crypto-payments", "/guides/subscriptions-and-credits"];
+const PAGES = ["/", "/request", "/buy", "/swap", "/docs", "/support", "/shop", "/license", "/download", "/integrations", "/open-source", "/terms", "/privacy", "/guides/accept-usdt", "/guides/ai-app-builders", "/guides/card-payments", "/guides/coinbase-commerce-alternative", "/guides/fees-and-limits", "/guides/get-paid-without-stripe", "/guides/invoice-in-usdc", "/guides/lemon-squeezy-alternative", "/guides/self-hosted-crypto-payments", "/guides/subscriptions-and-credits", "/guides/woocommerce-crypto-payments"];
 const ENGLISH = ["/developers", "/docs/agents", "/docs/cards", "/docs/swap", "/api"];
 const every = [...PAGES, ...ENGLISH, ...PAGES.map((path) => `/es${path}`)];
 

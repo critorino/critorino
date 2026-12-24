@@ -39,7 +39,7 @@ From a server, use the [payments API](./HOSTED.md#let-your-users-buy-crypto-or-s
 
 | Call | Purpose |
 |---|---|
-| `GET /v1/ramp/status` | `{ "buy": bool, "sell": false, "swap": bool, "fees": { "buy": "4", "swap": "1" } }`. Check `swap` first. `fees` are Critorino's, in percent |
+| `GET /v1/ramp/status` | `{ "buy": bool, "sell": false, "swap": bool, "fees": { "buy": "2", "swap": "1" } }`. Check `swap` first. `fees` are Critorino's, in percent |
 | `GET /v1/ramp/swap/coins` | Every coin: `id`, `ticker`, `network`, `name`, `memo` (needs a memo or tag) |
 | `GET /v1/ramp/swap/quote?from=&to=&amount=` | `send`, `receive` (an estimate with every fee already taken out), `serviceFeePercent` (Critorino's part of them), `min`, `max` |
 | `POST /v1/ramp/swaps` | Body `from`, `to`, `amount`, `address`, `refund`, optional `memo`. Returns `id`, `deposit`, `depositMemo`, `send`, `receive`, `status` |

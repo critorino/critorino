@@ -1186,3 +1186,24 @@ output.trade-amount[data-empty] {
 .trade-side .notice {
   margin: 0;
 }
+
+/* Questions under a tool: out of the way of whoever comes to use it. */
+
+.tool-faq {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-8);
+}
+
+.tool-faq h2 {
+  font-size: var(--text-display);
+  letter-spacing: var(--track-display);
+}
+
+@media (min-width: 960px) {
+  .tool-faq {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-7);
+    align-items: start;
+  }
+}

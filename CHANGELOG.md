@@ -3,6 +3,13 @@
 Versions follow [semantic versioning](https://semver.org). Until 1.0, a minor version may change how something
 works. Payment links already sent keep working.
 
+## Unreleased
+
+- Card payments count as complete when the card provider took its own fee out of them, instead of showing as underpaid.
+- In a list of payouts, a lost answer no longer makes the next person look doubtful too.
+- The email is asked for on card payments only when the provider needs it from us.
+- The Windows and Linux programs no longer carry the folder names of the computer that built them.
+
 ## 0.1.0
 
 First public version.

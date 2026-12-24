@@ -1,4 +1,5 @@
-import { appendFileSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { appendFileSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 import { marked } from "marked";
@@ -99,11 +100,11 @@ const API_PATH = API ? "/api" : "/docs/hosted-api";
 
 const DOC_PAGES: DocPage[] = [
   { path: "/developers", source: "docs/api/LINKS.md", md: "links", label: "Payment links", summary: "Every field of a payment link, the rules it must follow, and how to confirm a payment in code.", title: "Payment link format: accept crypto with a URL", description: "Build a crypto payment link by hand or in code: fields, rules, examples. No API key and no account. Readable by people and AI assistants.", share: "Critorino payment link format", aside: LLMS_ASIDE },
-  { path: "/integrations", source: "docs/api/INTEGRATIONS.md", md: "integrations", label: "Integrations", summary: "From a plain link to a pay button, an embedded checkout, Shopify, WooCommerce and your own code.", title: "Add crypto payments to Shopify, WooCommerce or any site", description: "Accept crypto on Shopify, WooCommerce, any website or your own code: a link, a pay button, an embedded checkout or a few lines of code. No account, no KYC, money straight to your wallet.", share: "Add crypto payments to any store", aside: '<p class="doc-aside">Every level makes the same payment link. Fields and rules: <a href="/developers">developer page</a>. For AI: <a href="/docs">Markdown files</a>.</p>' },
+  { path: "/integrations", source: "docs/api/INTEGRATIONS.md", md: "integrations", label: "Integrations", summary: "From a plain link to a pay button, an embedded checkout, Shopify, WooCommerce and your own code.", title: "Add crypto payments to Shopify, WooCommerce or any site", description: "Accept crypto on Shopify, WooCommerce, any website or your own code: a link, a pay button, an embedded checkout or an API. No account and no KYC for you.", share: "Add crypto payments to any store", aside: '<p class="doc-aside">Every level makes the same payment link. Fields and rules: <a href="/developers">developer page</a>. For AI: <a href="/docs">Markdown files</a>.</p>' },
   { path: "/docs/agents", source: "docs/api/AGENTS.md", md: "agents", label: "For AI agents", summary: "How an agent adds payments to a project: what to ask for, which option fits, and what to tell the person.", title: "Crypto payments for AI agents: a guide", description: "How an AI agent adds crypto payments to a site or app: what to ask the person, which option fits, how to confirm a payment and what to say about fees and ID.", share: "Critorino for AI agents", aside: LLMS_ASIDE },
   { path: "/open-source", source: "docs/OPEN-SOURCE.md", md: "open-source", label: "Run it yourself", summary: "What the open-source app does, what stays on our servers, and how to host your own copy.", title: "Self-hosted, open-source crypto payments", description: "Run Critorino yourself: watch wallets, request payments, send funds, swap and buy crypto, on your own server or device. MIT licence.", share: "Critorino, open source", aside: LLMS_ASIDE },
   ...(SWAP ? [{ path: "/docs/swap", source: "docs/api/SWAP.md", md: "swap", label: "Swap crypto", summary: "Swap between thousands of coins with no account: the link, the widget, the API and what to tell people first.", title: "Swap crypto API and widget: no account", description: "Swap between thousands of coins and networks to your own wallet with a link, a widget or an API. No account; every fee in the estimate shown first.", share: "Critorino swap: link, widget and API", aside: LLMS_ASIDE }] : []),
-  ...(BUY ? [{ path: "/docs/buy", source: "docs/api/BUY.md", md: "buy", label: "Buy crypto with a card", summary: "Card purchases delivered to the buyer's own wallet: link, widget, API and identity checks.", title: "Buy crypto with a card: link, widget and API", description: "Let people buy Bitcoin, Monero, Solana, USDT and hundreds more with a card, sent to their own wallet. Link, widget and API; the card provider handles identity checks.", share: "Critorino: buy crypto with a card", aside: LLMS_ASIDE }] : []),
+  ...(BUY ? [{ path: "/docs/buy", source: "docs/api/BUY.md", md: "buy", label: "Buy crypto with a card", summary: "Card purchases delivered to the buyer's own wallet: link, widget, API and identity checks.", title: "Buy crypto with a card: link, widget and API", description: "Let people buy Bitcoin, Monero, Solana, USDT and hundreds more with a card, sent to their own wallet: link, widget and API. The card provider checks ID.", share: "Critorino: buy crypto with a card", aside: LLMS_ASIDE }] : []),
   ...(TELEGRAM ? [{ path: "/docs/telegram", source: "docs/TELEGRAM.md", md: "telegram", label: "Telegram bot", summary: "Ask for crypto payments in any chat, get told when they arrive, swap and buy, and what the bot stores.", title: "Accept crypto payments in Telegram", description: "Ask for a crypto payment in any Telegram chat and hear when it arrives. No account, no KYC for sellers, money straight to your own wallet.", share: "Get paid in crypto inside Telegram", aside: LLMS_ASIDE }] : []),
   { path: "/docs/cards", source: "docs/api/CARDS.md", md: "cards", label: "Card payments", summary: "The contract behind the checkout's Card option: quotes, sessions, fees and identity checks.", ...(CARDS ? {} : { status: "Not live yet" }), title: "Card payment service contract", description: "How the Critorino checkout's card option works: quotes, sessions, the single service fee and the customer's identity checks.", share: "Critorino card service contract", aside: LLMS_ASIDE },
   { path: API_PATH, source: "docs/api/HOSTED.md", md: "hosted-api", label: "Hosted API", summary: "Payment watching with webhooks, an events feed and MCP tools, against your own addresses. OpenAPI included.", ...(API ? {} : { status: "In development" }), title: "Crypto payments API: a key with no account, webhooks and MCP", description: "Take crypto and card payments from your app and get a webhook when they arrive. A key needs no account, and the money goes to your own addresses. REST and MCP.", share: "Critorino payments API", aside: '<p class="doc-aside">Machine-readable: <a href="/docs/hosted-openapi.json">OpenAPI</a>. Every guide as Markdown: <a href="/docs">docs</a>.</p>' },
@@ -116,7 +117,7 @@ const DOC_PAGES: DocPage[] = [
 
 /* Documents written in another language. The rest of their page is translated like any other. */
 const OWN_DOCS: DocPage[] = [
-  { path: "/integrations", source: "docs/es/INTEGRATIONS.md", md: "integrations.es", language: "es", title: "Agrega pagos en cripto a Shopify, WooCommerce o cualquier sitio", description: "Acepta cripto en Shopify, WooCommerce, cualquier sitio o tu propio código: un enlace, un botón, el pago insertado o unas líneas de código. Sin cuenta, sin KYC, directo a tu billetera.", share: "Agrega pagos en cripto a cualquier tienda" },
+  { path: "/integrations", source: "docs/es/INTEGRATIONS.md", md: "integrations.es", language: "es", title: "Pagos en cripto en Shopify, WooCommerce o cualquier sitio", description: "Acepta cripto en Shopify, WooCommerce, cualquier sitio o tu propio código: un enlace, un botón, el pago insertado o una API. Sin cuenta ni KYC para ti.", share: "Agrega pagos en cripto a cualquier tienda" },
   { path: "/open-source", source: "docs/es/OPEN-SOURCE.md", md: "open-source.es", language: "es", title: "Pagos en cripto de código abierto, en tu propio servidor", description: "Instala Critorino tú: vigila billeteras, pide pagos, envía fondos, cambia y compra cripto, en tu propio servidor o dispositivo. Licencia MIT.", share: "Critorino en tu propio servidor" },
   ...(TELEGRAM ? [{ path: "/docs/telegram", source: "docs/es/TELEGRAM.md", md: "telegram.es", language: "es", title: "Acepta pagos en cripto en Telegram", description: "Pide un pago en cripto en cualquier chat de Telegram y entérate cuando llegue. Sin cuenta, sin KYC para quien vende, directo a tu billetera.", share: "Cobra en cripto dentro de Telegram" }] : []),
   ...GUIDE_OWN_PAGES,
@@ -220,42 +221,43 @@ function sharePreview(html: string): string {
   return html.replace("</title>", `</title>${missing.map(([name, content]) => `\n  <meta property="${name}" content="${content}" />`).join("")}\n  <meta name="twitter:card" content="summary_large_image" />`);
 }
 
-function jsonLd(html: string, path: string): string {
+const TOOLS: Readonly<Record<string, string>> = { "/request": "Request a payment", "/buy": "Buy crypto", "/swap": "Swap coins" };
+const PAGE_NAMES: Readonly<Record<string, string>> = { "/docs": "Docs", "/support": "Support", "/shop": "My shop", "/license": "License", "/download": "Download", ...TOOLS };
+
+/** What search engines read about a page: what it is, where it sits in the site, and its questions. */
+function jsonLd(html: string, path: string, own?: DocPage): string {
+  const about = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "";
+  const url = `${SITE_URL}${own ? `/${own.language}` : ""}${path}`;
+  const document = own ?? DOC_PAGES.find((page) => page.path === path);
+  const name = PAGE_NAMES[path] ?? (own ? own.title : document?.label ?? document?.title ?? "Critorino");
+  const publisher = { "@id": `${SITE_URL}/#organization` };
+  const organization = {
+    "@type": "Organization", ...publisher, name: "Critorino", url: `${SITE_URL}/`, logo: `${SITE_URL}/icons/icon-512.png`, disambiguatingDescription: NOT_TO_CONFUSE,
+    ...(ACCOUNTS.length ? { sameAs: ACCOUNTS } : {}),
+  };
+  const software = {
+    "@type": "SoftwareApplication", name: "Critorino", url, image: `${SITE_URL}/icons/share.png`, disambiguatingDescription: NOT_TO_CONFUSE, applicationCategory: "FinanceApplication",
+    operatingSystem: path === "/download" ? "Windows, Linux, Android" : "Web", description: path === "/download" ? about : SUMMARY, publisher,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, license: "https://opensource.org/licenses/MIT",
+    ...(path === "/download" && RELEASE ? { softwareVersion: RELEASE.version } : {}), ...(REPO_URL ? { codeRepository: REPO_URL } : {}),
+  };
+  const above = document && path !== "/docs" && !document.source.startsWith("docs/legal/") && !document.source.startsWith("docs/es/") || document?.guide ? [["/docs", "Docs"] as const] : [];
+  const trail = [["/", "Critorino"] as const, ...above, [path, name] as const];
+  const questions = faqFrom(html);
   const graph = [
-    {
-      "@type": "Organization",
-      name: "Critorino",
-      url: `${SITE_URL}/`,
-      logo: `${SITE_URL}/icons/icon-512.png`,
-      disambiguatingDescription: NOT_TO_CONFUSE,
-      ...(ACCOUNTS.length ? { sameAs: ACCOUNTS } : {}),
-    },
-    {
-      "@type": "SoftwareApplication",
-      name: "Critorino",
-      url: `${SITE_URL}/`,
-      image: `${SITE_URL}/icons/share.png`,
-      disambiguatingDescription: NOT_TO_CONFUSE,
-      applicationCategory: "FinanceApplication",
-      operatingSystem: "Web",
-      description: SUMMARY,
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      license: "https://opensource.org/licenses/MIT",
-      ...(REPO_URL ? { codeRepository: REPO_URL } : {}),
-    },
+    organization,
+    // The name Google shows above each result comes from here, and only from the root of the site.
+    ...(path === "/" ? [{ "@type": "WebSite", name: "Critorino", alternateName: new URL(SITE_URL).hostname, url: `${SITE_URL}/`, publisher }] : []),
+    ...(path === "/" || path === "/download" ? [software] : []),
+    ...(path in TOOLS ? [{ "@type": "WebApplication", name, url, description: about, applicationCategory: "FinanceApplication", operatingSystem: "Any", browserRequirements: "Requires JavaScript", publisher }] : []),
     ...(path === "/license" ? [{
-      "@type": "Product",
-      name: "Critorino license",
-      image: `${SITE_URL}/icons/share.png`,
-      description: html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "",
+      "@type": "Product", name: "Critorino license", image: `${SITE_URL}/icons/share.png`, description: about,
       offers: licenseTerms().map(([price, months]) => ({ "@type": "Offer", name: `${months} month${months === 1 ? "" : "s"}`, price: String(price), priceCurrency: "USD", availability: "https://schema.org/InStock", url: `${SITE_URL}/license` })),
     }] : []),
-    {
-      "@type": "FAQPage",
-      mainEntity: faqFrom(html).map(({ name, text }) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })),
-    },
+    ...(path === "/" ? [] : [{ "@type": "BreadcrumbList", itemListElement: trail.map(([to, label], index) => ({ "@type": "ListItem", position: index + 1, name: label, item: `${SITE_URL}${to}` })) }]),
+    ...(questions.length ? [{ "@type": "FAQPage", mainEntity: questions.map(({ name: question, text }) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text } })) }] : []),
   ];
-  return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+  return `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")}</script>`;
 }
 
 /** Guides an assistant needs before it recommends anything, so they are part of the single file. */
@@ -373,6 +375,7 @@ const FOOT_LINKS: [string, [string, string][]][] = [
     ["/developers", "Payment links"],
     ...(API ? ([["/api", "Payments API"]] as [string, string][]) : []),
     ["/docs/agents", "For AI agents"],
+    ...(TELEGRAM ? ([["/docs/telegram", "Telegram guide"]] as [string, string][]) : []),
     ["/docs", "All docs"],
     ["/llms.txt", "llms.txt"],
   ]],
@@ -492,11 +495,27 @@ const filesIn = (code: string, html: string): string => OWN_DOCS.filter((page) =
 const markup = (source: string): string => marked.parse(linkedFor(legalText(readDoc(source), source.startsWith("docs/es/") ? "es" : "en", OPERATOR, LEGAL_UPDATED), false), { async: false }) as string;
 const anchorsOf = (source: string): string[] => Array.from(markup(source).matchAll(/<h2>(.*?)<\/h2>/g), (match) => slug(match[1] ?? ""));
 
-/** Only pages that carry a date say when they changed. */
+/** The day each file last changed, from the history of the code. Empty where there is none, as in a copy without it. */
+const CHANGED: ReadonlyMap<string, string> = (() => {
+  const days = new Map<string, string>();
+  try {
+    const git = (...args: string[]): string => execFileSync("git", args, { cwd: REPOSITORY, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 28 });
+    if (git("rev-parse", "--is-shallow-repository").trim() === "true") return days;
+    let day = "";
+    for (const line of git("log", "--format=day %cs", "--name-only").split("\n")) {
+      if (line.startsWith("day ")) day = line.slice(4);
+      else if (line && !days.has(line)) days.set(line, day);
+    }
+  } catch { /* Not a clone. */ }
+  return days;
+})();
 const lastChange = (path: string): string => {
-  const page = DOC_PAGES.find((entry) => path === entry.path || LANGUAGES.some(({ code }) => path === `/${code}${entry.path}`));
-  const date = page?.guide?.checked ?? (page?.source.startsWith("docs/legal/") ? LEGAL_UPDATED : "");
-  return date && `<lastmod>${date}</lastmod>`;
+  const language = LANGUAGES.find(({ code }) => path === `/${code}/` || path.startsWith(`/${code}/`))?.code;
+  const plain = language ? path.slice(language.length + 1) : path;
+  const page = (language ? OWN_DOCS : DOC_PAGES).find((entry) => entry.path === plain);
+  const name = plain === "/" ? "index" : plain.slice(1);
+  const day = [page?.source ?? "", `apps/web/site/${name}.html`, `apps/web/${name}.html`].map((file) => CHANGED.get(file) ?? "").sort().at(-1) || (page?.guide?.checked ?? "");
+  return day && `<lastmod>${day}</lastmod>`;
 };
 
 /** Every page an assistant can also read as Markdown. Pages with a form answer with the guide to the same thing. */
@@ -546,7 +565,7 @@ const publicSite = (): Plugin => ({
       const source = html.match(/<!--DOCS:([\w/.-]+)-->/)?.[1];
       const rendered = source ? withToc(markup(source), own ? anchorsOf(DOC_PAGES.find((page) => page.path === own.path)?.source ?? "") : []) : { body: "", toc: "" };
       const { stage, body } = docStage(rendered.body, path, own);
-      return sharePreview(html).replace("</title>", `</title>${agentTags(SITE_URL)}`)
+      return sharePreview(html).replace("</title>", () => `</title>${agentTags(SITE_URL)}${path === MISSING || path === "/item" || path === "/pay" ? "" : `\n  ${jsonLd(html, path, own)}`}`)
         .replace("<!--SITE-NAV-->", () => siteNav(path))
         .replace("<!--SITE-LINKS-->", () => navLinks(path))
         .replace("<!--SITE-MENU-->", () => siteMenu(path))
@@ -564,7 +583,6 @@ const publicSite = (): Plugin => ({
         .replace("<!--DOCS-GUIDES-->", () => docsHub(true))
         .replace("<!--DOCS-REFERENCE-->", () => docsHub(false))
         .replace("<!--GUIDE-LINKS-->", guideLinks)
-        .replace("%JSON_LD%", () => jsonLd(html, path))
         .replaceAll("%API_URL%", API_URL)
         .replaceAll("%TELEGRAM%", TELEGRAM)
         .replaceAll("%COMMUNITY%", COMMUNITY)
@@ -631,6 +649,9 @@ const cloudflareRoutes = (site: boolean): Plugin => ({
   },
 });
 
+/** Google cuts titles near here, and shows the name of the site by itself. */
+const TITLE_SHOWN = 60;
+const BRAND_LENGTH = " | Critorino".length;
 const TOOL_PAGES = ["/request", "/buy", "/swap"];
 /** Shown for every address that does not exist, with a 404 status, so search engines never store it as a page. */
 const MISSING = "/404";
@@ -661,13 +682,17 @@ const languages = (mode: string): Plugin => {
       const missing = writeLanguages(out, siteUrl, paths.map((path) => ({
         path,
         file: fileOf(path),
-        ...(site ? { own: Object.fromEntries(OWN_DOCS.filter((page) => page.path === path).map((page) => [page.language ?? "", { file: ownFile(page), texts: [`${page.title} | Critorino`, page.description, page.share] }])) } : {}),
+        ...(site ? { own: Object.fromEntries(OWN_DOCS.filter((page) => page.path === path).map((page) => [page.language ?? "", { file: ownFile(page), texts: [page.title, `${page.title} | Critorino`, page.description, page.share] }])) } : {}),
       })));
       for (const { code } of site ? LANGUAGES : []) {
         const list = resolve(out, code, "docs.html");
         writeFileSync(list, filesIn(code, readFileSync(list, "utf8")));
       }
       rmSync(resolve(out, OWN_FOLDER), { recursive: true, force: true });
+      for (const file of site ? readdirSync(out, { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".html")) : []) {
+        const html = readFileSync(resolve(out, file), "utf8");
+        writeFileSync(resolve(out, file), html.replace(/<title>(.*?) \| Critorino<\/title>/, (whole, title: string) => (title.replace(/&\w+;/g, "&").length + BRAND_LENGTH > TITLE_SHOWN ? `<title>${title}</title>` : whole)));
+      }
       if (missing.length) this.error(`These texts have no translation. Add them to apps/web/languages:\n  ${missing.join("\n  ")}`);
     },
   };

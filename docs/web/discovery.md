@@ -8,7 +8,9 @@ of it: its pages ask not to be indexed, because they repeat the public ones.
 | Address | For | Made from |
 |---|---|---|
 | `/robots.txt` | Everyone. Names the assistants' robots and says search, answers and training are all allowed | `site-agents.ts` |
-| `/sitemap.xml` | Search engines | the list of pages in `vite.config.ts` |
+| `/sitemap.xml` | Search engines | the list of pages in `vite.config.ts`, each with the day its file last changed in Git |
+| Structured data in every page | Search engines | `jsonLd` in `vite.config.ts`: the site's name (home), its place in the site, and its questions |
+| Titles under 60 letters | Search results | the build drops "\| Critorino" from a longer one, because Google shows the site's name by itself |
 | Any page with `Accept: text/markdown` | Coding assistants, which ask for Markdown before HTML | the same documents as the page |
 | `/.well-known/search?q=...` | Agents that look for one thing without reading the whole site | an index of every section, made by the build |
 | `/.well-known/agent-skills/` | Assistants that install skills | `skills/accept-crypto-payments/SKILL.md` |
@@ -42,7 +44,8 @@ CRITORINO_INDEXNOW_KEY=<the same> npm run indexnow -- --send   # tells Bing, Yan
 ```
 
 Make the key once with `openssl rand -hex 16`. It is not a secret: the site publishes it to prove the request is
-yours. Google does not take part. Use URL Inspection in Search Console, then "Request indexing", for each new page.
+yours. Google does not take part. Use URL Inspection in Search Console, then "Request indexing", for each new page: about ten a day.
+Brave takes one address at a time at `search.brave.com/submit-url`.
 
 ## Settings
 

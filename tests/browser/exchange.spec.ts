@@ -124,7 +124,7 @@ test("the console buys for one of the wallet's own addresses, with the same pane
   await expect(page.locator("#buy-quote")).toContainText("About 0.47 BTC.", { timeout: 20_000 });
   await expect(page.locator("#buy-form")).not.toContainText("%", { useInnerText: true });
   await page.locator("#buy-fees summary").click();
-  await expect(page.locator("#buy-lines")).toContainText("Service fee4%");
+  await expect(page.locator("#buy-lines")).toContainText("Service fee2%");
   await fits(page);
   // Balances that arrive meanwhile draw the screen again. The panel somebody opened must stay where it is.
   const gone = page.evaluate(() => new Promise((resolve) => {

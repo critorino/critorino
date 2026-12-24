@@ -83,8 +83,15 @@ export function translatePage(html: string, language: Language, options: PageOpt
   let result = page.html
     .replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (_whole, source: string) => {
       const data = JSON.parse(source) as { "@graph": Record<string, any>[] };
+      const here = (url: string): string => {
+        const to = url.startsWith(siteUrl) ? url.slice(siteUrl.length) : "";
+        return translated.includes(to) ? `${siteUrl}${prefixed(language.code, to)}` : url;
+      };
+      data["@graph"] = data["@graph"].filter((node) => node["@type"] !== "WebSite");
       for (const node of data["@graph"]) {
-        node["inLanguage"] = language.code;
+        if (node["@type"] !== "BreadcrumbList" && node["@type"] !== "Organization") node["inLanguage"] = language.code;
+        if (node["@type"] === "WebApplication") Object.assign(node, { name: say(node["name"] as string), url: here(node["url"] as string) });
+        for (const crumb of (node["itemListElement"] ?? []) as { name: string; item: string }[]) Object.assign(crumb, { name: say(crumb.name), item: here(crumb.item) });
         if (node["description"]) node["description"] = say(node["description"] as string);
         for (const question of (node["mainEntity"] ?? []) as { name: string; acceptedAnswer: { text: string } }[]) {
           question.name = say(question.name);

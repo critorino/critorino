@@ -50,7 +50,7 @@ export const GUIDES: readonly Guide[] = [
       label: "Fees and limits",
       summary: "What each payment costs, the smallest and largest amounts, and what never happens.",
       title: "Fees and limits for crypto and card payments",
-      description: "No Critorino fee on a direct crypto payment. Cards: one service fee, 6% today, plus the provider's 2-5%. What each payment costs and every limit, with a $100 example.",
+      description: "No Critorino fee on a direct crypto payment. Cards: one service fee, 6% today, plus the provider's 2-5%. Every cost and limit, with a $100 example.",
     },
     es: {
       label: "Comisiones y límites",
@@ -88,13 +88,13 @@ export const GUIDES: readonly Guide[] = [
       label: "Get paid without Stripe",
       summary: "Four ways to charge online from Argentina, Chile, Colombia, Peru or Uruguay, with their fees and countries.",
       title: "Get paid online without Stripe in Latin America",
-      description: "Stripe opens accounts only in Brazil and Mexico. Four ways to charge online from Argentina, Chile, Colombia, Peru or Uruguay, with fees and what each one asks for.",
+      description: "Stripe opens accounts only in Brazil and Mexico. Four ways to charge online from Argentina, Chile, Colombia, Peru or Uruguay, with their fees and papers.",
     },
     es: {
       label: "Cobrar sin Stripe",
       summary: "Cuatro formas de cobrar en línea desde Argentina, Chile, Colombia, Perú o Uruguay, con sus comisiones y países.",
-      title: "Cómo cobrar en línea sin Stripe: Colombia, Argentina, Perú, Chile y Uruguay",
-      description: "Stripe solo abre cuentas en Brasil y México. Cuatro formas de cobrar en línea desde Argentina, Chile, Colombia, Perú o Uruguay, con sus comisiones y lo que pide cada una.",
+      title: "Cobrar en línea sin Stripe en Colombia, Argentina, Perú o Chile",
+      description: "Stripe solo abre cuentas en Brasil y México. Cuatro formas de cobrar desde Argentina, Chile, Colombia, Perú o Uruguay, con sus comisiones y requisitos.",
     },
   },
   {
@@ -145,7 +145,7 @@ export const GUIDES: readonly Guide[] = [
     en: {
       label: "Subscriptions and credits in your app",
       summary: "Sell a monthly plan or a pack of credits from an app built with AI, with no server and no secret key.",
-      title: "Charge a subscription or sell credits in your app, with no server",
+      title: "Charge subscriptions or credits in your app, with no server",
       description: "Sell a monthly plan, a pack of credits or a download from any app or page. No server and no secret key, free for your first 10 customers, with a text for your AI.",
     },
     es: {
@@ -170,7 +170,7 @@ export const GUIDES: readonly Guide[] = [
     es: {
       label: "Lemon Squeezy cierra",
       summary: "Las fechas, a dónde mudarte según lo que vendes, y qué puede reemplazar un enlace de pago y qué no.",
-      title: "Lemon Squeezy cierra: a dónde mudarte antes del 31 de marzo de 2027",
+      title: "Lemon Squeezy cierra: a dónde mudarte antes de abril de 2027",
       description: "Lemon Squeezy deja de recibir pagos el 31 de marzo de 2027. Las fechas, a dónde mudarte según lo que vendes, y qué puede reemplazar un enlace de pago y qué no.",
     },
   },
@@ -190,7 +190,7 @@ export const GUIDES: readonly Guide[] = [
       label: "Después de Coinbase Commerce",
       summary: "Cómo se compara un enlace sin custodia con Coinbase Business: quién tiene el dinero, países, identificación y comisiones.",
       title: "Una alternativa a Coinbase Commerce sin custodia",
-      description: "Coinbase Commerce cerró el 31 de marzo de 2026. Cómo se compara un enlace de pago sin custodia con Coinbase Business: quién tiene el dinero, países, verificación y comisiones.",
+      description: "Coinbase Commerce cerró el 31 de marzo de 2026. Un enlace de pago sin custodia frente a Coinbase Business: quién tiene el dinero, países, KYC y comisiones.",
     },
   },
   {
@@ -213,6 +213,26 @@ export const GUIDES: readonly Guide[] = [
     },
   },
   {
+    slug: "woocommerce-crypto-payments",
+    icon: "store",
+    checked: "2026-12-24",
+    action: ["/download#woocommerce", "Get the plugin"],
+    related: ["accept-usdt", "card-payments", "fees-and-limits"],
+    needsApi: true,
+    en: {
+      label: "Crypto on WooCommerce",
+      summary: "A free plugin that sends each payment to your own wallet and moves the order by itself. Setup, limits and refunds.",
+      title: "Accept crypto on WooCommerce, with no KYC for the shop",
+      description: "Take Bitcoin, USDC and USDT in WooCommerce, straight to your own wallet, with a free plugin. Setup in five steps, what it sends, refunds and limits.",
+    },
+    es: {
+      label: "Cripto en WooCommerce",
+      summary: "Un plugin gratis que envía cada pago a tu propia billetera y mueve el pedido solo. Instalación, límites y devoluciones.",
+      title: "Acepta cripto en WooCommerce, sin KYC para la tienda",
+      description: "Recibe Bitcoin, USDC y USDT en WooCommerce, directo a tu billetera, con un plugin gratis. Instalación en cinco pasos, qué envía, devoluciones y límites.",
+    },
+  },
+  {
     slug: "self-hosted-crypto-payments",
     icon: "terminal",
     checked: "2026-12-22",
@@ -221,7 +241,7 @@ export const GUIDES: readonly Guide[] = [
     en: {
       label: "Self-hosted programs compared",
       summary: "BTCPay Server, Bitcart, SHKeeper, DV.net and Critorino: coins, server size, store plugins and when each one fits.",
-      title: "Self-hosted crypto payment software compared: BTCPay and four more",
+      title: "Self-hosted crypto payments compared: BTCPay and four more",
       description: "BTCPay Server, Bitcart, SHKeeper, DV.net and Critorino side by side: coins, server size, store plugins, licences, and which one fits what you sell.",
     },
     es: {

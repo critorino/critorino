@@ -50,7 +50,7 @@ The exchange service decides which countries and people it accepts, and can hold
   swaps need no ID; one that the checks flag may be asked for it.
 - **Buy crypto with a card.** You see the estimate and its fees first, and finish on the card provider's page, which
   may ask for a photo ID or passport, a selfie, proof of address, or a national ID or tax number.
-- **Accept cards.** Off until you turn it on in Settings. You receive USDC on Polygon, minus one service
+- **Accept cards.** Off until you turn it on, with the button under a request or in Settings. You receive USDC on Polygon, minus one service
   fee of 5 to 10%. The card provider may ask your customer for ID, never you.
 
 Paying and being paid in crypto costs nothing beyond the network's own fee.

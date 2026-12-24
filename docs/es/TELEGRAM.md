@@ -51,7 +51,7 @@ El servicio de cambio decide qué países y personas acepta, y puede retener una
 - **Comprar cripto con tarjeta.** Ves primero el estimado y sus comisiones, y terminas en la página del proveedor de tarjetas,
   que puede pedirte un documento con foto o pasaporte, una selfie, un comprobante de domicilio o un número
   de identificación o fiscal.
-- **Aceptar tarjetas.** Desactivado hasta que lo actives en Ajustes. Recibes USDC en Polygon, menos una
+- **Aceptar tarjetas.** Desactivado hasta que lo actives, con el botón bajo un cobro o en Ajustes. Recibes USDC en Polygon, menos una
   comisión de servicio del 5 al 10%. El proveedor puede pedirle un documento a tu cliente, nunca a ti.
 
 Pagar y cobrar en cripto no cuesta nada aparte de la comisión de la red.

@@ -29,6 +29,10 @@
       <div class="stage-copy">
         <h1>Sell with a link, or inside your app</h1>
         <p class="lede">Write what you sell and its price. You get a page that takes the payment and hands over what they bought, and a text that puts it in any app built with AI.</p>
+        <div class="hero-actions">
+          <a class="button button-accent button-go" href="#new-form">Open a shop</a>
+          <a class="button button-ghost" href="#key-form">Sign in</a>
+        </div>
       </div>
     </header>
 
@@ -46,24 +50,25 @@
           </fieldset>
           <div class="shop-actions"><button class="button button-accent button-go" type="submit" id="new-submit">Open my shop</button></div>
           <p class="field-error" id="new-error" role="alert"></p>
-          <p class="hint" id="new-note" aria-live="polite">No email and no password. Your browser solves a small puzzle instead, which takes a few seconds.</p>
+          <p class="hint" id="new-note" aria-live="polite">No email and no form. Your browser solves a small puzzle instead, which takes a few seconds.</p>
           <p class="hint">With a shop you accept the <a href="/terms">terms</a> and the <a href="/data-processing">data processing terms</a>.</p>
         </form>
       </div>
 
       <div class="shop-panel glass ticket">
-        <h2>I already have one</h2>
+        <h2>Come back to your shop</h2>
         <form class="shop-form" id="saved-form" novalidate hidden>
-          <p>Saved on this device: <strong id="saved-name"></strong></p>
-          <label class="field"><span class="label">Password</span><input id="saved-password" type="password" autocomplete="current-password" /></label>
-          <div class="shop-actions"><button class="button button-primary" type="submit" id="saved-submit">Open it</button><button class="button button-quiet" type="button" id="saved-forget">Forget it</button></div>
+          <p>You are signed in on this device: <strong id="saved-name"></strong></p>
+          <div class="shop-actions"><button class="button button-accent button-go" type="submit" id="saved-submit">Go to my shop</button><button class="button button-quiet" type="button" id="saved-forget">Sign out</button></div>
           <p class="field-error" id="saved-error" role="alert"></p>
         </form>
         <form class="shop-form" id="key-form" novalidate>
-          <label class="field"><span class="label">The key of your shop</span><input id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="crt_..." /></label>
-          <div class="shop-actions"><button class="button" type="submit" id="key-submit">Enter</button></div>
+          <input type="text" id="key-user" autocomplete="username" aria-hidden="true" tabindex="-1" class="visually-hidden" />
+          <label class="field"><span class="label">Password of your shop</span><input id="key-input" type="password" autocomplete="current-password" spellcheck="false" /><span class="hint">The long one you got when you opened it. It starts with crt_.</span></label>
+          <label class="check"><input id="key-stay" type="checkbox" /> <span>Keep me signed in on this device</span></label>
+          <div class="shop-actions"><button class="button" type="submit" id="key-submit">Sign in</button></div>
           <p class="field-error" id="key-error" role="alert"></p>
-          <p class="hint">Keys from the payments API work here too: they open the same shop.</p>
+          <p class="hint">Developers: your API key works here too, because it opens the same shop.</p>
         </form>
       </div>
     </section>
@@ -72,10 +77,12 @@
       <header class="shop-top">
         <h1 id="shop-name"></h1>
         <span id="shop-mode"></span>
-        <button class="button button-small" type="button" id="shop-leave" data-icon="lock">Close</button>
+        <button class="button button-small" type="button" id="shop-leave">Sign out</button>
       </header>
-      <nav class="shop-tabs" id="shop-tabs" aria-label="Your shop"></nav>
-      <div id="shop-view"></div>
+      <div class="shop-body">
+        <nav class="shop-tabs" id="shop-tabs" aria-label="Your shop"></nav>
+        <div id="shop-view"></div>
+      </div>
     </section>
 
     <div class="shop-about" id="shop-about">
@@ -95,7 +102,7 @@
       <section aria-labelledby="cost-heading">
         <h2 id="cost-heading">What it costs</h2>
         <p>Selling is free: products, their pages, crypto payments, notices and your own look. If you accept cards, there is a <a href="/guides/card-payments">5-10% service fee</a>, and the card provider may ask your customer for an ID. You are never asked for one.</p>
-        <p>Your first 10 customers with subscriptions or credits are free too. After that, a license covers all of them, and adds a monthly report in your own money and a year of history.</p>
+        <p>Your first 10 customers with subscriptions or credits are free too. After that, a <a href="/license">license</a> covers all of them, and adds a monthly report in your own money and a year of history.</p>
       </section>
     </div>
   </main>

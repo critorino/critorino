@@ -4,6 +4,7 @@ import { test } from "node:test";
 import type { HistoryRow } from "../src/history-types.ts";
 import {
   STATUS,
+  cardFloor,
   invoiceFromPayload,
   invoiceIndices,
   isOpen,
@@ -18,6 +19,7 @@ import {
   worthReading,
   type Invoice,
 } from "../src/invoices.ts";
+import { toAtomic } from "../src/amounts.ts";
 import { createPayload } from "../src/paylink.ts";
 
 const deriveStatus = (...input: Parameters<typeof settle>) => settle(...input).status;
@@ -332,16 +334,26 @@ test("a corrupt stored entry is dropped, not half-loaded", () => {
   assert.equal(normaliseStoredInvoice({ order: 5 }), null);
 });
 
+test("a card payment is complete when the provider took its own fee out of it, and not when the buyer paid less", () => {
+  // What a provider delivered for each card total, seen on its page on 2026-12-24.
+  for (const [charge, delivered] of [["12.00", "10.73"], ["30.00", "28.46"], ["30.00", "27.10"], ["100.00", "96.53"], ["100.00", "93.21"], ["500.00", "470.99"]] as const) {
+    assert.ok(toAtomic(delivered, 6) >= cardFloor(charge), charge);
+  }
+  for (const [charge, less] of [["100.00", "90.00"], ["100.00", "50.00"], ["12.00", "8.00"], ["500.00", "450.00"], ["3.00", "1.40"]] as const) {
+    assert.ok(toAtomic(less, 6) < cardFloor(charge), charge);
+  }
+});
+
 test("a card payout minus the service fee counts as paid, on Polygon only", () => {
   const link = createPayload({ amountUsd: 25, label: "Shop", addresses: { BASE: ADDRESS, POLYGON: ADDRESS }, index: 7, chainEnv: "mainnet", coin: "USDC", network: "BASE", card: "m" });
   const made = invoiceFromPayload(link, { now: CREATED, cardReceives: "23.50" });
   const row = (networkId: string, atomic: string): HistoryRow => ({ txid: "t", direction: "in", asset: "USDC", atomic, decimals: 6, address: ADDRESS, counterparty: "0xsplit", confirmed: true, timestamp: CREATED + 1000, networkId });
   assert.equal(settle(made, { historyRows: [row("POLYGON", "23500000")] }).status, STATUS.PAID);
-  assert.equal(settle(made, { historyRows: [row("POLYGON", "20000000")] }).status, STATUS.UNDERPAID);
+  assert.equal(settle(made, { historyRows: [row("POLYGON", "19000000")] }).status, STATUS.UNDERPAID);
   assert.equal(settle(made, { historyRows: [row("BASE", "23500000")] }).status, STATUS.UNDERPAID);
   const { cardFloor: _floor, ...without } = made;
   assert.equal(settle({ ...without, network: null }, { historyRows: [row("POLYGON", "23500000")] }).status, STATUS.UNDERPAID);
   const paid = settle({ ...made, coin: null, network: null }, { historyRows: [row("POLYGON", "23500000")] });
   assert.deepEqual([paid.status, paid.receivedAtomic, refundFor(made, paid)], [STATUS.PAID, 23_500_000n, null]);
-  assert.equal(normaliseStoredInvoice(JSON.parse(JSON.stringify(made)))?.cardFloor, "22795000");
+  assert.equal(normaliseStoredInvoice(JSON.parse(JSON.stringify(made)))?.cardFloor, "20000000");
 });

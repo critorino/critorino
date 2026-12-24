@@ -31,7 +31,7 @@ export function followSections(): void {
 }
 
 export function copyButtons(): void {
-  document.querySelectorAll<HTMLElement>(".code-card, .shelf-steps .copy-row").forEach((card) => {
+  document.querySelectorAll<HTMLElement>(".code-card, .shelf-steps .copy-row, .check-steps .copy-row").forEach((card) => {
     const [button, code] = [card.querySelector<HTMLButtonElement>(".copy"), card.querySelector<HTMLElement>("code")];
     if (button && code) bindCopy(button, code);
   });

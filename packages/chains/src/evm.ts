@@ -77,7 +77,8 @@ export async function openEvm(rpcUrls: readonly string[], chainId: number): Prom
   for (const url of rpcUrls) {
     const request = new FetchRequest(url);
     request.timeout = ANSWER_TIMEOUT_MS;
-    const provider = new JsonRpcProvider(request, chainId, { staticNetwork: true });
+    // Its memory of a quarter of a second also keeps failures, so after a lost answer the next transfer would seem lost too.
+    const provider = new JsonRpcProvider(request, chainId, { staticNetwork: true, cacheTimeout: -1 });
     try {
       await provider.getBlockNumber();
       return provider;

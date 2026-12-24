@@ -7,13 +7,21 @@ dirección de Polygon. Tú no abres cuenta ni muestras identificación. Tu clien
 
 1. **Elige Tarjeta en tu página de pago.** Ve el total, quién cubre la comisión de servicio y un aviso sobre la
    verificación de identidad.
-2. **Escribe un correo** para el recibo y pasa a la página del proveedor, que lleva el nombre del proveedor.
+2. **Pasa a la página del proveedor de tarjetas.** Lleva el nombre del proveedor y pide un correo para el recibo.
 3. **El proveedor puede verificar quién es.** Eso ocurre antes de que se mueva el dinero.
-4. **Paga.** El proveedor suma su comisión, normalmente del 2% al 5%, y la muestra antes.
+4. **Paga.** El proveedor muestra antes su comisión, normalmente del 2% al 5%. Algunos la suman al total y otros la
+   descuentan de él.
 5. **El USDC llega a tu dirección.** La comisión de servicio se descuenta en el camino, así que nadie te cobra después.
 
 La página muestra entonces "Pago recibido". En un pedido de US$100 recibes US$94.00 si cubres la comisión de servicio. Si la
 cubre tu cliente, se le cobran US$106.39 y tú recibes US$100.00.
+
+Esas cifras son con proveedores que suman su comisión. Cuando el proveedor la descuenta, llega menos. El 24 de diciembre
+de 2026 uno de ellos se quedó con el 3.5% de un pago de US$100 y otro con el 6.8%: de un pedido de US$100 que cubres tú
+recibirías unos US$90.70 o US$87.60. El pago cuenta igual como completo.
+
+Algunos proveedores dejan que el comprador cambie el monto en su página. Si alguien paga menos, el pedido aparece como
+pago incompleto y no se entrega nada. El dinero te llega igual.
 
 ## Qué puede pedir el proveedor
 

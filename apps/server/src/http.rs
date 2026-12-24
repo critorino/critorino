@@ -88,7 +88,7 @@ pub fn iso_time(epoch_ms: u64) -> String {
     format!("{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}.{:03}Z", rest / 3600, rest % 3600 / 60, rest % 60, epoch_ms % 1000)
 }
 
-const SITE_PAGES: [&str; 21] = ["/", "/blocked.json", "/downloads.json", "/api", "/item", "/shop", "/unlock.js", "/developers", "/integrations", "/open-source", "/terms", "/acceptable-use", "/privacy", "/data-processing", "/docs", "/support", "/llms.txt", "/llms-full.txt", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest"];
+const SITE_PAGES: [&str; 23] = ["/", "/blocked.json", "/downloads.json", "/api", "/item", "/shop", "/license", "/download", "/unlock.js", "/developers", "/integrations", "/open-source", "/terms", "/acceptable-use", "/privacy", "/data-processing", "/docs", "/support", "/llms.txt", "/llms-full.txt", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest"];
 
 const LANGUAGES: [&str; 1] = ["es"];
 
@@ -189,6 +189,8 @@ fn static_file(path: &str) -> Option<String> {
         "/support" => "support.html",
         "/item" => "item.html",
         "/shop" => "shop.html",
+        "/license" => "license.html",
+        "/download" => "download.html",
         "/unlock.js" => "unlock.js",
         "/blocked.json" => "blocked.json",
         "/downloads.json" => "downloads.json",
@@ -477,7 +479,7 @@ mod tests {
 
     #[test]
     fn site_mode_adds_only_the_public_pages() {
-        for path in ["/", "/api", "/item", "/shop", "/unlock.js", "/blocked.json", "/developers", "/integrations", "/open-source", "/terms", "/acceptable-use", "/privacy", "/data-processing", "/support", "/llms.txt", "/llms-full.txt", "/robots.txt", "/sitemap.xml"] {
+        for path in ["/", "/api", "/item", "/shop", "/license", "/download", "/unlock.js", "/blocked.json", "/developers", "/integrations", "/open-source", "/terms", "/acceptable-use", "/privacy", "/data-processing", "/support", "/llms.txt", "/llms-full.txt", "/robots.txt", "/sitemap.xml"] {
             assert!(is_checkout_path(path, &Method::GET, true), "{path}");
         }
         for path in ["/.well-known/search", "/.well-known/ai-catalog.json", "/.well-known/agent-skills/index.json", "/.well-known/agent-skills/accept-crypto-payments/SKILL.md", "/0123456789abcdef0123456789abcdef.txt"] {

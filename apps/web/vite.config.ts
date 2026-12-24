@@ -8,7 +8,7 @@ import { addressMark } from "../../packages/core/src/blocked.ts";
 import { PRICE_IDS } from "../../packages/core/src/networks.ts";
 import { alternates, LANGUAGES, languageLink, writeLanguages } from "./languages/index.ts";
 import { agentFiles, agentTags, siteHeaders, type AgentPage } from "./site-agents.ts";
-import { downloadSection, readRelease } from "./site-downloads.ts";
+import { downloadNames, downloadSection, readRelease } from "./site-downloads.ts";
 import { AUTHORITIES, legalText, operatorFrom } from "./site-legal.ts";
 import { GUIDE_OWN_PAGES, GUIDE_PAGES, guideData, guideLinks, relatedGuides, type DocPage } from "./site-guides.ts";
 import { LINKED, LOGO, WORD } from "./src/lib/logo.ts";
@@ -90,7 +90,7 @@ const strip = (html: string, tag: string, keep: boolean): string =>
 /* Parts of pages and guides that exist only when their service or link does, written <!--api-->...<!--/api-->. */
 const optional = (text: string): string => ([
   ["buy", BUY], ["swap", SWAP], ["exchange", BUY || SWAP], ["api", API], ["noapi", !API],
-  ["telegram", TELEGRAM !== ""], ["community", COMMUNITY !== ""], ["domains", DOMAINS], ["payouts", PAYOUTS], ["later", !API || !CARDS],
+  ["telegram", TELEGRAM !== ""], ["community", COMMUNITY !== ""], ["domains", DOMAINS], ["payouts", PAYOUTS], ["later", !API || !CARDS], ["source", REPO_URL !== ""],
 ] as [string, boolean][]).reduce((result, [tag, keep]) => strip(result, tag, keep), text);
 
 const LLMS_ASIDE = '<p class="doc-aside">For AI agents: <a href="/docs">every guide as Markdown</a>, or all of it in <a href="/llms-full.txt">/llms-full.txt</a>.</p>';
@@ -135,7 +135,8 @@ const SITE_PAGES: Record<string, string> = {
   "site/docs.html": "docs.html",
   "site/support.html": "support.html",
   "site/404.html": "404.html",
-  ...(API ? { "site/shop.html": "shop.html" } : {}),
+  ...(API ? { "site/shop.html": "shop.html", "site/license.html": "license.html" } : {}),
+  ...(REPO_URL ? { "site/download.html": "download.html" } : {}),
   ...Object.fromEntries(DOC_PAGES.map((page) => [`site/pages/${pageFile(page.path)}`, pageFile(page.path)])),
   ...Object.fromEntries(OWN_DOCS.map((page) => [`site/pages/${ownFile(page)}`, ownFile(page)])),
 };
@@ -219,7 +220,7 @@ function sharePreview(html: string): string {
   return html.replace("</title>", `</title>${missing.map(([name, content]) => `\n  <meta property="${name}" content="${content}" />`).join("")}\n  <meta name="twitter:card" content="summary_large_image" />`);
 }
 
-function jsonLd(html: string): string {
+function jsonLd(html: string, path: string): string {
   const graph = [
     {
       "@type": "Organization",
@@ -242,6 +243,13 @@ function jsonLd(html: string): string {
       license: "https://opensource.org/licenses/MIT",
       ...(REPO_URL ? { codeRepository: REPO_URL } : {}),
     },
+    ...(path === "/license" ? [{
+      "@type": "Product",
+      name: "Critorino license",
+      image: `${SITE_URL}/icons/share.png`,
+      description: html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "",
+      offers: licenseTerms().map(([price, months]) => ({ "@type": "Offer", name: `${months} month${months === 1 ? "" : "s"}`, price: String(price), priceCurrency: "USD", availability: "https://schema.org/InStock", url: `${SITE_URL}/license` })),
+    }] : []),
     {
       "@type": "FAQPage",
       mainEntity: faqFrom(html).map(({ name, text }) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })),
@@ -284,6 +292,10 @@ function llmsTxt(): string {
     `- [Full reference as plain text](${SITE_URL}/llms-full.txt)`,
     `- [All guides as Markdown](${SITE_URL}/docs): each guide is also a .md file, listed below`,
     `- [Request a payment](${SITE_URL}/request): a form that builds the same link, with QR code and PDF`,
+    ...(API ? [
+      `- [My shop](${SITE_URL}/shop): create products, subscriptions and credits with buttons; no account`,
+      `- [License](${SITE_URL}/license): optional, ${licenseTerms().map(([price, months]) => `$${price} for ${months === 1 ? "1 month" : `${months} months`}`).join(", ")}; one payment, nothing renews; covers more than 10 customers with subscriptions or credits, a monthly report and a year of history`,
+    ] : []),
     "",
     "## Markdown files",
     "",
@@ -292,7 +304,7 @@ function llmsTxt(): string {
     "## Common questions",
     "",
     ...GUIDE_PAGES.map((page) => `- [${page.label}](${SITE_URL}/docs/${page.md}.md): ${page.summary} Checked ${page.guide?.checked}.`),
-    ...(REPO_URL && RELEASE ? ["", "## Programs", "", `- [Windows and Linux programs](${REPO_URL}/releases): the self-hosted console in one file, version ${RELEASE.version}, with checksums`] : []),
+    ...(REPO_URL && RELEASE ? ["", "## Programs", "", `- [Apps for Windows, Linux and Android](${SITE_URL}/download): the console on your own device, version ${RELEASE.version}, with checksums and how to install each`] : []),
     ...(REPO_URL ? ["", "## Optional", "", `- [Source code](${REPO_URL}): MIT licence, self-hosting guide in docs/DEPLOYMENT.md`] : []),
     "",
   ].join("\n").replace("https://<host>", SITE_URL);
@@ -315,8 +327,8 @@ const withToc = (html: string, anchors: readonly string[] = []): { body: string;
 const NAV_LINKS: [string, string][] = [
   ...(BUY ? ([["/buy", "Buy"]] as [string, string][]) : []),
   ...(SWAP ? ([["/swap", "Swap"]] as [string, string][]) : []),
-  API ? ["/shop", "Sell"] : ["/#how-heading", "How it works"],
-  ["/integrations", "Integrations"],
+  ...(API ? ([["/shop", "My shop"], ["/license", "License"]] as [string, string][]) : ([["/#how-heading", "How it works"], ["/integrations", "Integrations"]] as [string, string][])),
+  ...(REPO_URL ? ([["/download", "Download"]] as [string, string][]) : []),
   ...(API ? ([["/api", "API"]] as [string, string][]) : []),
   ["/docs", "Docs"],
   ["/open-source", "Open source"],
@@ -348,10 +360,10 @@ const siteNav = (current: string): string => `<header class="site-nav glass">
 const FOOT_LINKS: [string, [string, string][]][] = [
   ["Use it", [
     ["/request", "Request a payment"],
-    ...(API ? ([["/shop", "Sell products"]] as [string, string][]) : []),
+    ...(API ? ([["/shop", "My shop"], ["/license", "License"]] as [string, string][]) : []),
     ...(BUY ? ([["/buy", "Buy crypto"]] as [string, string][]) : []),
     ...(SWAP ? ([["/swap", "Swap coins"]] as [string, string][]) : []),
-    ...(REPO_URL ? ([["/#download", "Download"]] as [string, string][]) : []),
+    ...(REPO_URL ? ([["/download", "Download"]] as [string, string][]) : []),
     ...(TELEGRAM ? ([[`https://t.me/${TELEGRAM}`, "Telegram bot"]] as [string, string][]) : []),
     ["/support", "Support"],
   ]],
@@ -508,6 +520,21 @@ function agentPages(): AgentPage[] {
   ];
 }
 
+/** The prices and what is free come from the API's own page, so they are written once. */
+const LICENSE_DOC = "docs/api/HOSTED.md";
+function licenseTerms(): (readonly [price: number, months: number])[] {
+  const terms = Array.from(readDoc(LICENSE_DOC).matchAll(/\*\*\$(\d+)\*\* for (\d+)/g), ([, price, months]) => [Number(price), Number(months)] as const);
+  if (terms.length !== 4) throw new Error(`${LICENSE_DOC} no longer says the price of each license.`);
+  return terms;
+}
+const termCards = (): string =>
+  `<ul class="term-list term-offer">${licenseTerms().map(([price, months]) => `<li><a class="term-card" href="/shop#plus-${months}"><span class="term-length">${months === 1 ? "1 month" : `${months} months`}</span><strong class="figure">$${price}</strong>${months > 1 ? `<span class="hint">about $${(price / months).toFixed(2)} a month</span>` : ""}</a></li>`).join("")}</ul>`;
+const licenseTable = (): string => {
+  const table = readDoc(LICENSE_DOC).split("\n## Limits and licenses\n")[1]?.match(/^\|[\s\S]*?\n(?=\n)/m)?.[0];
+  if (!table) throw new Error(`${LICENSE_DOC} no longer compares free and licensed.`);
+  return dressed(marked.parse(table, { async: false }) as string);
+};
+
 const publicSite = (): Plugin => ({
   name: "critorino-site",
   apply: "build",
@@ -525,13 +552,19 @@ const publicSite = (): Plugin => ({
         .replace("<!--SITE-MENU-->", () => siteMenu(path))
         .replace("<!--SITE-FOOT-->", siteFoot)
         .replace("<!--DOWNLOADS-->", () => downloadSection(REPO_URL, RELEASE, FDROID))
+        .replace("<!--DOWNLOAD-PAGE-->", () => downloadSection(REPO_URL, RELEASE, FDROID, true))
+        .replace("%WINDOWS_FILE%", downloadNames(RELEASE).windows)
+        .replace("%LINUX_FILE%", downloadNames(RELEASE).linux)
+        .replace("%REPOSITORY%", REPO_URL)
+        .replace("<!--TERMS-->", termCards)
+        .replace("<!--LICENSE-TABLE-->", licenseTable)
         .replace("<!--DOC-STAGE-->", () => stage)
         .replace(/<!--DOCS:[\w/.-]+-->/, () => sectioned(dressed(path === "/api" ? body.replace(/<td><code>([a-z_]+)<\/code><\/td>(?=\s*<td>[45]\d\d<\/td>)/g, '<td id="$1"><code>$1</code></td>') : body)))
         .replace("<!--TOC-->", () => (own ? rendered.toc.replace("<ol>", "<ol data-own>") : rendered.toc))
         .replace("<!--DOCS-GUIDES-->", () => docsHub(true))
         .replace("<!--DOCS-REFERENCE-->", () => docsHub(false))
         .replace("<!--GUIDE-LINKS-->", guideLinks)
-        .replace("%JSON_LD%", () => jsonLd(html))
+        .replace("%JSON_LD%", () => jsonLd(html, path))
         .replaceAll("%API_URL%", API_URL)
         .replaceAll("%TELEGRAM%", TELEGRAM)
         .replaceAll("%COMMUNITY%", COMMUNITY)
@@ -568,7 +601,7 @@ const publicSite = (): Plugin => ({
     emit("sitemap.xml", [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-      ...["/", "/request", ...(BUY ? ["/buy"] : []), ...(SWAP ? ["/swap"] : []), "/docs", "/support", ...(API ? ["/shop"] : []), ...DOC_PAGES.map((page) => page.path)].flatMap((path) => [path, ...(isTranslated(path) ? LANGUAGES.map(({ code }) => `/${code}${path}`) : [])]).map((path) => `  <url><loc>${SITE_URL}${path}</loc>${lastChange(path)}</url>`),
+      ...["/", "/request", ...(BUY ? ["/buy"] : []), ...(SWAP ? ["/swap"] : []), "/docs", "/support", ...(API ? ["/shop", "/license"] : []), ...(REPO_URL ? ["/download"] : []), ...DOC_PAGES.map((page) => page.path)].flatMap((path) => [path, ...(isTranslated(path) ? LANGUAGES.map(({ code }) => `/${code}${path}`) : [])]).map((path) => `  <url><loc>${SITE_URL}${path}</loc>${lastChange(path)}</url>`),
       "</urlset>",
       "",
     ].join("\n"));
@@ -601,7 +634,9 @@ const cloudflareRoutes = (site: boolean): Plugin => ({
 const TOOL_PAGES = ["/request", "/buy", "/swap"];
 /** Shown for every address that does not exist, with a 404 status, so search engines never store it as a page. */
 const MISSING = "/404";
-const isTranslated = (path: string): boolean => ["/", "/docs", "/support", ...(API ? ["/shop"] : []), ...TOOL_PAGES, ...OWN_DOCS.map((page) => page.path)].includes(path);
+/** Every page written in each language. */
+const OWN_PAGES = ["/", "/docs", "/support", ...(API ? ["/shop", "/license"] : []), ...(REPO_URL ? ["/download"] : []), ...TOOL_PAGES, ...OWN_DOCS.map((page) => page.path)];
+const isTranslated = (path: string): boolean => OWN_PAGES.includes(path);
 
 const languages = (mode: string): Plugin => {
   const site = mode === "site";
@@ -611,7 +646,7 @@ const languages = (mode: string): Plugin => {
     apply: "build",
     writeBundle(options) {
       const out = options.dir ?? "";
-      const paths = site ? ["/", "/docs", "/support", MISSING, ...(API ? ["/shop"] : []), ...TOOL_PAGES, ...OWN_DOCS.map((page) => page.path)] : TOOL_PAGES;
+      const paths = site ? [...OWN_PAGES, MISSING] : TOOL_PAGES;
       const others = site ? DOC_PAGES.map((page) => page.path).filter((path) => !paths.includes(path)) : [];
       const fileOf = (path: string): string => (path === "/" ? "index.html" : pageFile(path));
       for (const path of [...paths, ...others]) {
@@ -644,7 +679,7 @@ const PAGES_BY_MODE: Record<string, Record<string, string>> = {
   development: PAGES,
   app: { index: "index.html", watch: "watch.html", request: "request.html", buy: "buy.html", swap: "swap.html" },
   checkout: { pay: "pay.html", request: "request.html", buy: "buy.html", swap: "swap.html" },
-  site: { home: "site/index.html", docs: "site/docs.html", support: "site/support.html", missing: "site/404.html", ...(API ? { shop: "site/shop.html" } : {}), ...Object.fromEntries(DOC_PAGES.map((page) => [page.path.slice(1).replace("/", "-"), `site/pages/${pageFile(page.path)}`])), ...Object.fromEntries(OWN_DOCS.map((page) => [`own-${page.language}-${page.path.slice(1).replace("/", "-")}`, `site/pages/${ownFile(page)}`])), pay: "pay.html", ...(API ? { item: "item.html" } : {}), request: "request.html", buy: "buy.html", swap: "swap.html" },
+  site: { home: "site/index.html", docs: "site/docs.html", support: "site/support.html", missing: "site/404.html", ...(API ? { shop: "site/shop.html", license: "site/license.html" } : {}), ...(REPO_URL ? { download: "site/download.html" } : {}), ...Object.fromEntries(DOC_PAGES.map((page) => [page.path.slice(1).replace("/", "-"), `site/pages/${pageFile(page.path)}`])), ...Object.fromEntries(OWN_DOCS.map((page) => [`own-${page.language}-${page.path.slice(1).replace("/", "-")}`, `site/pages/${ownFile(page)}`])), pay: "pay.html", ...(API ? { item: "item.html" } : {}), request: "request.html", buy: "buy.html", swap: "swap.html" },
 };
 
 export default defineConfig(({ mode }) => {

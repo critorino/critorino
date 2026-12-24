@@ -59,7 +59,7 @@ export class FakeApi {
       case "PATCH access/{id}": return ok(Object.assign(this.access.find((row) => row["id"] === id)!, { revoked: body["revoked"], paid: !body["revoked"] }));
       case "GET webhooks": return ok({ data: this.webhooks });
       case "POST webhooks": this.webhooks.push({ id: "whk_1", main: false, name: null, events: null, waiting: 0, lastError: null, ...body }); return ok({ secret: "whsec_example" }, 201);
-      case "GET check": return ok({ ready: true, problems: 0, findings: [{ code: "no_notices", level: "advice", found: "", fix: "" }] });
+      case "GET check": return ok({ ready: true, problems: 0, findings: [...(Object.keys(this.pools).length ? [] : [{ code: "no_addresses", level: "advice", found: "", fix: "" }]), { code: "no_notices", level: "advice", found: "", fix: "" }] });
       case "GET license": return ok(this.license);
       case "GET brand": return this.brand ? ok(this.brand) : refuse(404, "no_brand");
       default: return refuse(404, "no_route");

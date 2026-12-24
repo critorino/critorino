@@ -124,10 +124,16 @@ export function isExcess(received: bigint, expected: bigint): boolean {
 }
 
 export const CARD_PAYOUT = Object.freeze({ networkId: "POLYGON", coin: "USDC" });
-const CARD_TOLERANCE_BPS = 300n;
+/** Some card providers take their fee out of the payment instead of adding it. Seen on 2026-12-24: 3.5% to 6.8% of $100, and $2.90 of $30. */
+const PROVIDER_KEEPS_BPS = 900n;
+const PROVIDER_KEEPS_AT_LEAST = 3_500_000n;
 
-export function cardFloor(merchantReceives: string, toleranceBps = CARD_TOLERANCE_BPS): bigint {
-  return (toAtomic(merchantReceives, decimalsFor(CARD_PAYOUT.coin)) * (10_000n - toleranceBps)) / 10_000n;
+/** The least that completes a card payment of this many dollars. */
+export function cardFloor(dollars: string): bigint {
+  const whole = toAtomic(dollars, decimalsFor(CARD_PAYOUT.coin));
+  const share = (whole * PROVIDER_KEEPS_BPS) / 10_000n;
+  const kept = share > PROVIDER_KEEPS_AT_LEAST ? share : PROVIDER_KEEPS_AT_LEAST;
+  return kept * 2n < whole ? whole - kept : whole / 2n;
 }
 
 function decimalsFor(coin: string): number {

@@ -16,7 +16,7 @@ and we handle it for the shop under the [data processing terms](/data-processing
 |---|---|---|---|
 | Open or pay a payment link | Nothing. The order is in the part of the address after `#`, which browsers do not send | We do not need it | We never have it |
 | Make a short link | The order inside it: names, addresses, amounts, items and note | To open the link | Until its deadline, or 24 hours if it has none |
-| Pay with a card | The amounts, the status, a one-time address and the transaction. Your email goes to the card provider and we do not keep it | To follow the payment | 7 days |
+| Pay with a card | The amounts, the status, a one-time address and the transaction. If the card provider needs your email, it goes to them and we do not keep it | To follow the payment | 7 days |
 | Pay with another coin | The coin, the amounts, the status and the transaction | To follow the conversion | 7 days |
 | Buy crypto or swap | The coin, the amounts, the status, the deposit address of a swap and the transaction | To follow it and to help you if it fails | 14 days |
 | Open a support ticket | The topic, the reference, your messages and, if you write it, your email | To answer you | 90 days after the last message |
@@ -43,7 +43,7 @@ These things are saved by your browser and are not sent to us:
   paid, so that it does not ask you to pay twice. It keeps the last 20 links, for up to 30 days. If you prove a payment in Monero, it
   also keeps the two codes of that payment until the network confirms it.
 - **Buy and Swap** remember the one that is open, until it ends.
-- **Your shop** stays open until you close the tab. It saves its key for another day only if you ask for it, locked with a password.
+- **Your shop** stays open until you close the tab. It saves its password for another day only if you ask to stay signed in, encrypted with a key that this browser can use but nobody can copy out of it. Signing out erases both.
 - **What you bought** in a shop is known by a pass, and **your tickets** by a private link. The browser keeps both, and you can copy
   them.
 - **The console and the apps** keep your wallets' public keys, your requests and, only if you choose it, a key that can spend. The
@@ -86,7 +86,7 @@ Telegram sees and keeps these chats under its own privacy policy, and they are n
 
 | Who | What | When |
 |---|---|---|
-| A licensed card provider | The amount and your email, and from your connection the country, the language and the type of browser. On its page it asks you for card and identity data, which we never see | You pay or buy with a card |
+| A licensed card provider | The amount, your email if it needs it from us, and from your connection the country, the language and the type of browser. On its page it asks you for card and identity data, which we never see | You pay or buy with a card |
 | An exchange service | The coins, the amounts, the address that receives them and the one for a refund. Also your IP address, browser, language, time zone and system; from the bot, only the language | You buy, swap or pay with another coin |
 | Public blockchain services | Your IP address and the address that is being read | A page checks a payment |
 | Public price services | Your IP address | Our own prices are not available |

@@ -17,6 +17,10 @@
   gap: var(--space-5);
 }
 
+.shop-gate form {
+  scroll-margin-top: 160px;
+}
+
 .shop-panel {
   display: grid;
   gap: var(--space-4);
@@ -92,17 +96,38 @@ fieldset:disabled .topic-pill {
   margin-left: auto;
 }
 
-/* The tasks stay in reach while a long list scrolls. */
+@media (max-width: 599px) {
+  .shop-top h1 {
+    flex: 1 1 0;
+  }
+
+  #shop-mode {
+    order: 1;
+    flex: 1 0 100%;
+  }
+
+  .shop-tile {
+    padding: var(--space-4);
+  }
+}
+
+/* The sections stay in reach while a long list scrolls: a row on phones, a column with its groups where there is room. */
+.shop-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+}
+
 .shop-tabs {
   position: sticky;
   z-index: 5;
   top: 84px;
   display: flex;
   gap: 2px;
-  margin: var(--space-5) 0;
   padding: 6px;
   border: 1px solid var(--glass-line);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   background: var(--glass-strong);
   box-shadow: var(--shadow-glass);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -115,17 +140,35 @@ fieldset:disabled .topic-pill {
   display: none;
 }
 
-.shop-tabs button {
+.shop-group {
+  display: flex;
   flex: none;
+  gap: 2px;
+}
+
+.shop-group .label {
+  display: none;
+}
+
+.shop-tabs button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
   min-height: var(--target);
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-3);
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: 12px;
   background: none;
   color: var(--text-2);
   font: 600 var(--text-small) / 1 var(--font-ui);
   cursor: pointer;
   transition: background-color var(--motion), color var(--motion);
+}
+
+.shop-tabs button svg {
+  width: 18px;
+  height: 18px;
 }
 
 .shop-tabs button:hover {
@@ -135,6 +178,75 @@ fieldset:disabled .topic-pill {
 .shop-tabs button[aria-current="page"] {
   background: var(--primary-bg);
   color: var(--primary-fg);
+}
+
+.shop-tabs button[aria-current="page"] svg {
+  color: var(--lime);
+}
+
+@media (min-width: 960px) {
+  .shop-body {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .shop-tabs {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .shop-group {
+    display: grid;
+  }
+
+  .shop-group .label {
+    display: block;
+    margin: 0;
+    padding: 0 var(--space-3) var(--space-2);
+  }
+}
+
+.shop-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-4);
+}
+
+.shop-tile {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-5);
+  border-radius: var(--shape-ticket);
+  color: var(--text-2);
+  font: 400 var(--text-small) / 1.45 var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--motion), translate var(--motion);
+}
+
+.shop-tile strong {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+}
+
+.shop-tile .ladder-icon {
+  margin-bottom: var(--space-3);
+  color: var(--text);
+}
+
+.shop-tile:hover {
+  border-color: var(--lime-deep);
+  translate: 0 -2px;
+}
+
+.shop-tile:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .shop-tabs button:focus-visible {

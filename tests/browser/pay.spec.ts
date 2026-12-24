@@ -144,6 +144,19 @@ test("a browser that keeps nothing can still pay", async ({ page, world }) => {
   await expect(page.locator("#done-title")).toHaveText("Payment received", { timeout: 30_000 });
 });
 
+test("the email is asked for only when the chosen way to pay needs it", async ({ page }) => {
+  await page.goto(link("&card=seller", `to=polygon:${SHOP}`));
+  await choose(page, "CARD");
+  await expect(page.locator("#card-email")).toBeVisible();
+  await page.locator("#card-start").click();
+  await expect(page.locator("#card-error")).toContainText("Enter your email address");
+  await page.locator("#card-methods label", { hasText: "PayPal" }).click();
+  await expect(page.locator("#card-email")).toBeHidden();
+  await fits(page);
+  await page.locator("#card-start").click();
+  await page.waitForURL(/card-page\.example/);
+});
+
 test("a card payment on its way outlives the link's deadline, and its page can be opened again", async ({ page, world }) => {
   const due = new Date(Date.now() + 60_000).toISOString();
   await page.goto(link(`&card=seller&expires=${due}`, `to=polygon:${SHOP}`));
@@ -206,7 +219,7 @@ test("a customer who covers the card fee sees how much it is", async ({ page }) 
   await page.goto(link("&card=customer", `to=polygon:${SHOP}`));
   await choose(page, "CARD");
   await expect(page.locator("#card-fees")).toContainText("Includes a 6% service fee.");
-  await expect(page.locator("#card-fees")).toContainText("The seller receives $");
+  await expect(page.locator("#card-fees")).toContainText("The seller receives it as USDC on Polygon.");
 });
 
 test("a card payment states its total and the ID check before leaving, and not what the seller pays for it", async ({ page, world }) => {

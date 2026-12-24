@@ -36,10 +36,15 @@ function renderQuote(context: CardContext, quote: CardQuote): void {
   byId("card-charge").textContent = `$${quote.charge}`;
   // How much the seller pays for a card is between them and the service. The customer needs the figure only when it is in their total.
   const lines = (quote.payer as CardFeePayer) === "c"
-    ? [f("Includes a {percent}% service fee.", { percent: serviceFeePercent(quote) }), f("The seller receives {amount} in USDC on Polygon.", { amount: `$${quote.merchantReceives}` })]
+    ? [f("Includes a {percent}% service fee.", { percent: serviceFeePercent(quote) }), t("The seller receives it as USDC on Polygon.")]
     : [t("The seller covers the service fee.")];
   byId("card-fees").replaceChildren(...lines.map((line) => Object.assign(document.createElement("li"), { textContent: line })));
 }
+
+/** The methods that need an email here. A service that does not say needs it always. */
+let emailFor: ReadonlySet<string> | null = null;
+const needsEmail = (): boolean => emailFor?.has(chosenMethod()) ?? true;
+const showEmail = (): void => { byId("card-email-field").hidden = byId("card-start").hidden || !needsEmail(); };
 
 const deviceOffers = (method: string): boolean => method !== "applepay" || "ApplePaySession" in window;
 
@@ -58,6 +63,8 @@ function renderMethods(context: CardContext, quote: CardQuote): void {
   byId("card-methods").replaceChildren(...buttons);
   const first = byId("card-methods").querySelector<HTMLInputElement>("input:not(:disabled)");
   if (first) first.checked = true;
+  emailFor = quote.methods ? new Set(quote.methods.filter((method) => method.email !== false).map(({ id }) => id)) : null;
+  showEmail();
 }
 
 const chosenMethod = (): string => byId("card-methods").querySelector<HTMLInputElement>("input:checked")?.value ?? "card";
@@ -73,7 +80,8 @@ type Step = "new" | "open" | "none";
 /** What the person can do: start a card payment, or open again the page of one that is not finished. */
 function showStep(step: Step, url = "#"): void {
   byId("card-form").hidden = step === "none";
-  for (const part of ["card-email-field", "card-start"]) byId(part).hidden = step !== "new";
+  byId("card-start").hidden = step !== "new";
+  showEmail();
   const link = byId<HTMLAnchorElement>("card-continue");
   link.hidden = step !== "open";
   link.href = url;
@@ -136,6 +144,7 @@ export async function openCard(context: CardContext): Promise<boolean> {
 }
 
 export function bindCard(current: () => CardContext | null): void {
+  byId("card-methods").addEventListener("change", showEmail);
   byId("card-start").addEventListener("click", async () => {
     const context = current();
     if (!context) return;
@@ -144,7 +153,7 @@ export function bindCard(current: () => CardContext | null): void {
     const button = byId<HTMLButtonElement>("card-start");
     const email = byId<HTMLInputElement>("card-email").value.trim();
     error.textContent = "";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    if (needsEmail() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       error.textContent = t("Enter your email address. The card provider sends your receipt there.");
       return;
     }
@@ -154,7 +163,7 @@ export function bindCard(current: () => CardContext | null): void {
         payout: context.payload.r.POLYGON ?? "",
         amount: cardAmount(context.payload),
         payer: context.payload.w ?? "m",
-        email,
+        ...(needsEmail() ? { email } : {}),
         method: chosenMethod(),
       });
       const card = { id: session.id, url: session.checkoutUrl };

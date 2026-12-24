@@ -45,7 +45,7 @@ function notice(from: Source, news: NewerVersion): HTMLElement {
   actions.className = "row-actions";
   const get = document.createElement("a");
   get.className = "button button-small button-primary";
-  get.href = `${from.site}/#download`;
+  get.href = `${from.site}/download`;
   get.target = "_blank";
   get.rel = "noreferrer";
   get.textContent = `Get version ${news.version}`;

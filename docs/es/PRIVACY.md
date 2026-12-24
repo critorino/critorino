@@ -16,7 +16,7 @@ manejamos por ella según los [términos de tratamiento de datos](/data-processi
 |---|---|---|---|
 | Abres o pagas un enlace de pago | Nada. El pedido va en la parte de la dirección que está después del `#`, que los navegadores no envían | No lo necesitamos | Nunca lo tenemos |
 | Creas un enlace corto | El pedido que lleva: nombres, direcciones, montos, artículos y nota | Para abrir el enlace | Hasta su fecha límite, o 24 horas si no tiene |
-| Pagas con tarjeta | Los montos, el estado, una dirección de un solo uso y la transacción. Tu correo va al proveedor de tarjetas y no lo guardamos | Para seguir el pago | 7 días |
+| Pagas con tarjeta | Los montos, el estado, una dirección de un solo uso y la transacción. Si el proveedor de tarjetas necesita tu correo, va a él y no lo guardamos | Para seguir el pago | 7 días |
 | Pagas con otra moneda | La moneda, los montos, el estado y la transacción | Para seguir la conversión | 7 días |
 | Compras cripto o cambias | La moneda, los montos, el estado, la dirección de depósito de un cambio y la transacción | Para seguirlo y ayudarte si falla | 14 días |
 | Abres un caso de soporte | El tema, la referencia, tus mensajes y, si lo escribes, tu correo | Para responderte | 90 días después del último mensaje |
@@ -43,7 +43,7 @@ Estas cosas las guarda tu navegador y no se nos envían:
   que pagues dos veces. Guarda los últimos 20 enlaces, hasta por 30 días. Si demuestras un pago en Monero, también guarda los dos códigos de
   ese pago hasta que la red lo confirme.
 - **Comprar y Cambiar** recuerdan la operación que está abierta, hasta que termina.
-- **Tu tienda** queda abierta hasta que cierras la pestaña. Guarda su clave para otro día solo si lo pides, bajo una contraseña.
+- **Tu tienda** queda abierta hasta que cierras la pestaña. Guarda su contraseña para otro día solo si pides mantener la sesión abierta, cifrada con una clave que este navegador puede usar pero que nadie puede sacar de él. Al cerrar la sesión se borran las dos.
 - **Lo que compraste** en una tienda se reconoce por un pase, y **tus casos** por un enlace privado. El navegador guarda los dos, y puedes
   copiarlos.
 - **La consola y las apps** guardan las claves públicas de tus billeteras, tus cobros y, solo si lo eliges, una clave que puede gastar. Las
@@ -87,7 +87,7 @@ Telegram ve y conserva esos chats según su propia política de privacidad, y no
 
 | Quién | Qué | Cuándo |
 |---|---|---|
-| Un proveedor de tarjetas con licencia | El monto y tu correo, y de tu conexión el país, el idioma y el tipo de navegador. En su página te pide los datos de la tarjeta y de identidad, que nunca vemos | Pagas o compras con tarjeta |
+| Un proveedor de tarjetas con licencia | El monto, tu correo si lo necesita de nosotros, y de tu conexión el país, el idioma y el tipo de navegador. En su página te pide los datos de la tarjeta y de identidad, que nunca vemos | Pagas o compras con tarjeta |
 | Un servicio de cambio | Las monedas, los montos, la dirección que las recibe y la de reembolso. También tu dirección IP, navegador, idioma, zona horaria y sistema; desde el bot, solo el idioma | Compras, cambias o pagas con otra moneda |
 | Servicios públicos de blockchain | Tu dirección IP y la dirección que se consulta | Una página revisa un pago |
 | Servicios públicos de precios | Tu dirección IP | Nuestros propios precios no están disponibles |

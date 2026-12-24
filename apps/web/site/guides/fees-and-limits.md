@@ -29,6 +29,8 @@ already taken out. Details lists them, Critorino's included, before they start.
 | Card, they cover the fee | $106.39, plus the card provider's fee | $100.00 |
 
 Card sales arrive as USDC on Polygon. These figures use today's 6%; the request page shows the current one when you turn cards on.
+Some card providers take their own fee out of the payment instead of adding it. Then you receive between 3.5% and 7%
+less, and a dollar or more less on small sales ([what we saw](/guides/card-payments#step-by-step)).
 
 ## Who may be asked for ID
 

@@ -51,8 +51,8 @@ export const problem = (): HTMLParagraphElement => h("p", { class: "field-error"
 
 const KNOWN: Record<string, string> = {
   offline: t("The service did not answer. Check your connection and try again."),
-  missing_key: t("That key does not open a shop. Check that you copied all of it."),
-  invalid_key: t("That key does not open a shop. Check that you copied all of it."),
+  missing_key: t("That password does not open a shop. Check that you copied all of it."),
+  invalid_key: t("That password does not open a shop. Check that you copied all of it."),
   rate_limited: t("Too many tries. Wait a minute."),
   webhook_exists: t("That address already gets notices."),
   webhook_limit: t("Five addresses is the most a shop can have. Remove one first."),
@@ -105,12 +105,12 @@ export const tag = (text: string, look = ""): HTMLSpanElement => h("span", { cla
 export const panel = (title: string, ...children: Child[]): HTMLElement => h("section", { class: "shop-panel glass ticket" }, h("h3", {}, title), ...children);
 
 /** Asks before something that cannot be undone. */
-export function confirmed(question: string, detail: string, yes: string): Promise<boolean> {
+export function confirmed(question: string, detail: string, yes: string, no = t("Keep it")): Promise<boolean> {
   return new Promise((done) => {
     const close = (answer: boolean): void => { dialog.close(); dialog.remove(); done(answer); };
     const dialog = h("dialog", { class: "shop-dialog glass ticket", on: { cancel: () => close(false) } },
       h("h3", {}, question), h("p", {}, detail),
-      h("div", { class: "shop-actions" }, button(yes, () => close(true), "button-danger"), button(t("Keep it"), () => close(false))));
+      h("div", { class: "shop-actions" }, button(yes, () => close(true), "button-danger"), button(no, () => close(false))));
     document.body.append(dialog);
     dialog.showModal();
   });

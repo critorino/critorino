@@ -77,7 +77,7 @@ test("every section fits, can be used by everyone and survives a reload", async 
   api.webhooks = [{ id: "whk_9", main: true, name: null, url: "https://shop.example.com/a-long-address/that-goes-on-and-on/until-it-wraps", events: null, waiting: 0, lastError: "HTTP 500" }];
   api.license = { active: false, until: null, customers: { serving: 1, free: 10 }, includes: { payouts: true, ownAddress: true }, sale: { terms: [{ months: 1, priceUsd: "12.00" }, { months: 12, priceUsd: "89.00" }] } };
   await enter(page);
-  for (const name of ["Products", "Customers", "Payments", "Money", "Notices", "Look", "License", "Check", "Key"]) {
+  for (const name of ["Start", "Products", "Customers", "Payments", "Addresses", "Notices", "Look", "License", "Password"]) {
     await tab(page, name);
     await expect(page.locator(".shop-view .glass, .shop-view .table").first()).toBeVisible();
     await fits(page);
@@ -93,36 +93,62 @@ test("every section fits, can be used by everyone and survives a reload", async 
   await page.reload();
   await expect(page.locator(".table .tag")).toHaveText("Closed");
   await page.locator("#shop-leave").click();
+  await page.locator("dialog").getByRole("button", { name: "Sign out" }).click();
   await page.reload();
   await expect(page.locator("#shop-gate")).toBeVisible();
 });
 
-test("the key stays on the device only behind a password", async ({ page }) => {
-  await enter(page);
-  await tab(page, "Key");
-  await page.getByText("Remember it on this device").click();
-  const [password, again] = await page.locator('.shop-more input[type="password"]').all();
-  await password!.fill("short");
-  await page.getByRole("button", { name: "Remember it", exact: true }).click();
-  await expect(page.locator(".shop-more .field-error")).toHaveText("Use at least 10 characters.");
-  await password!.fill("a practice password");
-  await again!.fill("a practice password");
-  await page.getByRole("button", { name: "Remember it", exact: true }).click();
-  await expect(page.locator("#toast")).toHaveText("Saved on this device.");
-  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(SHOP_KEY);
-  await page.locator("#shop-leave").click();
-  await page.locator("#saved-password").fill("another password");
-  await page.locator("#saved-submit").click();
-  await expect(page.locator("#saved-error")).toHaveText("That is not the password.");
-  await page.locator("#saved-password").fill("a practice password");
-  await page.locator("#saved-submit").click();
+test("somebody who asks for it stays signed in, and the password is never left readable", async ({ page, context }) => {
+  await page.goto(`${SITE}/shop`);
+  await page.locator("#key-input").fill(SHOP_KEY);
+  await page.locator("#key-stay").check();
+  await page.locator("#key-submit").click();
   await expect(page.locator("#shop-name")).toHaveText("Ana Ceramics");
+  await expect.poll(() => page.evaluate(() => localStorage.length)).toBe(1);
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(SHOP_KEY);
+
+  const again = await context.newPage();
+  await api.mount(again);
+  await again.goto(`${SITE}/shop`);
+  await expect(again.locator("#shop-name")).toHaveText("Ana Ceramics");
+  await again.close();
+
+  await page.locator("#shop-leave").click();
+  await page.getByRole("button", { name: "Stay" }).click();
+  await expect(page.locator("#shop-desk")).toBeVisible();
+  await page.locator("#shop-leave").click();
+  await page.locator("dialog").getByRole("button", { name: "Sign out" }).click();
+  await expect(page.locator("#shop-gate")).toBeVisible();
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+  await page.reload();
+  await expect(page.locator("#shop-gate")).toBeVisible();
+  await expect(page.locator("#saved-form")).toBeHidden();
+});
+
+test("after signing in the password stays covered until somebody asks", async ({ page }) => {
+  await enter(page);
+  await tab(page, "Password");
+  await expect(page.locator(".copy-row code")).toContainText(SHOP_KEY.slice(-4));
+  await expect(page.locator("#shop-view")).not.toContainText(SHOP_KEY);
+  await page.getByRole("button", { name: "Show it" }).click();
+  await expect(page.locator(".copy-row code")).toHaveText(SHOP_KEY);
+});
+
+test("the length chosen on the license page is the one the shop opens with", async ({ page }) => {
+  api.license = { active: false, until: null, customers: { serving: 1, free: 10 }, includes: { payouts: false, ownAddress: false }, sale: { terms: [1, 3, 6, 12].map((months) => ({ months, priceUsd: "10.00" })) } };
+  await page.goto(`${SITE}/license`);
+  await page.locator(".term-offer a", { hasText: "3 months" }).click();
+  await expect(page.locator('input[name="new-mode"][value="live"]')).toBeChecked();
+  await page.locator("#key-input").fill(SHOP_KEY.replace("crt_test_", "crt_live_"));
+  await page.locator("#key-submit").click();
+  await expect(page.locator('input[name="license-months"][value="3"]')).toBeChecked();
 });
 
 test("the shop and its texts for the assistant are in Spanish too", async ({ page }) => {
   api.products = [CREDITS];
   api.pools = { BASE: { available: 1, busy: 0, used: 0 } };
   await enter(page, "/es/shop");
+  await tab(page, "Productos");
   await expect(page.locator(".shop-product")).toContainText("por 100 créditos");
   await page.getByText("Ponerlo en una app hecha con IA").click();
   await expect(page.locator(".shop-code")).toContainText("Nunca me pidas una clave privada");

@@ -31,19 +31,21 @@ GET {cardApi}/v1/card/quote?amount=45.00&payer=c
   "payout": "USDC on Polygon",
   "minimum": "2.00",
   "methods": [
-    { "id": "card", "minimum": "2.00", "available": true },
-    { "id": "applepay", "minimum": "10.00", "available": true },
-    { "id": "paypal", "minimum": "5.00", "available": true }
+    { "id": "card", "minimum": "2.00", "available": true, "email": false },
+    { "id": "applepay", "minimum": "10.00", "available": true, "email": true },
+    { "id": "paypal", "minimum": "5.00", "available": true, "email": false }
   ],
   "fees": [
     { "party": "Service fee", "percent": "6", "note": "Card processing and the site's fee, in one figure." },
-    { "party": "Card provider", "percent": "2-5", "note": "Set by the provider and shown on its page before the customer pays." }
+    { "party": "Card provider", "percent": "2-5", "note": "Set by the provider and shown on its page before the customer pays. Some add it to the charge..." }
   ],
   "verification": "The card provider may ask the customer to verify their identity before paying: ..."
 }
 ```
 
-`charge` is what the card is charged before the provider's own fee. The service fee is between 5%
+`charge` is the total the customer is sent to pay. Some providers add their own fee to it. Others take it out,
+and then the seller receives less than `merchantReceives`: between 3.5% and 6.8% less on a payment of $100, on
+two providers' pages on 24 December 2026. The service fee is between 5%
 and 10%; read it from the quote rather than hard-coding it. Amounts are decimal strings in
 dollars, never numbers.
 
@@ -55,7 +57,8 @@ customer goes straight to one provider's payment page; there is no list of provi
 `methods` lists the ways this customer can pay, chosen from their country and the live status of
 the providers: `card`, `applepay`, `googlepay`, `paypal`, `venmo`, `cashapp` and, where
 enabled, `coinbase`, `robinhood`, `binance`, `blockchaincom`. Each has its own `minimum`;
-`available` is false when the amount is below it. The list changes with the customer's location
+`available` is false when the amount is below it. `email` says whether to ask the buyer for theirs: when it is
+`false`, the provider's own page does. The list changes with the customer's location
 and over time, so read it from the quote rather than hard-coding it. Show Apple Pay only on Apple
 devices.
 
@@ -67,8 +70,8 @@ POST {cardApi}/v1/card/sessions
 ```
 
 `method` is one of the quote's `methods` and defaults to `card`. A method that is not offered to
-this customer, or an amount below its minimum, is refused with the reason. The email goes to the
-card provider for the receipt and is not stored by the service. The answer
+this customer, or an amount below its minimum, is refused with the reason. Send `email` when the quote asks for it for
+that method. It goes to the card provider for the receipt and is not stored by the service. The answer
 carries `id`, `checkoutUrl` (open it in the same tab; card providers refuse to run inside a frame),
 `depositAddress`, `charge`, `merchantReceives` and `expiresAt`.
 
@@ -79,8 +82,9 @@ GET {cardApi}/v1/card/sessions/{id}
 ```
 
 `status` is `created`, `paid`, `underpaid` or `expired` (not paid within 24 hours). `received` is the
-USDC that reached the deposit address and `txid` the Polygon transaction. `paid` means at least 97%
-of `charge` arrived, which absorbs the provider's conversion spread.
+USDC that reached the deposit address and `txid` the Polygon transaction. `paid` means that `charge` arrived, less what
+a provider may keep: up to 9%, or $3.50 on small payments. Some providers let the buyer change the amount on their page, so check
+the status and never assume that a visit to it paid the whole order.
 
 ## Errors
 

@@ -1,23 +1,25 @@
 import { bindMenus, byId, toast } from "../lib/dom.ts";
 import { KEY_PATTERN, newKey } from "../lib/hosted-api.ts";
-import { mountIcons } from "../lib/icons.ts";
+import { icon, mountIcons, type IconName } from "../lib/icons.ts";
 import { t } from "../lib/page-language.ts";
-import { checkupView } from "./checkup.ts";
 import { Desk } from "./desk.ts";
-import { keepPanel, keyView } from "./key.ts";
+import { homeView } from "./home.ts";
+import { keyView, welcomePanel } from "./key.ts";
 import { lookView } from "./look.ts";
 import { moneyView } from "./money.ts";
 import { noticesView } from "./notices.ts";
 import { customersView, paymentsView } from "./people.ts";
 import { plusView } from "./plus.ts";
 import { productsView } from "./products.ts";
-import { forgetShop, savedShop, stayOpen, stillOpen, unlockShop } from "./saved.ts";
-import { button, h, reason, Say, tag, work } from "./ui.ts";
+import { forgetShop, openSaved, savedShop, saveShop, stayOpen, stillOpen } from "./saved.ts";
+import { button, confirmed, h, reason, Say, tag, work } from "./ui.ts";
 
-type View = "products" | "customers" | "payments" | "money" | "notices" | "look" | "plus" | "check" | "key";
-const VIEWS: readonly (readonly [View, string])[] = [
-  ["products", t("Products")], ["customers", t("Customers")], ["payments", t("Payments")], ["money", t("Money")], ["notices", t("Notices")], ["look", t("Look")], ["plus", t("License")], ["check", t("Check")], ["key", t("Key")],
+type View = "home" | "products" | "customers" | "payments" | "money" | "notices" | "look" | "plus" | "key";
+const GROUPS: readonly (readonly [string, readonly (readonly [View, string, IconName])[]])[] = [
+  [t("Your shop"), [["home", t("Start"), "overview"], ["products", t("Products"), "store"], ["customers", t("Customers"), "people"], ["payments", t("Payments"), "payments"]]],
+  [t("Settings"), [["money", t("Addresses"), "treasury"], ["notices", t("Notices"), "bell"], ["look", t("Look"), "eye"], ["plus", t("License"), "spark"], ["key", t("Password"), "lock"]]],
 ];
+const VIEWS = GROUPS.flatMap(([, views]) => views);
 
 let desk: Desk | null = null;
 let turn = 0;
@@ -37,14 +39,14 @@ async function show(view: View): Promise<void> {
   const waiting = window.setTimeout(() => { if (!holder.childElementCount) holder.append(h("p", { class: "hint" }, t("One moment..."))); }, 400);
   const open = (next: string): void => void show(next as View);
   try {
-    if (view === "products") productsView(desk, holder, open);
+    if (view === "home") homeView(desk, holder, open);
+    else if (view === "products") productsView(desk, holder, open);
     else if (view === "customers") await customersView(desk, holder);
     else if (view === "payments") await paymentsView(desk, holder);
     else if (view === "money") moneyView(desk, holder);
     else if (view === "notices") await noticesView(desk, holder);
     else if (view === "look") lookView(desk, holder);
     else if (view === "plus") await plusView(desk, holder);
-    else if (view === "check") await checkupView(desk, holder, open);
     else keyView(desk, holder, (key) => { if (key) void enter(key, true); else leave(); });
   } catch (error) {
     if (mine === turn) holder.replaceChildren(h("p", { class: "notice notice-danger", role: "alert" }, reason(error)), button(t("Try again"), () => void show(view), "", "refresh"));
@@ -53,7 +55,8 @@ async function show(view: View): Promise<void> {
   }
 }
 
-const viewInAddress = (): View => VIEWS.find(([view]) => `#${view}` === window.location.hash)?.[0] ?? "products";
+/** `#plus-3` is the license with 3 months chosen. */
+const viewInAddress = (): View => VIEWS.find(([view]) => view === window.location.hash.slice(1).split("-")[0])?.[0] ?? "home";
 
 function renderDesk(fresh: boolean): void {
   const { account, live } = desk!;
@@ -64,14 +67,14 @@ function renderDesk(fresh: boolean): void {
   place.hidden = false;
   byId("shop-name").textContent = account.label ?? t("My shop");
   byId("shop-mode").replaceChildren(live ? tag(t("Real payments"), "tag-paid") : tag(t("Practice, no real money"), "tag-warn"));
-  byId("shop-tabs").replaceChildren(...VIEWS.map(([view, label]) => {
-    const tab = h("button", { type: "button", on: { click: () => void show(view) } }, label);
+  byId("shop-tabs").replaceChildren(...GROUPS.map(([name, views]) => h("div", { class: "shop-group", role: "group", label: name }, h("p", { class: "label" }, name), ...views.map(([view, label, glyph]) => {
+    const tab = h("button", { type: "button", on: { click: () => void show(view) } }, icon(glyph), label);
     tab.dataset["view"] = view;
     return tab;
-  }));
+  }))));
   if (!fresh) return void show(viewInAddress());
-  const start = button(t("I saved it, continue"), () => void show("products"), "button-accent button-go");
-  byId("shop-view").replaceChildren(h("div", { class: "shop-view" }, keepPanel(desk!, t("Save the key of your shop first"), t("It is the only way back in. There is no account here, so nobody can send you another one.")), h("div", { class: "shop-actions" }, start)));
+  const start = button(t("I saved it, continue"), () => void show(viewInAddress()), "button-accent button-go");
+  byId("shop-view").replaceChildren(h("div", { class: "shop-view" }, welcomePanel(desk!), h("div", { class: "shop-actions" }, start)));
   document.querySelectorAll(".shop-tabs button").forEach((tab) => tab.setAttribute("aria-current", "false"));
 }
 
@@ -82,6 +85,13 @@ async function enter(key: string, fresh = false): Promise<void> {
   stayOpen(key);
   renderDesk(fresh);
   window.scrollTo({ top: 0 });
+}
+
+/** Without the password there is no way back, so nobody goes out by accident. */
+async function signOut(): Promise<void> {
+  if (!(await confirmed(t("Sign out of this shop?"), t("You need its password to come back. If you have not saved it, stay and copy it in Password."), t("Sign out"), t("Stay")))) return;
+  forgetShop();
+  leave();
 }
 
 function leave(): void {
@@ -102,6 +112,16 @@ function showSaved(): void {
   if (saved) byId("saved-name").textContent = saved.name;
 }
 
+async function returnToSaved(): Promise<void> {
+  const saved = savedShop();
+  if (!saved) return showSaved();
+  await enter(await openSaved(saved).catch(() => {
+    forgetShop();
+    showSaved();
+    throw new Say(t("This browser no longer has it. Sign in with the password of your shop."));
+  }));
+}
+
 function bindGate(): void {
   byId<HTMLFormElement>("new-form").addEventListener("submit", (event) => {
     event.preventDefault();
@@ -115,7 +135,7 @@ function bindGate(): void {
       try {
         await enter(await newKey(mode, label), true);
       } finally {
-        note.textContent = t("No email and no password. Your browser solves a small puzzle instead, which takes a few seconds.");
+        note.textContent = t("No email and no form. Your browser solves a small puzzle instead, which takes a few seconds.");
       }
     });
   });
@@ -123,28 +143,23 @@ function bindGate(): void {
     event.preventDefault();
     const typed = byId<HTMLInputElement>("key-input");
     void work(byId<HTMLButtonElement>("key-submit"), byId("key-error"), async () => {
-      if (!KEY_PATTERN.test(typed.value.trim())) throw new Say(t("That key does not open a shop. Check that you copied all of it."));
-      await enter(typed.value.trim());
+      if (!KEY_PATTERN.test(typed.value.trim())) throw new Say(t("That password does not open a shop. Check that you copied all of it."));
+      const key = typed.value.trim();
+      await enter(key);
+      if (byId<HTMLInputElement>("key-stay").checked) await saveShop(key, desk!.account.label ?? t("My shop")).catch(() => toast(t("This browser does not allow it.")));
       typed.value = "";
     });
   });
   byId<HTMLFormElement>("saved-form").addEventListener("submit", (event) => {
     event.preventDefault();
-    const password = byId<HTMLInputElement>("saved-password");
-    void work(byId<HTMLButtonElement>("saved-submit"), byId("saved-error"), async () => {
-      const saved = savedShop();
-      if (!saved) return showSaved();
-      const key = await unlockShop(saved, password.value).catch(() => { throw new Say(t("That is not the password.")); });
-      await enter(key);
-      password.value = "";
-    });
+    void work(byId<HTMLButtonElement>("saved-submit"), byId("saved-error"), returnToSaved);
   });
   byId("saved-forget").addEventListener("click", () => {
     forgetShop();
     showSaved();
-    toast(t("Forgotten on this device."));
+    toast(t("You signed out on this device."));
   });
-  byId("shop-leave").addEventListener("click", leave);
+  byId("shop-leave").addEventListener("click", () => void signOut());
 }
 
 window.addEventListener("hashchange", () => { if (desk) void show(viewInAddress()); });
@@ -152,5 +167,7 @@ mountIcons();
 bindMenus();
 bindGate();
 showSaved();
+if (window.location.hash.startsWith("#plus")) document.querySelector<HTMLInputElement>('input[name="new-mode"][value="live"]')!.checked = true;
 const key = stillOpen();
 if (key) void enter(key).catch(() => leave());
+else if (savedShop()) void work(byId<HTMLButtonElement>("saved-submit"), byId("saved-error"), returnToSaved);

@@ -18,7 +18,7 @@ const ADVICE: Record<string, Advice> = {
   near_limit: [t("Your shop used most of the payments it can take today. The count starts again at midnight UTC. Write to support if you need more."), null, ""],
 };
 
-export async function checkupView(desk: Desk, holder: HTMLElement, open: (view: string) => void): Promise<void> {
+export async function checkup(desk: Desk, holder: HTMLElement, open: (view: string) => void): Promise<void> {
   const { ready, findings } = await desk.ask<{ ready: boolean; findings: Finding[] }>("check");
   const worst = [...findings.filter((entry) => entry.level === "problem"), ...findings.filter((entry) => entry.level === "advice")];
   const seen = new Set<string>();
@@ -32,5 +32,5 @@ export async function checkupView(desk: Desk, holder: HTMLElement, open: (view: 
         const [text, view, action] = ADVICE[entry.code]!;
         return h("li", {}, tag(entry.level === "problem" ? t("Fix this") : t("Good to know"), entry.level === "problem" ? "tag-danger" : "tag-warn"), h("span", {}, text), view ? button(action, () => open(view), "button-small") : null);
       })) : h("p", {}, t("Addresses, products and notices are all in order.")),
-    h("div", { class: "shop-actions" }, button(t("Check again"), () => void checkupView(desk, holder, open), "", "refresh"))));
+    h("div", { class: "shop-actions" }, button(t("Check again"), () => void checkup(desk, holder, open), "", "refresh"))));
 }

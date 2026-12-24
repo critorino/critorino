@@ -4,7 +4,8 @@
 
 <p align="center">
 <a href="https://critorino.com"><img src="./assets/readme/button-site.png" alt="Open critorino.com" height="44" /></a>&nbsp;
-<a href="https://github.com/critorino/critorino/releases/latest"><img src="./assets/readme/button-download.png" alt="Download the app" height="44" /></a>
+<a href="https://critorino.com/download"><img src="./assets/readme/button-download.png" alt="Download the app" height="44" /></a>&nbsp;
+<a href="https://t.me/CritorinoBot"><img src="./assets/readme/button-telegram.png" alt="Open the Telegram bot" height="44" /></a>
 </p>
 
 <p align="center">

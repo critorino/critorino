@@ -11,6 +11,8 @@ export interface CardMethod {
   id: string;
   minimum: string;
   available: boolean;
+  /** False when the provider asks for the email itself, so nobody writes it twice. */
+  email?: boolean;
 }
 
 export const CARD_METHOD_NAMES: Record<string, string> = {
@@ -43,7 +45,7 @@ export interface CardSessionRequest {
   payout: string;
   amount: string;
   payer: CardFeePayer;
-  email: string;
+  email?: string;
   method?: string;
 }
 

@@ -152,12 +152,13 @@ with crypto as before.
   on the provider's page and the provider converts the payment to USDC, which goes straight to your
   Polygon address. Nobody holds the money in between.
 - **Fees.** One service fee, between 5% and 10% and currently 6%, covers card processing and
-  Critorino. The payment itself splits it off, so nobody invoices you. The card provider adds its
-  own fee, usually 2% to 5%, shown on its page before the customer pays. The checkout shows the
+  Critorino. The payment itself splits it off, so nobody invoices you. The card provider has its
+  own fee, usually 2% to 5%, shown on its page before the customer pays. Some add it to the total and
+  others take it out, and then that much less reaches you. The checkout shows the
   card total and who covers the fee before the customer leaves, with the percentage when it is the
   customer. The card service's quote returns the exact figure (`docs/api/CARDS.md`).
 - **Who pays the fee.** `card=seller` is the default: the customer pays your price and you receive
-  it minus the service fee. `card=customer` raises the card total so you receive your full price.
+  it minus the service fee. `card=customer` raises the card total so that the service fee does not come out of your price.
   A higher total at the last step makes some customers give up, so use it only if you tell them
   before they reach the checkout.
 - **Identity checks fall on the customer, not on you.** The card provider may ask the customer for

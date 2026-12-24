@@ -64,7 +64,7 @@ function productForm(desk: Desk, product: Product | null, done: () => void): HTM
     const accept = rails.value();
     if (!accept.length) throw new Say(t("Pick at least one coin."));
     const card = cards?.value() ?? product?.card ?? "off";
-    if (card !== "off" && !accept.some((rail) => railKey(rail) === "POLYGON:USDC")) throw new Say(t("Card payments arrive as USDC on Polygon. Add an address on Polygon under Money, then pick USDC on Polygon."));
+    if (card !== "off" && !accept.some((rail) => railKey(rail) === "POLYGON:USDC")) throw new Say(t("Card payments arrive as USDC on Polygon. Add an address on Polygon under Addresses, then pick USDC on Polygon."));
     const body = {
       name: name.value.trim(), price: value, description: about.value.trim() || null, image: image.value.trim() || null, delivers: delivers.value.trim() || null, accept, card,
       ...(product ? {} : { kind: kind.value() }), ...(kind.value() === "subscription" ? { months: Number(months.value) } : {}), ...(kind.value() === "credits" ? { credits: Number(credits.value) } : {}),

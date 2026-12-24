@@ -16,6 +16,8 @@ import {
   type SealedVault,
 } from "@critorino/core/vault";
 
+import { withDeviceKeys } from "../lib/device-keys.ts";
+
 export interface WatchKeys {
   evmXpub: string;
   tronXpub: string;
@@ -76,31 +78,7 @@ export function emptyVault(): VaultData {
 }
 
 const VAULT_KEY = "critorino.vault.v2";
-const DB_NAME = "critorino";
-const DB_STORE = "keys";
 const DEVICE_KEY = "vault";
-
-function database(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
-    request.onupgradeneeded = () => request.result.createObjectStore(DB_STORE);
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("IndexedDB is unavailable."));
-  });
-}
-
-async function withStore<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const db = await database();
-  try {
-    return await new Promise<T>((resolve, reject) => {
-      const request = work(db.transaction(DB_STORE, mode).objectStore(DB_STORE));
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error ?? new Error("IndexedDB request failed."));
-    });
-  } finally {
-    db.close();
-  }
-}
 
 export function storedVault(): SealedVault | null {
   const raw = localStorage.getItem(VAULT_KEY);
@@ -141,7 +119,7 @@ export async function openWithPassphrase(passphrase: string): Promise<OpenVault>
 export async function openWithDevice(): Promise<OpenVault> {
   const vault = storedVault();
   if (!vault) throw new Error("There is no vault in this browser.");
-  const key = await withStore<CryptoKey | undefined>("readonly", (store) => store.get(DEVICE_KEY));
+  const key = await withDeviceKeys<CryptoKey | undefined>("readonly", (store) => store.get(DEVICE_KEY));
   if (!key) throw new Error("This browser no longer holds the key for its vault. Restore from a backup file.");
   return { data: parseData(await openWithKey(vault, key)), key, protection: "device", kdf: null };
 }
@@ -163,11 +141,11 @@ export async function createVault(data: VaultData, protection: Protection, passp
   if (protection === "passphrase") {
     const sealed = await sealWithPassphrase(JSON.stringify(data), passphrase);
     localStorage.setItem(VAULT_KEY, JSON.stringify(sealed));
-    await withStore("readwrite", (store) => store.delete(DEVICE_KEY)).catch(() => undefined);
+    await withDeviceKeys("readwrite", (store) => store.delete(DEVICE_KEY)).catch(() => undefined);
     return { data, key: await unlockKey(sealed, passphrase), protection, kdf: sealed.kdf };
   }
   const key = await newDeviceKey();
-  await withStore("readwrite", (store) => store.put(key, DEVICE_KEY));
+  await withDeviceKeys("readwrite", (store) => store.put(key, DEVICE_KEY));
   localStorage.setItem(VAULT_KEY, JSON.stringify(await sealWithKey(JSON.stringify(data), key, "device")));
   return { data, key, protection, kdf: null };
 }
@@ -178,7 +156,7 @@ export async function saveVault(open: OpenVault): Promise<void> {
 
 export async function destroyVault(): Promise<void> {
   localStorage.removeItem(VAULT_KEY);
-  await withStore("readwrite", (store) => store.delete(DEVICE_KEY)).catch(() => undefined);
+  await withDeviceKeys("readwrite", (store) => store.delete(DEVICE_KEY)).catch(() => undefined);
 }
 
 export async function exportBackup(data: VaultData, passphrase: string): Promise<string> {

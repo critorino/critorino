@@ -67,7 +67,7 @@ export function mountPayOptions(host: HTMLElement, options: Options): PayOptions
     const service = api;
     aMoment().then(() => (quoted === key ? cardQuote(service, amount, payer.value as CardFeePayer) : null)).then((quote) => {
       if (!quote || quoted !== key) return;
-      const fee = f("Card total ${total}, you receive ${receive} in USDC after the {fee}% service fee. The card provider may add its own fee and may ask the customer for ID.", { total: quote.charge, receive: quote.merchantReceives, fee: serviceFeePercent(quote) });
+      const fee = f("Card total ${total}. You receive up to ${receive} in USDC after the {fee}% service fee. Some card providers take their own 2-5% out of that. The customer may be asked for ID.", { total: quote.charge, receive: quote.merchantReceives, fee: serviceFeePercent(quote) });
       hint.textContent = payer.value === "c" ? `${fee} ${t("A higher total at the last step makes some customers give up, so tell them about the fee before they reach the checkout.")}` : fee;
     }).catch((error: unknown) => {
       if (quoted === key) say(cardProblem(error));

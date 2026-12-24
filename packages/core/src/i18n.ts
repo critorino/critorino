@@ -275,8 +275,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
       "Total con tarjeta",
     "Card, or Apple Pay, Google Pay or PayPal where available":
       "Tarjeta, o Apple Pay, Google Pay o PayPal donde estén disponibles",
-    "Plus the card provider's own fee, usually 2% to 5%, shown on its page before you pay.":
-      "Más la comisión del proveedor de tarjetas, normalmente del 2 % al 5 %, que verá en su página antes de pagar.",
+    "The card provider shows its own fee, usually 2% to 5%, before you pay. With some it is already inside this total.":
+      "El proveedor de tarjetas muestra su comisión, normalmente del 2 % al 5 %, antes de que pagues. Con algunos ya está incluida en este total.",
     "The card provider may ask you to verify your identity before paying: a photo ID or passport, sometimes a selfie, proof of address, or a national ID or tax number, and may check that your name and billing address match the card. The seller never sees these documents.":
       "El proveedor de tarjetas puede pedirle que verifique su identidad antes de pagar: un documento con foto o pasaporte, a veces una selfie, un comprobante de domicilio o un número de identificación o fiscal, y puede revisar que su nombre y dirección de facturación coincidan con la tarjeta. El vendedor nunca ve estos documentos.",
     "Your email":
@@ -297,8 +297,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
       "Incluye una comisión de servicio del {percent}%.",
     "The seller covers the service fee.":
       "El vendedor paga la comisión de servicio.",
-    "The seller receives {amount} in USDC on Polygon.":
-      "El vendedor recibe {amount} en USDC en Polygon.",
+    "The seller receives it as USDC on Polygon.":
+      "El vendedor lo recibe como USDC en Polygon.",
     "Waiting for the card provider to confirm. This page updates on its own.":
       "Esperando la confirmación del proveedor de tarjetas. Esta página se actualiza sola.",
     "The card provider delivered less than the card total. Our support can check why. Your reference is {id}.":

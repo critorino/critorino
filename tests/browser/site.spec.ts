@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 import { CONSOLE, expect, fits, SITE, test } from "./helpers.ts";
 
-const PAGES = ["/", "/request", "/buy", "/swap", "/docs", "/support", "/shop", "/integrations", "/open-source", "/terms", "/privacy", "/guides/accept-usdt", "/guides/ai-app-builders", "/guides/card-payments", "/guides/coinbase-commerce-alternative", "/guides/fees-and-limits", "/guides/get-paid-without-stripe", "/guides/invoice-in-usdc", "/guides/lemon-squeezy-alternative", "/guides/self-hosted-crypto-payments", "/guides/subscriptions-and-credits"];
+const PAGES = ["/", "/request", "/buy", "/swap", "/docs", "/support", "/shop", "/license", "/download", "/integrations", "/open-source", "/terms", "/privacy", "/guides/accept-usdt", "/guides/ai-app-builders", "/guides/card-payments", "/guides/coinbase-commerce-alternative", "/guides/fees-and-limits", "/guides/get-paid-without-stripe", "/guides/invoice-in-usdc", "/guides/lemon-squeezy-alternative", "/guides/self-hosted-crypto-payments", "/guides/subscriptions-and-credits"];
 const ENGLISH = ["/developers", "/docs/agents", "/docs/cards", "/docs/swap", "/api"];
 const every = [...PAGES, ...ENGLISH, ...PAGES.map((path) => `/es${path}`)];
 
@@ -49,6 +49,52 @@ test("every section is one press away, in a row or behind the menu", async ({ pa
     await menu.getByRole("link", { name: "Guías" }).click();
   }
   await expect(page).toHaveURL(`${SITE}/es/docs`);
+});
+
+test("the opening turns by itself, waits while somebody reads and stays where it is put", async ({ page }) => {
+  await page.clock.install();
+  await page.goto(SITE);
+  const tabs = page.locator(".stage-tabs button");
+  const slides = page.locator(".slide");
+  const chosen = (): Promise<number> => tabs.evaluateAll((list) => list.findIndex((tab) => tab.getAttribute("aria-pressed") === "true"));
+  const finish = (): Promise<void> => page.evaluate(() => document.getAnimations().find((animation) => (animation as CSSAnimation).animationName === "stage-turn")?.finish());
+  expect(await slides.count()).toBe(await tabs.count());
+  await expect(page.locator("h1")).toBeVisible();
+  await finish();
+  await expect.poll(chosen).toBe(1);
+  await expect(slides.nth(1)).toBeVisible();
+  await expect(slides.nth(0)).toBeHidden();
+
+  await tabs.last().click();
+  await expect(slides.last()).toBeVisible();
+  await finish();
+  expect(await chosen()).toBe((await tabs.count()) - 1);
+  await page.locator(".stage-pause").click();
+  await finish();
+  await expect.poll(chosen).toBe(0);
+  await fits(page);
+});
+
+test("the opening holds still for people who ask for less movement", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(SITE);
+  expect(await page.evaluate(() => document.getAnimations().some((animation) => (animation as CSSAnimation).animationName === "stage-turn"))).toBe(false);
+  await expect(page.locator(".stage-pause")).toBeHidden();
+  await page.locator(".stage-tabs button").nth(2).click();
+  await expect(page.locator(".slide").nth(2)).toBeVisible();
+});
+
+test("the downloads and the license are in the menu, and every file has its button", async ({ page }) => {
+  await page.goto(SITE);
+  const menu = page.locator(".site-menu");
+  if (await menu.isVisible()) await menu.getByLabel("Menu").click();
+  const place = (await menu.isVisible()) ? menu : page.locator(".pill-nav");
+  await expect(place.getByRole("link", { name: "My shop" })).toBeVisible();
+  await expect(place.getByRole("link", { name: "License" })).toBeVisible();
+  await place.getByRole("link", { name: "Download" }).click();
+  await expect(page).toHaveURL(`${SITE}/download`);
+  await expect(page.locator(".source-copy .button").first()).toHaveAttribute("href", /^https:\/\/github\.com\//);
+  for (const system of ["windows", "linux", "android", "server"]) await expect(page.locator(`#${system} .button`)).toBeVisible();
 });
 
 test("tables wider than a tablet can be moved with the keyboard", async ({ page }) => {

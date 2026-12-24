@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Download Critorino for Windows, Linux and Android | Critorino</title>
+  <meta name="description" content="Get the open-source app that requests, watches and sends crypto from your own device. For Windows, Linux, Android or your own server, with the code to check it." />
+  <link rel="canonical" href="%SITE_URL%/download" />
+  <meta property="og:url" content="%SITE_URL%/download" />
+  <meta name="theme-color" content="#111510" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/styles/fonts.css" />
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/site.css" />
+  <script type="application/ld+json">%JSON_LD%</script>
+</head>
+<body class="ambient">
+  <!--SITE-NAV-->
+
+  <main>
+    <!--DOWNLOAD-PAGE-->
+
+    <section class="band" aria-labelledby="does-heading">
+      <h2 id="does-heading">What the app does</h2>
+      <ul class="own-grid own-grid-wide">
+        <li class="step-card glass ticket"><span class="ladder-icon" data-icon="treasury"></span><h3>Watch your wallets</h3><p>Every address and balance on eight networks, and what arrives in Monero, from keys that cannot spend.</p></li>
+        <li class="step-card glass ticket"><span class="ladder-icon" data-icon="payments"></span><h3>Request payments</h3><p>Links, QR codes and PDF invoices, each matched to the payment that settles it.</p></li>
+        <li class="step-card glass ticket"><span class="ladder-icon" data-icon="move"></span><h3>Send your money</h3><p>It signs on your device. You type your recovery phrase only to send, or save a key behind a lock.</p></li>
+        <li class="step-card glass ticket"><span class="ladder-icon" data-icon="exchange"></span><h3>Buy and swap</h3><p>Coins with a card, or one coin into another, sent to your own address.</p></li>
+      </ul>
+    </section>
+
+    <section class="band sticky-split" aria-labelledby="check-heading">
+      <div class="sticky-head">
+        <h2 id="check-heading">Check the file first</h2>
+        <p>Each download has a checksum, a long number that changes if anybody touches the file. Work out yours and compare it with the one above and on GitHub.</p>
+      </div>
+      <ol class="check-steps">
+        <li class="step-card glass ticket"><h3>On Windows</h3><p>Open Terminal in the folder where you saved it.</p><div class="copy-row"><code>certutil -hashfile %WINDOWS_FILE% SHA256</code><button class="copy" type="button" aria-label="Copy the command"></button></div></li>
+        <li class="step-card glass ticket"><h3>On Linux</h3><p>From the same folder.</p><div class="copy-row"><code>sha256sum %LINUX_FILE%</code><button class="copy" type="button" aria-label="Copy the command"></button></div></li>
+      </ol>
+    </section>
+
+    <section class="band sticky-split" aria-labelledby="faq-heading">
+      <div class="sticky-head"><h2 id="faq-heading">Before you download</h2></div>
+      <div class="faq">
+        <details><summary>What does it cost?</summary><p>Nothing. The app is free and its code has the MIT licence. Networks charge their own fee when you send, and buying, swapping and card payments have the fees shown on their screens.</p></details>
+        <details><summary>Where are my keys?</summary><p>On your device. The app watches with public keys, which cannot spend. If you save a key to send faster, it is stored encrypted there, and we never receive it.</p></details>
+        <details><summary>Do I need it to get paid?</summary><p>No. The <a href="/request">request page</a> works in any browser. The app adds your balances, your history and sending.</p></details>
+        <details><summary>How do I update it?</summary><p>The app tells you when there is a new version. Download it here again and open it: your wallets and requests stay.</p></details>
+        <details><summary>Is there one for iPhone or Mac?</summary><p>Not yet. This website works in their browser, with nothing to install.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <!--SITE-FOOT-->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/site/main.ts"></script>
+</body>
+</html>

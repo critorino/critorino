@@ -28,44 +28,148 @@
   <!--SITE-NAV-->
 
   <main>
-    <section class="hero-stage scheme-dark" aria-labelledby="hero-heading">
-      <div class="stage-copy">
-        <h1 id="hero-heading">Get paid in crypto with a link.</h1>
-        <p class="lede">No KYC, no account, no approval. The order travels inside the link, the customer's own browser confirms the payment, and the money lands in your wallet.</p>
-        <div class="hero-actions">
-          <a class="button button-accent button-go" href="/request">Request a payment</a>
-          <a class="button button-ghost" href="/developers">See the link format</a>
-        </div>
-        <!--exchange--><p class="hero-extra"><!--buy--><a href="/buy"><span data-icon="card"></span>Buy crypto with a card</a><!--/buy--><!--swap--><a href="/swap"><span data-icon="exchange"></span>Swap coins</a><!--/swap--></p><!--/exchange-->
+    <section class="hero-stage scheme-dark" id="stage" aria-label="What you can do with Critorino">
+      <div class="slides">
+        <article class="slide is-on">
+          <div class="stage-copy">
+            <h1>Get paid in crypto with a link.</h1>
+            <p class="lede">No KYC, no account, no approval. The order travels inside the link, the customer's own browser confirms the payment, and the money lands in your wallet.</p>
+            <div class="hero-actions">
+              <a class="button button-accent button-go" href="/request">Request a payment</a>
+              <a class="button button-ghost" href="/developers">See the link format</a>
+            </div>
+          </div>
+        <figure class="collage" aria-label="Example of the checkout a customer sees">
+          <div class="piece piece-order scheme-light">
+            <div class="order">
+              <p class="order-label">Ana Ceramics</p>
+              <p class="order-title">Two glazed mugs</p>
+              <p class="order-amount figure">$45.00</p>
+            </div>
+            <table class="order-lines">
+              <tbody>
+                <tr><th scope="row">Glazed mug &times; 2</th><td class="num figure">$40.00</td></tr>
+                <tr><th scope="row">Shipping</th><td class="num figure">$7.50</td></tr>
+                <tr><th scope="row">Discount</th><td class="num figure">-$2.50</td></tr>
+              </tbody>
+              <tfoot><tr><th scope="row">Total</th><td class="num figure">$45.00</td></tr></tfoot>
+            </table>
+          </div>
+          <div class="piece piece-qr glass">
+            <div class="frame site-qr" id="site-qr" aria-hidden="true"></div>
+            <p>Scan to open the request page on your phone</p>
+          </div>
+          <div class="piece piece-status">
+            <p class="status-chip glass status-watch"><span class="beacon"></span>Watching Base for 45.00 USDC</p>
+            <p class="status-chip status-paid scheme-light"><span class="tag tag-paid">Paid</span> 45.00 USDC on Base</p>
+          </div>
+          <p class="piece piece-link glass"><code>/pay#to=base:0x927F...eADA&amp;amount=45</code></p>
+          <figcaption>Example. Prices are converted in the customer's browser when they open the link.</figcaption>
+        </figure>
+        </article>
+
+        <!--api--><article class="slide">
+          <div class="stage-copy">
+            <h2>Sell subscriptions, credits and downloads.</h2>
+            <p class="lede">Write what you sell and its price. You get a page that takes the payment, hands over what they bought and remembers who paid.</p>
+            <div class="hero-actions">
+              <a class="button button-accent button-go" href="/shop">Open my shop</a>
+              <a class="button button-ghost" href="/guides/subscriptions-and-credits">How it works</a>
+            </div>
+          </div>
+          <figure class="collage collage-sell" aria-label="Example of three products">
+            <div class="piece piece-a scheme-light"><span class="tag tag-paid">Active</span><b>Monthly plan</b><span class="sell-price figure">$9.00</span></div>
+            <div class="piece piece-b scheme-light"><span class="tag tag-paid">Active</span><b>Image credits</b><span class="sell-price figure">$5.00</span><span>62 of 100 left</span></div>
+            <div class="piece piece-c glass"><span class="tag tag-live">Waiting for the payment</span><b>Recipe book, PDF</b><span class="sell-price figure">$12.00</span></div>
+            <figcaption>Example</figcaption>
+          </figure>
+        </article><!--/api-->
+
+        <!--exchange--><article class="slide">
+          <div class="stage-copy">
+            <h2>Buy crypto with a card, or swap it.</h2>
+            <p class="lede">Give the address where you want it and see the amount before you pay. You open no account here. The card provider checks your ID; most swaps need none.</p>
+            <div class="hero-actions">
+              <!--buy--><a class="button button-accent button-go" href="/buy">Buy crypto</a><!--/buy-->
+              <!--swap--><a class="button button-ghost" href="/swap">Swap coins</a><!--/swap-->
+            </div>
+          </div>
+          <div class="collage collage-coins" aria-hidden="true">
+            <!--buy--><div class="piece piece-a scheme-light"><span class="coin-step"><span class="ladder-icon" data-icon="card"></span>Card</span><span class="coin-arrow" data-icon="move"></span><b class="coin-step" data-coin="BTC">BTC</b></div><!--/buy-->
+            <!--swap--><div class="piece piece-b scheme-light"><b class="coin-step" data-coin="XMR">XMR</b><span class="coin-arrow" data-icon="exchange"></span><b class="coin-step" data-coin="USDT">USDT</b></div><!--/swap-->
+            <ul class="piece piece-c glass"><li><b data-coin="BTC">BTC</b></li><li><b data-coin="ETH">ETH</b></li><li><b data-coin="USDC">USDC</b></li><li><b data-coin="USDT">USDT</b></li><li><b data-coin="SOL">SOL</b></li><li><b data-coin="XMR">XMR</b></li></ul>
+          </div>
+        </article><!--/exchange-->
+
+        <!--api--><article class="slide">
+          <div class="stage-copy">
+            <h2>Add payments to the app you are building.</h2>
+            <p class="lede">Paste one text into Claude, Cursor or Lovable, or call the API from your own code. The key is free, and getting it takes a few seconds.</p>
+            <div class="hero-actions">
+              <a class="button button-accent button-go" href="/api">Get a key</a>
+              <a class="button button-ghost" href="/guides/ai-app-builders">Build it with AI</a>
+            </div>
+          </div>
+          <figure class="collage collage-api" aria-label="Example of a request to the API and its answer">
+            <pre class="piece piece-a glass"><code>POST /api/v1/payments
+{
+  "reference": "ORDER-1042",
+  "amount": "25.00",
+  "accept": [ ... ]
+}</code></pre>
+            <pre class="piece piece-b scheme-light"><code>{
+  "status": "pending",
+  "checkoutUrl": "https://..."
+}</code></pre>
+            <p class="piece piece-c status-chip scheme-light"><span class="tag tag-paid">Paid</span> <code>ORDER-1042</code></p>
+            <figcaption>Example, shortened</figcaption>
+          </figure>
+        </article><!--/api-->
+
+        <!--source--><article class="slide">
+          <div class="stage-copy">
+            <h2>Read the code. Run it on your computer.</h2>
+            <p class="lede">Critorino is open source. Get the app for Windows, Linux or Android, or host the whole thing on a server of your own.</p>
+            <div class="hero-actions">
+              <a class="button button-accent button-go" href="%REPOSITORY%">See the code on GitHub</a>
+              <a class="button button-ghost" href="/download">Download the app</a>
+            </div>
+          </div>
+          <div class="collage collage-apps">
+            <ul class="piece piece-a scheme-light">
+              <li><a href="/download#windows"><span class="ladder-icon" data-icon="frame"></span>Windows</a></li>
+              <li><a href="/download#linux"><span class="ladder-icon" data-icon="terminal"></span>Linux</a></li>
+              <li><a href="/download#android"><span class="ladder-icon" data-icon="phone"></span>Android</a></li>
+              <li><a href="/download#server"><span class="ladder-icon" data-icon="code"></span>Your server</a></li>
+            </ul>
+            <p class="piece piece-b status-chip glass"><span data-icon="lock"></span>Your keys stay with you</p>
+          </div>
+        </article><!--/source-->
+
+        <!--api--><article class="slide">
+          <div class="stage-copy">
+            <h2>Selling is free. A license does more of the work.</h2>
+            <p class="lede">It looks after every subscriber you have, adds up each month in your own money and keeps a year of history. One payment, and nothing renews.</p>
+            <div class="hero-actions">
+              <a class="button button-accent button-go" href="/license">See what it includes</a>
+              <a class="button button-ghost" href="/shop">Start free</a>
+            </div>
+          </div>
+          <div class="collage collage-terms"><!--TERMS--></div>
+        </article><!--/api-->
       </div>
 
-      <figure class="collage" aria-label="Example of the checkout a customer sees">
-        <div class="piece piece-order scheme-light">
-          <div class="order">
-            <p class="order-label">Ana Ceramics</p>
-            <p class="order-title">Two glazed mugs</p>
-            <p class="order-amount figure">$45.00</p>
-          </div>
-          <table class="order-lines">
-            <tbody>
-              <tr><th scope="row">Glazed mug &times; 2</th><td class="num figure">$40.00</td></tr>
-              <tr><th scope="row">Shipping</th><td class="num figure">$7.50</td></tr>
-              <tr><th scope="row">Discount</th><td class="num figure">-$2.50</td></tr>
-            </tbody>
-            <tfoot><tr><th scope="row">Total</th><td class="num figure">$45.00</td></tr></tfoot>
-          </table>
+      <div class="stage-bar">
+        <div class="stage-tabs" role="group" aria-label="Choose what to see">
+          <button type="button" aria-pressed="true">Get paid</button>
+          <!--api--><button type="button" aria-pressed="false">Sell</button><!--/api-->
+          <!--exchange--><button type="button" aria-pressed="false">Buy or swap</button><!--/exchange-->
+          <!--api--><button type="button" aria-pressed="false">API and AI</button><!--/api-->
+          <!--source--><button type="button" aria-pressed="false">Download</button><!--/source-->
+          <!--api--><button type="button" aria-pressed="false">License</button><!--/api-->
         </div>
-        <div class="piece piece-qr glass">
-          <div class="frame site-qr" id="site-qr" aria-hidden="true"></div>
-          <p>Scan to open the request page on your phone</p>
-        </div>
-        <div class="piece piece-status">
-          <p class="status-chip glass status-watch"><span class="beacon"></span>Watching Base for 45.00 USDC</p>
-          <p class="status-chip status-paid scheme-light"><span class="tag tag-paid">Paid</span> 45.00 USDC on Base</p>
-        </div>
-        <p class="piece piece-link glass"><code>/pay#to=base:0x927F...eADA&amp;amount=45</code></p>
-        <figcaption>Example. Prices are converted in the customer's browser when they open the link.</figcaption>
-      </figure>
+        <button class="stage-pause" type="button" aria-pressed="false" aria-label="Stop turning"></button>
+      </div>
     </section>
 
     <div class="ticker" aria-label="Coins and networks">
@@ -189,7 +293,7 @@
         <h2 id="sell-heading">Sell subscriptions, credits and downloads</h2>
         <p>Write what you sell and its price. Its page takes the payment, hands over what they bought and remembers who paid, and until when.</p>
         <p>Building an app with AI? Copy the text of your product into Lovable, Cursor or Claude. Your app needs no server, and there is no secret key in it.</p>
-        <p><a class="button button-accent button-go" href="/shop">Open a practice shop</a></p>
+        <p class="hero-actions"><a class="button button-accent button-go" href="/shop">Open my shop</a><a class="button" href="/license">What a license adds</a></p>
       </div>
       <div>
       <p class="label sell-note">Example</p>

@@ -257,6 +257,14 @@ Each is CSS only and has one meaning wherever it appears.
 - **Stage** (site only): the opening is an ink panel inset from the page, holding the product's own
   pieces (order card, framed QR, a paid tag, a link), labelled as an example. On phones it runs
   full width.
+- **Turning stage** (home page only): one slide per thing people can do, all on the same grid cell so
+  the page below never moves. The tabs name them, and the lime line that fills under the chosen tab is
+  the clock: pointing at the stage, focusing it or scrolling past it pauses the line, and choosing a tab
+  or pressing the button stops it for good. Under reduced motion it never turns. The first slide holds
+  the h1 and is there without script; each other slide leads to a page or section with the same facts,
+  so nothing is only in the rotation. On phones the tabs come before the text.
+- **Section column** (the shop): grouped links with icons beside the work, sticky, in the console's
+  hand. On phones it becomes a sticky row, and the first screen repeats the main ones as tiles.
 - **Colour field** (site only): one lime band, inset like the stage, holding one figure, 0 %, the
   share Critorino takes of a crypto payment, beside an ink receipt of what is not charged.
 - **Ticker** (site only): one line of coin and network chips moving sideways, paused under reduced
@@ -268,8 +276,8 @@ Each is CSS only and has one meaning wherever it appears.
 
 ## Motion
 
-One authored moment: the hero's status chip crossfading from "Watching" to "Paid", which is the
-product in one loop. Everything else moves only with the scroll and only where the movement says
+Two authored moments: the turning stage, and in its first slide the status chip crossfading from
+"Watching" to "Paid", which is the product in one loop. Everything else moves only with the scroll and only where the movement says
 something (`site.css`, under `@supports (animation-timeline: view())` and
 `prefers-reduced-motion: no-preference`; content is visible without it):
 

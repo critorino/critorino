@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>License: what it adds and what it costs | Critorino</title>
+  <meta name="description" content="Selling with Critorino is free. A license looks after all your subscribers, values each month in your own money and keeps a year of history. One payment, no renewals." />
+  <link rel="canonical" href="%SITE_URL%/license" />
+  <meta property="og:url" content="%SITE_URL%/license" />
+  <meta name="theme-color" content="#111510" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/styles/fonts.css" />
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/site.css" />
+  <script type="application/ld+json">%JSON_LD%</script>
+</head>
+<body class="ambient">
+  <!--SITE-NAV-->
+
+  <main>
+    <header class="page-stage">
+      <div class="stage-copy">
+        <h1>Selling is free. A license does more of the work.</h1>
+        <p class="lede">Payments, products and your own look cost nothing. Get a license when more than 10 customers have a subscription or credits with you, or when you want the monthly report.</p>
+        <div class="hero-actions">
+          <a class="button button-accent button-go" href="/shop#plus">Get a license</a>
+          <a class="button button-ghost" href="/shop">Start free</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="band" aria-labelledby="price-heading">
+      <h2 id="price-heading">Pay once, for the time you want</h2>
+      <p>All four include the same. Prices are in US dollars, nothing renews, and we never keep a card.</p>
+      <!--TERMS-->
+      <p class="hint">Pay with a card or with crypto. You can change your mind for <a href="/terms#10-licenses">14 days</a>.</p>
+    </section>
+
+    <section class="band" aria-labelledby="adds-heading">
+      <h2 id="adds-heading">What it adds</h2>
+      <p>Work the service keeps doing for you while you sell.</p>
+      <ul class="own-grid own-grid-fit">
+        <li class="step-card glass ticket"><span class="ladder-icon" data-icon="people"></span><h3>Every customer</h3><p>We keep the time and credits of all your customers, and warn you before they run out. The first 10 are free.</p></li>
+        <li class="step-card glass ticket"><span class="ladder-icon" data-icon="docs"></span><h3>A monthly report</h3><p>What each payment was worth in your own money on the day it arrived, added up for your accountant.</p></li>
+        <!--domains--><li class="step-card glass ticket"><span class="ladder-icon" data-icon="frame"></span><h3>Your own web address</h3><p>Payment pages open on an address such as pay.yourshop.com, and we keep it running.</p></li><!--/domains-->
+        <!--payouts--><li class="step-card glass ticket"><span class="ladder-icon" data-icon="clock"></span><h3>Payouts on a later day</h3><p>Sign the next months in the console. We send each payment on its day and pay the network fee.</p></li><!--/payouts-->
+        <li class="step-card glass ticket"><span class="ladder-icon" data-icon="activity"></span><h3>A year of history</h3><p>Finished payments and their events stay for 365 days instead of 30.</p></li>
+      </ul>
+    </section>
+
+    <section class="band" aria-labelledby="compare-heading">
+      <h2 id="compare-heading">Free and licensed, side by side</h2>
+      <div class="prose"><!--LICENSE-TABLE--></div>
+    </section>
+
+    <section class="band sticky-split" aria-labelledby="get-heading">
+      <div class="sticky-head"><h2 id="get-heading">How to get one</h2></div>
+      <ol class="check-steps">
+        <li class="step-card glass ticket"><span class="index">1</span><h3>Open your shop</h3><p>With real payments. It takes a minute, and there is no form. If you use the API, sign in with your live key.</p></li>
+        <li class="step-card glass ticket"><span class="index">2</span><h3>Choose the time and pay</h3><p>In License, pick 1, 3, 6 or 12 months. The checkout is the same one your customers see.</p></li>
+        <li class="step-card glass ticket"><span class="index">3</span><h3>Keep selling</h3><p>It starts about a minute after the payment arrives. If you buy another, its time is added at the end.</p></li>
+      </ol>
+    </section>
+
+    <section class="band sticky-split" aria-labelledby="faq-heading">
+      <div class="sticky-head"><h2 id="faq-heading">Before you pay</h2></div>
+      <div class="faq">
+        <details><summary>What happens when it ends?</summary><p>You keep selling, and every customer you have can renew. New ones cannot join while you have 10 or more. Your older history and the report stay for 30 more days.</p></details>
+        <details><summary>Do my payments cost less with a license?</summary><p>No. Crypto payments are free for everybody, and cards have the same <a href="/guides/card-payments">service fee</a> with or without one.</p></details>
+        <details><summary>Can I get my money back?</summary><p>Yes, for 14 days. The <a href="/terms#10-licenses">terms</a> say how, and what we do if something in it fails.</p></details>
+        <details><summary>Can my program buy it?</summary><p>It can ask for the payment link, and a person pays it. The <a href="/api#limits-and-licenses">API page</a> has the call.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <!--SITE-FOOT-->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/site/main.ts"></script>
+</body>
+</html>

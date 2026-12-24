@@ -31,6 +31,8 @@ directo en cripto.
 
 Las ventas con tarjeta te llegan en USDC en Polygon. Estas cifras usan el 6% de hoy; la página Cobrar te muestra
 la actual cuando activas las tarjetas.
+Algunos proveedores de tarjetas descuentan su comisión del pago en vez de sumarla. Entonces recibes entre un 3.5% y un 7%
+menos, y en ventas pequeñas un dólar o más de menos ([lo que vimos](/guides/card-payments#step-by-step)).
 
 ## A quién le pueden pedir identificación
 

@@ -29,7 +29,7 @@ No monthly fee, no setup fee and no charge for a key. This is every fee there is
 |---|---|---|---|
 | Crypto payment, in a coin you accept | **0%** | Nobody | The customer's own network fee |
 | Crypto payment, in [another coin](#create-a-payment) | **0.5% to 1%** of the payment | The customer, inside the amount they see | The exchange's cost, inside the same amount. You receive your full price |
-| Card payment | **6%** of the card total, card processing included. It is always between 5% and 10% | You with `"card": "seller"`, the customer with `"card": "customer"` | The card provider's own fee, usually 2% to 5%. The customer pays it on the provider's page |
+| Card payment | **6%** of the card total, card processing included. It is always between 5% and 10% | You with `"card": "seller"`, the customer with `"card": "customer"` | The card provider's own fee, usually 2% to 5%. Some providers add it to what the customer pays, others take it out, and then less reaches you |
 | Your user buys crypto with a card | **4%**, taken after the card provider's fee | The buyer, inside the estimate | The card provider's, the exchange's and the network's fees, inside the estimate |
 | Your user swaps coins | **1%** of the amount swapped | Your user, inside the estimate | The exchange's and the network's fees, inside the estimate |
 | Products, subscriptions, credits | **0%** | Nobody | Only the fee of the way your customer pays, from the rows above |
@@ -44,6 +44,10 @@ On a $100 sale:
 | A coin you accept | $100.00, plus their network's fee | $100.00 |
 | Card, with `"card": "seller"` | $100.00, plus the card provider's fee | $94.00 in USDC |
 | Card, with `"card": "customer"` | $106.39, plus the card provider's fee | $100.00 in USDC |
+
+Some card providers take their fee out of the payment instead of adding it. The customer then pays exactly $100.00 or $106.39,
+and you receive less: around $90.70 or $96.50 with a provider that keeps 3.5%, and $87.60 or $93.20 with one that keeps 6.8%.
+On a small payment they keep a dollar or more. We saw those figures on two providers' pages on 24 December 2026.
 
 - **Read today's figures instead of hard-coding them.** `GET /api/v1/services` returns `serviceFeePercent` for `crypto`,
   `card`, `purchases` and `swaps`. Every quote also carries its own: `serviceFeePercent` for purchases and swaps, `customerPays`
@@ -221,16 +225,18 @@ webhook tells you when it is paid.
 - **The fee.** The answer's `card` shows `customerPays` and `merchantReceives`. With `seller` you
   cover the 6% service fee; with `customer` it is added to the card total, which can cost you sales, so
   say so before checkout. `GET /api/v1/services` gives the current percentage, and
-  [every fee](#what-critorino-charges) is in one table. The card provider adds its own fee, shown on
-  its page before the customer pays.
+  [every fee](#what-critorino-charges) is in one table. The card provider shows its own fee on its page
+  before the customer pays. `merchantReceives` is what arrives when the provider adds that fee; when it takes
+  it out, less does.
 - **Identity checks.** The card provider may ask the customer for a photo ID or passport, a selfie,
   proof of address, or a national ID or tax number. You are never asked. Tell customers before they
   pay.
 - **The payout.** USDC on Polygon to the address you gave. Use one you control on Polygon: a smart
   contract wallet from another network may not exist there. Direct USDC on Polygon is accepted on
   the same address.
-- **Status.** A card payment counts as `paid` once about the quoted `merchantReceives` arrives
-  (within 3%). `received` on the Polygon rail is the exact amount. Card payments can be slow, so that
+- **Status.** A card payment counts as `paid` once the quoted `merchantReceives` arrives, less what a card
+  provider may have kept: up to 9%, or $3.50 on small payments. Some providers let the buyer change the amount on their
+  page; if they pay less than that, the payment is `underpaid`. `received` on the Polygon rail is the exact amount. Card payments can be slow, so that
   address is watched for three hours after the deadline, and one that arrives then is `late`.
 - If the card service is not answering, the request fails with `card_unavailable` and nothing is
   created. Send it again without `card` to keep selling in crypto.
@@ -497,9 +503,9 @@ Everything you need to take payments and sell is free. A license adds work the s
 |---|---|---|
 | Crypto payments, cards, products, notices, brand, spreadsheet | Yes | Yes |
 | Customers with a subscription or credits at the same time | 10 | All of them |
-| Monthly report in your own money | | Yes |
-<!--domains-->| Your own web address for the checkout | | Yes |
-<!--/domains--><!--payouts-->| Payouts signed now and sent on their day | | Yes |
+| Monthly report in your own money | No | Yes |
+<!--domains-->| Your own web address for the checkout | No | Yes |
+<!--/domains--><!--payouts-->| Payouts signed now and sent on their day | No | Yes |
 <!--/payouts-->| Finished payments and their events kept | 30 days | 365 days |
 
 These limits protect the service and are the same for every key: 200 new payments a day, 100 open at once, 100 swaps and purchases a day

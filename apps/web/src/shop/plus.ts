@@ -8,6 +8,8 @@ import { button, copyRow, field, form, h, panel, problem, Say, tag, work } from 
 const POLL_MS = 15_000;
 /** The payment for a license stays open for an hour. Later a new one is asked for instead. */
 const ATTEMPT_MS = 50 * 60_000;
+/** The length somebody chose on the license page, as in /shop#plus-3. */
+const ASKED = Number(/^#plus-(\d+)$/.exec(window.location.hash)?.[1]);
 const CURRENCIES = ["USD", "COP", "MXN", "EUR", "ARS", "BRL", "PEN", "CLP", "UYU", "GTQ", "DOP", "CRC", "BOB", "PYG", "GBP", "CAD"];
 const day = (iso: string): string => new Intl.DateTimeFormat(pageLocale, { dateStyle: "long" }).format(new Date(iso));
 
@@ -40,8 +42,10 @@ function licensePanel(desk: Desk, redraw: () => void): HTMLElement {
 
   const terms = license.sale.terms;
   const monthly = (priceUsd: string, months: number): string => (Math.round((Number(priceUsd) * 100) / months) / 100).toFixed(2);
+  const asked = terms.findIndex(({ months }) => months === ASKED);
+  const chosen = asked < 0 ? terms.length - 1 : asked;
   const cards = terms.map(({ months, priceUsd }, index) => h("label", { class: "term-card" },
-    h("input", { type: "radio", name: "license-months", value: String(months), checked: index === terms.length - 1 }),
+    h("input", { type: "radio", name: "license-months", value: String(months), checked: index === chosen }),
     h("span", { class: "term-length" }, months === 1 ? t("1 month") : f("{count} months", { count: months })), h("strong", { class: "figure" }, `$${priceUsd}`),
     months > 1 ? h("span", { class: "hint" }, f("about ${price} a month", { price: monthly(priceUsd, months) })) : null));
   const paid = h("div", { class: "shop-actions", live: "polite" });

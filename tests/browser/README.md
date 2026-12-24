@@ -7,7 +7,9 @@ tells them, so a test can "send" money and nothing leaves the computer. A reques
 They are a separate package, because the browsers weigh several hundred megabytes. From the repository's root:
 
 ```bash
-npm run build:web && npm run build:site && cargo build --release -p critorino-server
+npm run build:web
+CRITORINO_API=on CRITORINO_BUY=on CRITORINO_SWAP=on CRITORINO_CARDS=on CRITORINO_REPO_URL=https://github.com/critorino/critorino npm run build:site
+cargo build --release -p critorino-server
 cd tests/browser
 npm install && npm run browsers
 npm test                                  # everything

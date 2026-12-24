@@ -3701,7 +3701,8 @@
                 "type": "string"
               },
               "merchantReceives": {
-                "type": "string"
+                "type": "string",
+                "description": "What reaches the seller when the card provider adds its own fee. Providers that take it out of the payment deliver 2-5% less."
               },
               "payout": {
                 "type": "object",

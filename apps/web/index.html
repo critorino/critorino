@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Critorino console</title>
+  <meta name="theme-color" content="#111510" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/src/styles/fonts.css" />
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/tables.css" />
+  <link rel="stylesheet" href="/src/styles/console.css" />
+</head>
+<body class="ambient">
+  <main class="gate" id="gate">
+    <div class="gate-card card" id="gate-card">
+      <span class="brand" role="img" aria-label="Critorino"><!--LOGO--></span>
+
+      <section class="gate-step" data-step="loading">
+        <p class="hint">Opening the console...</p>
+      </section>
+
+      <section class="gate-step home" data-step="start" hidden>
+        <div class="home-head">
+          <h1>What do you want to do?</h1>
+          <p class="hint">Paste an address and go. No wallet to set up, and no account.</p>
+        </div>
+        <div data-update></div>
+        <nav class="home-tools" aria-label="Tools" data-waiting>
+          <a class="home-tool" href="request" data-tool="request"><span class="home-icon" data-icon="payments"></span><strong>Request a payment</strong><span>Send a link, a QR code or an invoice. The money goes to your address.</span></a>
+          <a class="home-tool" href="buy" data-tool="buy"><span class="home-icon" data-icon="card"></span><strong>Buy crypto with a card</strong><span>Bitcoin, USDT, SOL and more, delivered to your address. The card provider may ask for your ID.</span></a>
+          <a class="home-tool" href="swap" data-tool="swap"><span class="home-icon" data-icon="exchange"></span><strong>Swap coins</strong><span>Change one coin for another and get it at your address.</span></a>
+        </nav>
+        <section class="home-recent" id="recent" hidden aria-labelledby="recent-heading">
+          <div class="home-row"><h2 id="recent-heading">On this device</h2><button class="button button-small button-quiet" type="button" id="recent-clear">Clear the list</button></div>
+          <ul class="recent-list" id="recent-list" aria-live="polite"></ul>
+        </section>
+        <section class="home-wallet" aria-labelledby="wallet-heading">
+          <div class="home-copy">
+            <h2 id="wallet-heading">Keep track of a wallet</h2>
+            <p class="hint">Optional. See your balances, use a new address for every payment and move funds. Only public keys are kept: your recovery phrase is asked for when you send, and never stored.</p>
+          </div>
+          <div class="gate-options">
+            <button class="button button-block" type="button" data-go="create">Create a new wallet</button>
+            <button class="button button-block" type="button" data-go="connect">Watch an existing wallet</button>
+            <button class="button button-quiet button-block" type="button" data-go="restore">Restore a backup file</button>
+          </div>
+          <div class="notice notice-warn" id="vault-notice" hidden>
+            <strong>The vault could not be opened</strong>
+            <span id="vault-problem"></span>
+          </div>
+          <p class="field-error" id="start-error" role="alert"></p>
+        </section>
+        <section class="home-versions" data-versions hidden>
+          <label class="check"><input type="checkbox" id="home-updates" /> Tell me about new versions</label>
+          <p class="hint" data-version-note></p>
+        </section>
+      </section>
+
+      <section class="gate-step" data-step="create" hidden>
+        <h1>Your recovery phrase</h1>
+        <div class="field">
+          <span class="label">Network</span>
+          <div class="segmented" role="group" aria-label="Network">
+            <button type="button" aria-pressed="true" data-create-net="mainnet">Mainnet</button>
+            <button type="button" aria-pressed="false" data-create-net="testnet">Testnet</button>
+          </div>
+        </div>
+        <div class="phrase" id="create-phrase" aria-live="polite"></div>
+        <div class="notice notice-warn">
+          <strong>Write these words down, in order, on paper.</strong>
+          <span>They are the only way to move funds or rebuild this wallet. Anyone who sees them can take everything. They are not saved anywhere.</span>
+        </div>
+        <label class="check"><input type="checkbox" id="create-confirm" /> I wrote the words down and checked them</label>
+        <div class="gate-actions">
+          <button class="button button-quiet" type="button" data-go="start">Back</button>
+          <button class="button button-quiet" type="button" id="create-new">New words</button>
+          <button class="button button-primary" type="button" id="create-done" disabled>Continue</button>
+        </div>
+      </section>
+
+      <section class="gate-step" data-step="connect" hidden>
+        <h1>Watch an existing wallet</h1>
+        <div class="segmented" role="group" aria-label="What to paste">
+          <button type="button" aria-pressed="true" data-connect-mode="keys">Public keys</button>
+          <button type="button" aria-pressed="false" data-connect-mode="phrase">Recovery phrase</button>
+        </div>
+        <div class="connect-panel" data-connect-panel="keys">
+          <label class="field"><span class="label">EVM key (xpub)</span><input id="connect-evm" autocomplete="off" spellcheck="false" /></label>
+          <label class="field"><span class="label">TRON key (xpub)</span><input id="connect-tron" autocomplete="off" spellcheck="false" /></label>
+          <label class="field"><span class="label">Bitcoin key (zpub or vpub)</span><input id="connect-btc" autocomplete="off" spellcheck="false" /></label>
+          <label class="field"><span class="label">Solana addresses</span><textarea id="connect-sol" autocomplete="off" spellcheck="false" rows="3"></textarea><span class="hint">One per line, in your wallet's order. Solana has no public key that addresses can be worked out from, so they are listed instead.</span></label>
+          <label class="field"><span class="label">Monero main address</span><input id="connect-xmr" autocomplete="off" spellcheck="false" /></label>
+          <label class="field"><span class="label">Monero private view key</span><input id="connect-xmr-view" autocomplete="off" spellcheck="false" /><span class="hint">Your Monero wallet shows it next to the seed. It can see what you receive and cannot spend it. Never paste the spend key.</span></label>
+          <p class="hint">Leave a chain empty to skip it. Public keys and addresses can only watch; they cannot move funds.</p>
+        </div>
+        <div class="connect-panel" data-connect-panel="phrase" hidden>
+          <label class="field"><span class="label">Recovery phrase</span><textarea id="connect-phrase" autocomplete="off" spellcheck="false" rows="3"></textarea></label>
+          <p class="notice" data-native-only hidden>Continue opens this phone's own screen for the phrase. The app keeps only the public keys.</p>
+          <p class="hint">Used once in this tab to work out the public keys, then cleared. Only the public keys are kept.</p>
+        </div>
+        <label class="check"><input type="checkbox" id="connect-testnet" /> Testnet wallet</label>
+        <label class="field"><span class="label">First address for payments</span><input id="connect-first" type="number" min="0" step="1" value="1" inputmode="numeric" />
+          <span class="hint">Address 0 pays network fees when you move tokens. Wallets created here start payments at 2.</span></label>
+        <p class="field-error" id="connect-error" role="alert"></p>
+        <div class="gate-actions">
+          <button class="button button-quiet" type="button" data-go="start">Back</button>
+          <button class="button button-primary" type="button" id="connect-done">Continue</button>
+        </div>
+      </section>
+
+      <section class="gate-step" data-step="restore" hidden>
+        <h1>Restore a backup file</h1>
+        <label class="field"><span class="label">Backup file</span><input id="restore-file" type="file" accept="application/json,.json" /></label>
+        <label class="field"><span class="label">Backup passphrase</span><input id="restore-pass" type="password" autocomplete="current-password" /></label>
+        <p class="field-error" id="restore-error" role="alert"></p>
+        <div class="gate-actions">
+          <button class="button button-quiet" type="button" data-go="start">Back</button>
+          <button class="button button-primary" type="button" id="restore-done">Restore</button>
+        </div>
+      </section>
+
+      <section class="gate-step" data-step="protect" hidden>
+        <h1>Protect this console</h1>
+        <p class="hint">Your public keys reveal every address and payment. They are stored encrypted in this browser.</p>
+        <div class="choice-grid choice-grid-wide" role="radiogroup">
+          <label class="choice"><input type="radio" name="protection" value="passphrase" checked /><span class="choice-title">Passphrase</span><span class="choice-hint">Asked each time you open the console. Recommended.</span></label>
+          <label class="choice"><input type="radio" name="protection" value="device" /><span class="choice-title">This browser only</span><span class="choice-hint">Opens without asking. Anyone using this browser profile can see your balances.</span></label>
+        </div>
+        <div class="protect-pass" id="protect-pass">
+          <label class="field"><span class="label">Passphrase</span><input id="protect-1" type="password" autocomplete="new-password" /></label>
+          <label class="field"><span class="label">Same passphrase again</span><input id="protect-2" type="password" autocomplete="new-password" /></label>
+          <p class="hint">At least 10 characters. It cannot be recovered; a backup file and your recovery phrase can.</p>
+        </div>
+        <p class="field-error" id="protect-error" role="alert"></p>
+        <div class="gate-actions">
+          <button class="button button-quiet" type="button" data-go="start">Back</button>
+          <button class="button button-primary" type="button" id="protect-done">Save and open</button>
+        </div>
+      </section>
+
+      <section class="gate-step" data-step="elsewhere" hidden>
+        <h1>The console is open in another tab</h1>
+        <p class="hint" id="elsewhere-text"></p>
+        <button class="button button-primary button-block" type="button" id="elsewhere-here">Use it here</button>
+      </section>
+
+      <section class="gate-step" data-step="unlock" hidden>
+        <h1>Unlock the console</h1>
+        <div data-update></div>
+        <form id="unlock-form" class="stack">
+          <label class="field"><span class="label">Passphrase</span><input id="unlock-pass" type="password" autocomplete="current-password" /></label>
+          <p class="field-error" id="unlock-error" role="alert"></p>
+          <button class="button button-primary button-block" type="submit">Unlock</button>
+        </form>
+        <button class="button button-quiet" type="button" id="unlock-reset">Forgot it? Start over from a backup or phrase</button>
+        <nav class="gate-quick" aria-label="Without unlocking" data-waiting>
+          <span class="hint">Without unlocking:</span>
+          <a href="request" data-tool="request">Request a payment</a>
+          <a href="buy" data-tool="buy">Buy</a>
+          <a href="swap" data-tool="swap">Swap</a>
+        </nav>
+      </section>
+    </div>
+  </main>
+
+  <div class="shell" id="shell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <span class="brand" role="img" aria-label="Critorino"><!--LOGO--></span>
+      <nav class="nav" aria-label="Console">
+        <button type="button" data-view-link="overview" data-icon="overview" aria-current="page">Overview</button>
+        <button type="button" data-view-link="treasury" data-icon="treasury">Treasury</button>
+        <button type="button" data-view-link="payments" data-icon="payments">Payment links</button>
+        <button type="button" data-view-link="payouts" data-icon="people">Payouts</button>
+        <button type="button" data-view-link="exchange" data-icon="exchange">Buy and swap</button>
+        <button type="button" data-view-link="activity" data-icon="activity">Activity</button>
+        <span class="nav-rule" role="separator"></span>
+        <button type="button" data-view-link="keys" data-icon="keys">Keys and backup</button>
+        <button type="button" data-view-link="settings" data-icon="settings">Settings</button>
+        <button type="button" data-view-link="help" data-icon="help">Help</button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="side-status">
+          <span class="dot-live" id="env-dot"></span>
+          <span class="side-status-text"><strong id="env-tag"></strong><span id="env-detail">Read-only, public keys</span></span>
+        </div>
+        <button class="button side-lock" type="button" id="lock" data-icon="lock">Lock</button>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button class="button button-quiet button-icon menu-button" type="button" id="menu" data-icon="menu" aria-label="Menu" aria-expanded="false" aria-controls="sidebar"></button>
+        <h1 class="view-title" id="view-title">Overview</h1>
+        <div class="topbar-actions">
+          <span class="refresh-status hint" id="refresh-status" aria-live="polite"></span>
+          <button class="button" type="button" id="hide-balances" data-icon="eye-off" aria-pressed="false"><span class="button-label">Hide balances</span></button>
+          <button class="button button-primary" type="button" id="refresh" data-icon="refresh"><span class="button-label">Refresh</span></button>
+        </div>
+      </header>
+
+      <div data-update></div>
+      <div class="notice notice-warn banner" id="banner" hidden></div>
+
+      <section class="view" data-view="overview">
+        <div class="notice notice-warn due-notice" id="overview-due" hidden>
+          <span id="overview-due-text"></span>
+          <button class="button button-small" type="button" data-view-link="payouts">Open payouts</button>
+        </div>
+        <div class="card summary">
+          <div class="summary-total">
+            <span class="label">Total value</span>
+            <strong class="figure summary-value" id="total-value">Not read yet</strong>
+            <span class="hint" id="total-note"></span>
+          </div>
+          <div class="summary-open">
+            <span class="label">Open payment requests</span>
+            <strong class="figure summary-count" id="open-count">0</strong>
+            <button class="button button-quiet button-small summary-link" type="button" data-view-link="activity">See activity</button>
+          </div>
+          <div class="summary-actions">
+            <button class="button button-accent" type="button" data-view-link="payments" data-icon="plus">New payment link</button>
+            <button class="button" type="button" data-move data-icon="move">Move funds</button>
+          </div>
+        </div>
+        <div class="card stack">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Holdings</h2>
+              <p class="card-sub">Every supported network, including ones you do not sell on.</p>
+            </div>
+          </div>
+          <div class="failures" id="scan-failures"></div>
+          <div class="table-wrap"><table class="table" id="holdings"></table></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="treasury" hidden>
+        <div class="card stack">
+          <div class="toolbar">
+            <label class="field"><span class="label">Network</span><select id="treasury-network"></select></label>
+            <label class="field filter-grow"><span class="label">Search</span><input id="treasury-search" type="search" placeholder="Address or number" autocomplete="off" /></label>
+            <label class="check"><input type="checkbox" id="treasury-funded" checked /> Funded only</label>
+            <div class="toolbar-end">
+              <button class="button" type="button" id="export-balances" data-icon="download">Export CSV</button>
+              <button class="button" type="button" data-move data-icon="move">Move funds</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table class="table" id="treasury-table"></table></div>
+          <div class="pager" id="treasury-pager"></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="payments" hidden>
+        <div class="payments-grid">
+          <form class="card stack" id="link-form" novalidate>
+            <h2 class="card-title">New payment link</h2>
+            <div class="row">
+              <label class="field"><span class="label">Amount</span><input id="link-amount" inputmode="decimal" autocomplete="off" required /></label>
+              <label class="field"><span class="label">Priced in</span>
+                <select id="link-currency">
+                  <option value="USD" selected>US dollars</option>
+                  <option value="BTC">BTC</option>
+                  <option value="ETH">ETH</option>
+                  <option value="USDC">USDC</option>
+                  <option value="USDT">USDT</option>
+                </select></label>
+            </div>
+            <div class="row">
+              <label class="field"><span class="label">Expires</span>
+                <select id="link-expiry">
+                  <option value="1800">In 30 minutes</option>
+                  <option value="3600" selected>In 1 hour</option>
+                  <option value="86400">In 24 hours</option>
+                  <option value="604800">In 7 days</option>
+                  <option value="">Never</option>
+                </select></label>
+              <label class="field"><span class="label">Your name, as the customer sees it</span><input id="link-label" maxlength="80" autocomplete="off" required /></label>
+            </div>
+            <div class="row">
+              <label class="field"><span class="label">Coin</span><select id="link-coin"></select></label>
+              <label class="field"><span class="label">Network</span><select id="link-network"></select></label>
+            </div>
+            <div class="pay-options" id="link-options"></div>
+            <details class="more">
+              <summary>Order details</summary>
+              <div class="stack" id="link-details"></div>
+            </details>
+            <details class="more">
+              <summary>More options</summary>
+              <div class="stack">
+                <label class="field"><span class="label">Order reference</span><input id="link-order" maxlength="40" autocomplete="off" spellcheck="false" /><span class="hint">Leave empty for a new CRT number.</span></label>
+                <label class="field"><span class="label">Customer language</span>
+                  <select id="link-language"><option value="">Their browser's</option><option value="en">English</option><option value="es">Spanish</option></select></label>
+                <label class="field"><span class="label">Amount in their currency (shown, not charged)</span><input id="link-local" maxlength="40" autocomplete="off" placeholder="e.g. 195.000 COP" /></label>
+                <label class="field"><span class="label">Return to your store after paying</span><input id="link-return" type="url" autocomplete="off" placeholder="https://" /></label>
+                <label class="field"><span class="label">Address number</span><input id="link-index" type="number" min="0" step="1" inputmode="numeric" /><span class="hint">Empty: chosen by your allocation setting.</span></label>
+              </div>
+            </details>
+            <p class="field-error" id="link-error" role="alert"></p>
+            <button class="button button-accent" type="submit" data-icon="payments">Create link</button>
+          </form>
+
+          <div class="card stack" id="link-result" hidden>
+            <h2 class="card-title">Ready to share</h2>
+            <div class="link-head">
+              <div>
+                <p class="hint" id="result-label"></p>
+                <p class="figure result-amount" id="result-amount"></p>
+                <p class="hint">Order <code id="result-order"></code> · address <span id="result-index"></span></p>
+              </div>
+              <div class="qr-code result-qr frame" id="result-qr" role="img" aria-label="Payment link QR code"></div>
+            </div>
+            <div class="copy-row"><code id="result-url"></code><button class="button" type="button" id="result-copy" data-icon="copy">Copy</button></div>
+            <div class="result-actions">
+              <a class="button" id="result-open" target="_blank" rel="noopener noreferrer" data-icon="external">Open checkout</a>
+              <details class="menu">
+                <summary class="button" data-icon="share">Share</summary>
+                <div class="menu-items menu-down">
+                  <a id="share-email" href="#">Send by email</a>
+                  <button type="button" id="share-snippet">Copy email HTML</button>
+                  <button type="button" id="share-button">Copy pay button for a website</button>
+                  <button type="button" id="share-embed">Copy checkout embed code</button>
+                  <button type="button" id="share-qr">Save QR image</button>
+                  <button type="button" id="share-pdf">Save PDF</button>
+                  <button type="button" id="share-html">Save web page</button>
+                </div>
+              </details>
+            </div>
+            <p class="hint" id="result-note"></p>
+          </div>
+          <div class="card link-empty" aria-hidden="true">
+            <span class="link-empty-qr" data-icon="payments"></span>
+            <p class="card-title">Your link appears here</p>
+            <p class="hint">With its QR code, a short address to send, and ways to share it by email, PDF or a saved page.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-view="exchange" hidden>
+        <div class="payments-grid">
+          <form class="card stack" id="buy-form" novalidate>
+            <div>
+              <h2 class="card-title">Buy crypto with a card</h2>
+              <p class="card-sub">Paid by debit or credit card through a licensed provider, delivered to one of your own addresses. You finish on the provider's page.</p>
+            </div>
+            <p class="notice notice-warn">The card provider may ask you for a photo ID or passport, a selfie, proof of address or a tax number, and check that your name and billing address match the card. Critorino never sees these documents.</p>
+            <p class="notice" id="buy-off" hidden></p>
+            <div class="stack" id="buy-fields">
+              <div class="row">
+                <label class="field"><span class="label">You pay, in US dollars</span><input id="buy-amount" inputmode="decimal" autocomplete="off" placeholder="100" /></label>
+                <label class="field"><span class="label">You get</span><select id="buy-coin"></select></label>
+              </div>
+              <label class="field"><span class="label">Your address number</span><input id="buy-index" inputmode="numeric" autocomplete="off" value="0" /></label>
+              <p class="hint">Delivered to <code id="buy-address">-</code></p>
+              <p class="hint" id="buy-quote">Enter an amount to see what you receive.</p>
+              <details class="fee-details" id="buy-fees" hidden>
+                <summary><span>Every fee is already taken out</span><span class="fee-toggle">Details</span></summary>
+                <table class="order-lines"><tbody id="buy-lines"></tbody></table>
+              </details>
+              <p class="field-error" id="buy-error" role="alert"></p>
+              <button class="button button-accent" type="submit" id="buy-start">Continue to card payment</button>
+              <a class="button button-accent" id="buy-open" href="#" target="_blank" rel="noopener" hidden>Open the card payment page</a>
+              <p class="hint" id="buy-status" aria-live="polite"></p>
+            </div>
+          </form>
+
+          <form class="card stack" id="swap-form" novalidate>
+            <div>
+              <h2 class="card-title">Swap another coin into your wallet</h2>
+              <p class="card-sub">Send Monero, Litecoin or another listed coin and receive USDT at one of your addresses. A conversion service holds the coin for the minutes it takes.</p>
+            </div>
+            <p class="notice notice-warn">Most conversions need no account and no ID. If the service's screening flags one, it may ask you for a photo ID, a selfie or the source of funds before finishing; your coin waits or is refunded.</p>
+            <p class="notice" id="swap-off" hidden></p>
+            <div class="stack" id="swap-fields">
+              <div class="row">
+                <label class="field"><span class="label">You send</span><select id="cswap-from"></select></label>
+                <label class="field"><span class="label">You receive</span><select id="cswap-to"></select></label>
+              </div>
+              <div class="row">
+                <label class="field"><span class="label">USDT to receive</span><input id="cswap-amount" inputmode="decimal" autocomplete="off" placeholder="100.00" /></label>
+                <label class="field"><span class="label">Your address number</span><input id="cswap-index" inputmode="numeric" autocomplete="off" value="0" /></label>
+              </div>
+              <p class="hint">Delivered to <code id="cswap-address">-</code></p>
+              <label class="field"><span class="label">Refund address for the coin you send</span><input id="cswap-refund" autocomplete="off" spellcheck="false" /></label>
+              <p class="hint" id="cswap-quote">Pick a coin and an amount to see the price.</p>
+              <p class="field-error" id="cswap-error" role="alert"></p>
+              <button class="button button-accent" type="submit" id="cswap-start">Get a deposit address</button>
+            </div>
+            <div class="stack" id="cswap-deposit" hidden>
+              <p class="figure" id="cswap-pay"></p>
+              <div class="qr-code result-qr frame" id="cswap-qr" role="img" aria-label="Deposit address QR code"></div>
+              <div class="copy-row"><code id="cswap-deposit-address"></code><button class="button" type="button" id="cswap-copy" data-icon="copy">Copy</button></div>
+              <p class="hint" id="cswap-expiry"></p>
+              <p class="hint" id="cswap-status" aria-live="polite"></p>
+              <button class="button button-quiet" type="button" id="cswap-new">Start another swap</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="view" data-view="activity" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Payment requests</h2>
+            <div class="card-tools">
+              <label class="check"><input type="checkbox" id="activity-open" /> Open only</label>
+              <button class="button button-quiet" type="button" id="activity-clear">Clear settled</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table class="table" id="invoice-table"></table></div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Transactions</h2>
+          <div class="failures" id="history-failures"></div>
+          <div class="table-wrap"><table class="table" id="history-table"></table></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="payouts" hidden>
+        <div class="card stack" id="payout-lists-card" hidden>
+          <div>
+            <h2 class="card-title">Your lists</h2>
+            <p class="card-sub">Kept here, encrypted. When one is due, this console says so. It never pays by itself.</p>
+          </div>
+          <div class="table-wrap"><table class="table" id="payout-lists"></table></div>
+        </div>
+        <div class="card stack" id="payout-form">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Pay several people</h2>
+              <p class="card-sub">Paste a list and approve it once. The money goes from one of your addresses straight to each of theirs.</p>
+            </div>
+            <button class="button button-quiet button-small" type="button" id="payout-new">Start a new list</button>
+          </div>
+          <div class="row">
+            <label class="field"><span class="label">Network</span><select id="payout-network"></select></label>
+            <label class="field"><span class="label">Coin</span><select id="payout-asset"></select></label>
+          </div>
+          <label class="field"><span class="label">Paid from</span><select id="payout-from"></select></label>
+          <label class="field"><span class="label">People</span><textarea id="payout-people" rows="6" autocomplete="off" spellcheck="false" placeholder="0x927F...eADA, 1200.50, Ana Lopez"></textarea>
+            <span class="hint">One person on each line: address, amount and, if you like, a name. You can paste three columns from a spreadsheet.</span></label>
+          <ul class="field-error payout-problems" id="payout-problems" aria-live="polite"></ul>
+          <p class="hint" id="payout-total" aria-live="polite"></p>
+          <details class="more">
+            <summary>Keep this list and repeat it</summary>
+            <div class="stack">
+              <div class="row">
+                <label class="field"><span class="label">Name of the list</span><input id="payout-name" maxlength="60" autocomplete="off" placeholder="Team" /></label>
+                <label class="field"><span class="label">Repeat</span><select id="payout-every"><option value="">When I want</option><option value="week">Every week</option><option value="month">Every month</option></select></label>
+                <label class="field" id="payout-next-field" hidden><span class="label">Next time due</span><input id="payout-next" type="date" /></label>
+              </div>
+              <div class="row-actions"><button class="button" type="button" id="payout-save">Save the list</button></div>
+            </div>
+          </details>
+          <label class="field" id="payout-phrase-field"><span class="label">Recovery phrase</span><textarea id="payout-phrase" rows="2" autocomplete="off" spellcheck="false"></textarea>
+            <span class="hint">Used to sign in this tab, then cleared. Never stored or sent.</span></label>
+          <label class="field" id="payout-pass-field" hidden><span class="label">Password for sending</span><input id="payout-pass" type="password" autocomplete="current-password" />
+            <span class="hint" id="payout-pass-note"></span></label>
+          <button class="button button-quiet button-small use-words" type="button" id="payout-words" hidden>Use the 12 words instead</button>
+          <p class="notice notice-warn" id="payout-again" role="alert" hidden></p>
+          <div class="plan" id="payout-plan" aria-live="polite"></div>
+          <p class="field-error" id="payout-error" role="alert"></p>
+          <div class="row-actions">
+            <button class="button" type="button" id="payout-check">Check first</button>
+            <button class="button button-accent" type="button" id="payout-send" disabled>Pay everyone</button>
+          </div>
+          <details class="more" id="later">
+            <summary>Pay on a later day, with nobody here</summary>
+            <div class="stack">
+              <p class="hint">You sign now, and our service sends the payments on their day and pays the network fee. USDC itself refuses them before that day, a second time or for anyone else. If the address holds too little by then, nobody is paid and you hear about it.</p>
+              <p class="notice notice-warn" id="later-off" hidden></p>
+              <div class="stack" id="later-form">
+                <div class="row">
+                  <label class="field"><span class="label">First day</span><input id="later-day" type="date" /></label>
+                  <label class="field"><span class="label">Time</span><input id="later-time" type="time" value="09:00" /></label>
+                  <label class="field"><span class="label">Repeat</span><select id="later-every"><option value="">Once</option><option value="week">Every week</option><option value="month">Every month</option></select></label>
+                  <label class="field" id="later-times-field" hidden><span class="label">How many times</span><input id="later-times" type="number" min="2" max="12" value="3" /></label>
+                </div>
+                <label class="field"><span class="label">Your API key</span><input id="later-key" type="password" autocomplete="off" spellcheck="false" placeholder="crt_live_..." />
+                  <span class="hint">Kept here, encrypted. It needs a license: <a id="later-shop" target="_blank" rel="noopener">get both in your shop</a>.</span></label>
+                <p class="field-error" id="later-error" role="alert"></p>
+                <div class="row-actions"><button class="button" type="button" id="later-sign">Sign and schedule</button></div>
+              </div>
+            </div>
+          </details>
+        </div>
+        <div class="card stack" id="later-card" hidden>
+          <div>
+            <h2 class="card-title">Scheduled payouts</h2>
+            <p class="card-sub">Signed by you and waiting for their day. Keep enough USDC in the address that pays.</p>
+          </div>
+          <div class="table-wrap"><table class="table" id="later-list"></table></div>
+          <p class="field-error" id="later-list-error" role="alert"></p>
+        </div>
+        <div class="card stack" id="payout-runs-card" hidden>
+          <h2 class="card-title">Past payouts</h2>
+          <div class="stack" id="payout-runs"></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="keys" hidden>
+        <div class="card stack">
+          <div>
+            <h2 class="card-title">Watched keys</h2>
+            <p class="card-sub">Keys that only watch: public keys, and for Monero its view key. None of them can move funds.</p>
+          </div>
+          <dl class="facts" id="key-facts"></dl>
+          <details class="more" id="sol-more">
+            <summary>Watch Solana addresses</summary>
+            <div class="stack">
+              <p class="hint">Solana addresses cannot be worked out from a public key, so the console lists them once from your recovery phrase. The phrase is used in this tab and cleared; only the addresses are kept.</p>
+              <label class="field"><span class="label">Recovery phrase</span><textarea id="sol-phrase" autocomplete="off" spellcheck="false" rows="3"></textarea></label>
+              <p class="notice" data-native-only hidden>This phone asks for the phrase on its own screen.</p>
+              <label class="field"><span class="label">How many addresses</span><input id="sol-count" type="number" min="1" max="1000" step="1" value="20" inputmode="numeric" /><span class="hint">Each payment link uses one. Up to 1,000.</span></label>
+              <p class="field-error" id="sol-error" role="alert"></p>
+              <div class="row-actions"><button class="button" type="button" id="sol-derive">List the addresses</button></div>
+            </div>
+          </details>
+          <details class="more" id="xmr-more">
+            <summary>Monero</summary>
+            <div class="stack">
+              <p class="hint" id="xmr-about"></p>
+              <label class="field"><span class="label">Recovery phrase</span><textarea id="xmr-phrase" autocomplete="off" spellcheck="false" rows="3"></textarea></label>
+              <p class="notice" data-native-only hidden>This phone asks for the phrase on its own screen.</p>
+              <p class="field-error" id="xmr-error" role="alert"></p>
+              <div class="row-actions">
+                <button class="button" type="button" id="xmr-watch">Watch Monero</button>
+                <button class="button" type="button" id="xmr-seed">Show the 25 words</button>
+              </div>
+              <div class="stack" id="xmr-words" hidden>
+                <p class="notice notice-warn">Whoever has these 25 words can spend your Monero. Write them on paper. Type them only into a Monero wallet you trust, such as Feather on a computer or Cake Wallet on a phone.</p>
+                <div class="phrase" id="xmr-words-list"></div>
+                <div class="row-actions"><button class="button" type="button" id="xmr-hide">Hide them</button></div>
+              </div>
+            </div>
+          </details>
+          <div class="row-actions">
+            <button class="button" type="button" id="keys-replace">Watch a different wallet</button>
+          </div>
+        </div>
+        <div class="card stack" id="saved-card">
+          <div>
+            <h2 class="card-title">Send without the 12 words</h2>
+            <p class="card-sub" id="saved-intro"></p>
+          </div>
+          <dl class="facts" id="saved-facts" hidden></dl>
+          <div class="row-actions">
+            <button class="button" type="button" id="saved-save" data-icon="keys">Save a key</button>
+            <button class="button button-quiet" type="button" id="saved-forget" hidden>Delete the saved key</button>
+          </div>
+        </div>
+        <div class="view-pair">
+        <div class="card stack">
+          <h2 class="card-title">Backup</h2>
+          <p class="hint">An encrypted file with your public keys, payment requests and settings. It never contains your recovery phrase or a saved key.</p>
+          <label class="field"><span class="label">Backup passphrase</span><input id="backup-pass" type="password" autocomplete="new-password" /></label>
+          <div class="row-actions">
+            <button class="button" type="button" id="backup-save" data-icon="download">Download backup</button>
+          </div>
+        </div>
+        <div class="card stack">
+          <h2 class="card-title">Protection</h2>
+          <p id="protection-now"></p>
+          <div class="row-actions">
+            <button class="button" type="button" id="protection-change" data-icon="lock">Change protection</button>
+          </div>
+        </div>
+        </div>
+        <div class="card stack card-danger">
+          <h2 class="card-title">Erase</h2>
+          <p class="hint">Removes the vault, requests and cached balances from this browser. Funds are not affected; your recovery phrase still controls them.</p>
+          <div class="row-actions"><button class="button button-danger" type="button" id="erase">Erase this console</button></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="settings" hidden>
+        <form class="settings" id="settings-form">
+          <section class="card stack">
+          <div>
+            <h2 class="card-title">Payment links</h2>
+            <p class="card-sub">Where customers pay, and which of your addresses each request uses.</p>
+          </div>
+          <fieldset class="choice-group">
+            <legend class="label">Where customers open your links</legend>
+            <div class="choice-grid choice-grid-wide">
+              <label class="choice"><input type="radio" name="link-home" value="auto" /><span class="choice-title">Automatic</span><span class="choice-hint">This server's public address or tunnel if it has one. Otherwise critorino.com.</span></label>
+              <label class="choice"><input type="radio" name="link-home" value="own" /><span class="choice-title">My own address</span><span class="choice-hint">Your domain, pointed at your checkout.</span></label>
+              <label class="choice"><input type="radio" name="link-home" value="critorino" /><span class="choice-title">critorino.com</span><span class="choice-hint">Works from any computer or phone, with nothing to set up.</span></label>
+            </div>
+            <p class="hint" id="link-home-now" aria-live="polite"></p>
+          </fieldset>
+          <label class="field"><span class="label">Your checkout address</span><input id="set-checkout" type="url" placeholder="https://pay.your-store.com" autocomplete="off" /></label>
+          <fieldset class="choice-group">
+            <legend class="label">Which address each request uses</legend>
+            <div class="choice-grid choice-grid-wide">
+              <label class="choice"><input type="radio" name="allocation" value="fresh" /><span class="choice-title">A new address every time</span><span class="choice-hint">Best for privacy and for telling payments apart.</span></label>
+              <label class="choice"><input type="radio" name="allocation" value="pool" /><span class="choice-title">Reuse a fixed set</span><span class="choice-hint">Skips addresses that hold funds or have an open request.</span></label>
+            </div>
+          </fieldset>
+          <label class="field"><span class="label">Addresses in the set</span><input id="set-pool" type="number" min="1" max="1000" step="1" inputmode="numeric" /></label>
+          </section>
+          <section class="card stack">
+          <div>
+            <h2 class="card-title">Balance reading</h2>
+            <p class="card-sub">How far Refresh reads along each key. Higher limits find older funds and take longer.</p>
+          </div>
+          <div class="row">
+            <label class="field"><span class="label">Stop after this many empty addresses</span><input id="set-gap" type="number" min="1" max="200" step="1" inputmode="numeric" /></label>
+            <label class="field"><span class="label">Never read past address</span><input id="set-depth" type="number" min="1" max="4000" step="1" inputmode="numeric" /></label>
+          </div>
+          </section>
+          <section class="card stack">
+            <h2 class="card-title">Appearance</h2>
+            <label class="field"><span class="label">Theme</span><select id="set-theme"><option value="system">Match the device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+          </section>
+          <section class="card stack" data-versions hidden>
+            <h2 class="card-title">New versions</h2>
+            <label class="check"><input type="checkbox" id="set-updates" /> Tell me about new versions</label>
+            <p class="hint" data-version-note></p>
+          </section>
+          <div class="form-bar">
+            <p class="field-error" id="settings-error" role="alert"></p>
+            <button class="button button-primary" type="submit">Save settings</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="view" data-view="help" hidden>
+        <article class="card prose">
+          <h2 class="card-title">What this console does</h2>
+          <p>It watches your receiving addresses with keys that cannot spend, reads their balances straight from the blockchains, and signs transfers in this tab when you ask. Nothing about them is sent to a server of ours: the vault, your payment requests and the last balances stay here, encrypted.</p>
+          <p>One public key covers Ethereum, Base, Arbitrum, Polygon and BNB, which share addresses. TRON and Bitcoin have one each, Solana is a list of addresses, and Monero uses a view key.</p>
+
+          <h2 class="card-title">Your recovery phrase</h2>
+          <p>The phrase is asked for only when you move funds, used to sign in this tab, and cleared when the send ends or the dialog closes. It is never stored. Under Keys you can save a separate spending key on your own device instead, with a daily limit. Keep every phrase you have used: funds on its addresses can only be moved with it.</p>
+          <p class="notice notice-warn">A browser is not a hardware wallet. For large balances, move funds out to a hardware wallet regularly.</p>
+
+          <h2 class="card-title">Reserved addresses</h2>
+          <p>In a wallet created here, address 0 pays network fees when tokens are moved and payment links start at address 2. A card payment arrives as USDC on Polygon at the same address number as its link. For a wallet you connect, you choose where payment links start.</p>
+
+          <h2 class="card-title">Payment links</h2>
+          <p>Each link names one address. Under Settings you choose a new address for every request, or a fixed set that skips addresses holding funds or with an open request. Two open requests never share an address: payments to one address cannot be told apart afterwards.</p>
+
+          <h2 class="card-title">Monero</h2>
+          <p>Monero hides every payment from everyone but the receiver. This console finds the payments of your own links with a view key, on this device. It shows no Monero balance and does not send it: open the wallet in a Monero app with the 25 words under Keys, Monero. The customer's page cannot see a Monero payment, so tell them you will confirm it.</p>
+
+          <h2 class="card-title">Paying several people</h2>
+          <p>Payouts pays a list from one address. Each line is written down before it is sent. A line marked "Unsure" may have gone out: look at the address on the blockchain before you pay it again.</p>
+
+          <h2 class="card-title">Connecting a store</h2>
+          <p>A store that creates its own orders can derive the same addresses from the public keys:</p>
+          <pre class="code" tabindex="0">EVM      m/44'/60'/0'/0/i
+TRON     m/44'/195'/0'/0/i
+Bitcoin  m/84'/0'/0'/0/i   (testnet: m/84'/1'/0'/0/i)</pre>
+          <p>Allocate the index atomically: insert with <code>UNIQUE (key_version_id, derivation_index)</code> and let the database refuse a collision. Reading the next free index and writing it back races.</p>
+
+          <h2 class="card-title">If money arrives in the wrong place</h2>
+          <p>A customer who pays on Base instead of Ethereum has still paid you, at the same address. Refresh reads every supported network, including ones you do not sell, and Move funds can collect from any of them.</p>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <dialog class="dialog" id="move-dialog" aria-labelledby="move-title">
+    <form method="dialog" class="dialog-body stack" id="move-form" novalidate>
+      <div class="dialog-head">
+        <h2 id="move-title">Move funds</h2>
+        <button class="button button-quiet button-icon" type="button" value="cancel" data-close data-icon="close" aria-label="Close"></button>
+      </div>
+      <div class="segmented" role="group" aria-label="Move from">
+        <button type="button" aria-pressed="true" data-move-source="mine">My addresses</button>
+        <button type="button" aria-pressed="false" data-move-source="other">Another key</button>
+      </div>
+      <p class="notice notice-warn" id="move-note" hidden></p>
+      <div class="row">
+        <label class="field"><span class="label">Network</span><select id="move-network"></select></label>
+        <label class="field"><span class="label">Asset</span><select id="move-asset"></select></label>
+      </div>
+      <div data-move-panel="mine">
+        <p class="hint" id="move-sources"></p>
+      </div>
+      <div data-move-panel="other" hidden>
+        <label class="field" id="move-other-address-field" hidden><span class="label">Outside address</span><input id="move-other-address" autocomplete="off" spellcheck="false" />
+          <span class="hint">This phone asks for its private key on its own screen when you send.</span></label>
+        <label class="field" id="move-other-key-field"><span class="label">Private key of the outside address</span><textarea id="move-other-key" rows="2" autocomplete="off" spellcheck="false"></textarea>
+          <span class="hint">Hex for EVM and TRON, WIF for Bitcoin, the exported base58 key for Solana. Used in this tab only, then cleared.</span></label>
+      </div>
+      <label class="field"><span class="label">Send to</span><input id="move-to" autocomplete="off" spellcheck="false" /></label>
+      <label class="field"><span class="label">Send to, again</span><input id="move-to-2" autocomplete="off" spellcheck="false" /></label>
+      <label class="field" id="move-amount-field"><span class="label">Amount</span><input id="move-amount" inputmode="decimal" autocomplete="off" placeholder="Everything" /></label>
+      <label class="field" id="move-feerate-field" hidden><span class="label">Fee rate, sat/vB</span><input id="move-feerate" inputmode="numeric" autocomplete="off" placeholder="Current rate" /></label>
+      <label class="field" id="move-phrase-field"><span class="label">Recovery phrase</span><textarea id="move-phrase" rows="2" autocomplete="off" spellcheck="false"></textarea>
+        <span class="hint">Used to sign in this tab, then cleared. Never stored or sent.</span></label>
+      <label class="field" id="move-pass-field" hidden><span class="label">Password for sending</span><input id="move-pass" type="password" autocomplete="current-password" />
+        <span class="hint" id="move-pass-note"></span></label>
+      <button class="button button-quiet button-small use-words" type="button" id="move-words" hidden>Use the 12 words instead</button>
+      <p class="notice" id="move-recipient" hidden></p>
+      <div class="plan" id="move-plan" aria-live="polite"></div>
+      <p class="field-error" id="move-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="button" type="button" id="move-check">Check first</button>
+        <button class="button button-accent" type="button" id="move-send" disabled>Send</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="saved-dialog" aria-labelledby="saved-title">
+    <form class="dialog-body stack" id="saved-form" novalidate>
+      <div class="dialog-head">
+        <h2 id="saved-title">Save a key on this computer</h2>
+        <button class="button button-quiet button-icon" type="button" data-close data-icon="close" aria-label="Close"></button>
+      </div>
+      <p>It signs transfers on the networks you choose. If someone copied it, they could reach neither your 12 words nor the other networks.</p>
+      <fieldset class="choice-group"><legend class="label">Networks</legend><div id="saved-families"></div></fieldset>
+      <label class="field"><span class="label">Most you can send in a day, in dollars</span><input id="saved-limit" inputmode="decimal" autocomplete="off" value="500" /><span class="hint">Above it, the console asks for the 12 words.</span></label>
+      <label class="field"><span class="label">Recovery phrase</span><textarea id="saved-phrase" rows="2" autocomplete="off" spellcheck="false"></textarea><span class="hint">Used once in this window, then cleared.</span></label>
+      <div class="row">
+        <label class="field"><span class="label">Password for sending</span><input id="saved-pass-1" type="password" autocomplete="new-password" /></label>
+        <label class="field"><span class="label">The same, again</span><input id="saved-pass-2" type="password" autocomplete="new-password" /></label>
+      </div>
+      <p class="notice notice-warn">Use a password you use nowhere else, and keep only what you need from day to day in this wallet. A program or browser extension that spies on this computer could read the password as you type it.</p>
+      <p class="field-error" id="saved-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="button" type="button" data-close>Cancel</button>
+        <button class="button button-primary" type="submit" id="saved-done">Save the key</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog" class="dialog-body stack">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-body"></p>
+      <div class="dialog-actions">
+        <button class="button" value="cancel">Cancel</button>
+        <button class="button button-primary" value="ok" id="confirm-ok"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/console/main.ts"></script>
+</body>
+</html>

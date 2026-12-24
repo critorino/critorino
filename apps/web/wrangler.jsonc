@@ -1,0 +1,2 @@
+// Keeps `wrangler pages` in this folder from reading the Worker's settings one level up. Pages settings live in its dashboard.
+{ "name": "critorino-pages", "compatibility_date": "2026-12-01" }

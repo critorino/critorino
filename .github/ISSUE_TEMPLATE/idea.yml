@@ -1,0 +1,9 @@
+name: An idea
+description: Something Critorino should do
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do, and what stops you today?
+    validations:
+      required: true

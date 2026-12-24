@@ -1,0 +1,239 @@
+import { readFile } from "node:fs/promises";
+
+import { CONSOLE, expect, FIRST, fits, openView, PHRASE, SHOP, test, watchWallet } from "./helpers.ts";
+import { spendingKeyAt } from "../../packages/chains/src/keys.ts";
+import { decodeLink } from "../../packages/core/src/readable-link.ts";
+import { USDC_BASE } from "./world.ts";
+
+const ETHER = 10n ** 18n;
+
+test("a new wallet shows twelve words, keeps none of them and opens", async ({ page }) => {
+  await page.goto(`${CONSOLE}/`);
+  await page.getByRole("button", { name: "Create a new wallet" }).click();
+  const words = await page.locator(".phrase-word").allInnerTexts();
+  expect(words).toHaveLength(12);
+  await fits(page);
+  await expect(page.locator("#create-done")).toBeDisabled();
+  await page.locator("#create-confirm").check();
+  await page.locator("#create-done").click();
+  await page.locator('input[name="protection"][value="device"]').check({ force: true });
+  await page.locator("#protect-done").click();
+  await expect(page.locator("#shell")).toBeVisible();
+  const stored = await page.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+  for (const word of words) expect(stored).not.toContain(` ${word.replace(/^\d+\s*/, "").trim()} `);
+  expect(stored).not.toContain("xpub");
+});
+
+test("a watched wallet shows its balances and a request made in it", async ({ page, world }) => {
+  world.give("ETHEREUM", FIRST, 2n * ETHER);
+  world.give("BASE", FIRST, 150_000_000n, USDC_BASE);
+  await watchWallet(page);
+  await expect(page.locator("#total-value")).toContainText("8,150", { timeout: 40_000 });
+  await fits(page);
+  for (const view of ["treasury", "payments", "exchange", "activity", "keys", "settings", "help", "overview"]) {
+    await openView(page, view);
+    await fits(page);
+  }
+  await openView(page, "payments");
+  await page.locator("#link-amount").fill("30");
+  await page.locator("#link-label").fill("Ana");
+  await page.locator("#link-form button[type=submit]").click();
+  await expect(page.locator("#result-url")).toContainText("critorino.com/pay#");
+  await openView(page, "activity");
+  await expect(page.locator("#invoice-table")).toContainText("$30.00");
+  expect(world.unknown).toEqual([]);
+});
+
+test("opened in two tabs, the newest one has the console and no request is lost", async ({ page, context }) => {
+  const request = async (tab: typeof page, amount: string): Promise<void> => {
+    await openView(tab, "payments");
+    await tab.locator("#link-amount").fill(amount);
+    await tab.locator("#link-label").fill("Ana");
+    await tab.locator("#link-form button[type=submit]").click();
+    await expect(tab.locator("#result-url")).toContainText("/pay#");
+  };
+  await watchWallet(page);
+  await request(page, "30");
+  const second = await context.newPage();
+  await second.goto(`${CONSOLE}/#activity`);
+  await expect(second.locator("#invoice-table")).toContainText("$30.00");
+  await expect(page.getByRole("heading", { name: "The console is open in another tab" })).toBeVisible();
+  await expect(page.locator("#shell")).toBeHidden();
+  await fits(page);
+  await request(second, "45");
+  await page.getByRole("button", { name: "Use it here" }).click();
+  await expect(page.locator("#shell")).toBeVisible();
+  await openView(page, "activity");
+  await expect(page.locator("#invoice-table")).toContainText("$45.00");
+  await expect(page.locator("#invoice-table")).toContainText("$30.00");
+  await expect(second.locator("#shell")).toBeHidden();
+});
+
+test("a token that only shares the name, or one cent of the real one, never marks a request as paid", async ({ page, world }) => {
+  test.setTimeout(90_000);
+  await watchWallet(page);
+  await openView(page, "payments");
+  await page.locator("#link-amount").fill("50");
+  await page.locator("#link-label").fill("Ana");
+  await page.locator("#link-form button[type=submit]").click();
+  await expect(page.locator("#result-url")).toContainText("/pay#");
+  const url = (await page.locator("#result-url").textContent() ?? "").trim();
+  const address = decodeLink(url.split("#")[1] ?? "").r.BASE!;
+  await openView(page, "activity");
+  const status = async (text: RegExp): Promise<void> => {
+    await page.locator("#refresh").click();
+    await expect(page.locator("#refresh")).toBeEnabled({ timeout: 30_000 });
+    await expect(page.locator("#invoice-table .status-cell")).toHaveText(text);
+  };
+  world.list("BASE", address, 50_000_000n, `0x${"14".repeat(20)}`, "USDC");
+  await status(/^Awaiting payment$/);
+  await expect(page.locator("#history-table")).not.toContainText("50 USDC");
+  world.list("BASE", address, 10_000n, USDC_BASE, "USDC");
+  await status(/^Underpaid0\.01 of 50 USDC$/);
+  world.list("BASE", address, 49_990_000n, USDC_BASE, "USDC");
+  await status(/^Paid50 USDC$/);
+  await fits(page);
+});
+
+test("what is typed in Settings survives balances that arrive meanwhile", async ({ page }) => {
+  await watchWallet(page);
+  await expect(page.locator("#refresh-status")).toContainText("Updated", { timeout: 40_000 });
+  await openView(page, "settings");
+  await page.locator("#set-gap").fill("33");
+  await page.locator("#set-theme").selectOption("dark");
+  await page.locator("#refresh").click();
+  await expect(page.locator("#refresh")).toBeDisabled();
+  await expect(page.locator("#refresh")).toBeEnabled({ timeout: 40_000 });
+  await expect(page.locator("#set-gap")).toHaveValue("33");
+  await expect(page.locator("#set-theme")).toHaveValue("dark");
+  await page.getByRole("button", { name: "Save settings" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await openView(page, "overview");
+  await openView(page, "settings");
+  await expect(page.locator("#set-gap")).toHaveValue("33");
+});
+
+test("the network chosen for a payment link survives balances that arrive meanwhile", async ({ page }) => {
+  await watchWallet(page);
+  await expect(page.locator("#refresh-status")).toContainText("Updated", { timeout: 40_000 });
+  await openView(page, "payments");
+  await page.locator("#link-coin").selectOption("USDC");
+  await page.locator("#link-network").selectOption("BASE");
+  await page.locator("#refresh").click();
+  await expect(page.locator("#refresh")).toBeDisabled();
+  await expect(page.locator("#refresh")).toBeEnabled({ timeout: 40_000 });
+  await expect(page.locator("#link-network")).toHaveValue("BASE");
+  await page.locator("#link-coin").selectOption("BTC");
+  await expect(page.locator("#link-network")).toHaveValue("BITCOIN");
+  await page.locator("#link-coin").selectOption("USDC");
+  await expect(page.locator("#link-network")).toHaveValue("");
+});
+
+test("a password locks the console, and a wrong one does not open it", async ({ page }) => {
+  await watchWallet(page, "a long enough password");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Unlock the console" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Request a payment" })).toBeVisible();
+  await page.locator("#unlock-pass").fill("not the right one");
+  await page.locator("#unlock-pass").press("Enter");
+  await expect(page.locator("#unlock-error")).not.toBeEmpty({ timeout: 20_000 });
+  await page.locator("#unlock-pass").fill("a long enough password");
+  await page.locator("#unlock-pass").press("Enter");
+  await expect(page.locator("#shell")).toBeVisible({ timeout: 20_000 });
+});
+
+test("a backup file brings the wallet back on another browser", async ({ page }, info) => {
+  test.skip(info.project.name === "iphone", "WebKit's phone mode does not hand the file to the test");
+  await watchWallet(page);
+  await openView(page, "keys");
+  await page.locator("#backup-pass").fill("another long password");
+  const [file] = await Promise.all([page.waitForEvent("download"), page.locator("#backup-save").click()]);
+  const path = await file.path();
+  expect(await readFile(path, "utf8")).not.toContain("xpub");
+  await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase("critorino"); });
+  await page.goto(`${CONSOLE}/`);
+  await page.getByRole("button", { name: "Restore a backup file" }).click();
+  await page.locator("#restore-file").setInputFiles(path);
+  await page.locator("#restore-pass").fill("another long password");
+  await page.locator("#restore-done").click();
+  await expect(page.getByRole("heading", { name: "Protect this console" })).toBeVisible({ timeout: 20_000 });
+  await page.locator('input[name="protection"][value="device"]').check({ force: true });
+  await page.locator("#protect-done").click();
+  await expect(page.locator("#shell")).toBeVisible();
+});
+
+async function openMove(page: import("@playwright/test").Page): Promise<void> {
+  await openView(page, "treasury");
+  await page.getByRole("button", { name: /Move funds/ }).first().click();
+  await expect(page.locator("#move-dialog")).toBeVisible();
+}
+
+test("sending USDC moves exactly that, to exactly there", async ({ page, world }) => {
+  world.give("BASE", FIRST, 150_000_000n, USDC_BASE);
+  world.give("BASE", FIRST, ETHER / 100n);
+  await watchWallet(page);
+  await expect(page.locator("#total-value")).toContainText("190", { timeout: 40_000 });
+  await openMove(page);
+  await page.locator("#move-network").selectOption("BASE");
+  await page.locator("#move-asset").selectOption("USDC");
+  await page.locator("#move-to").fill(SHOP);
+  await page.locator("#move-to-2").fill(SHOP);
+  await page.locator("#move-amount").fill("12.5");
+  await page.locator("#move-phrase").fill(PHRASE);
+  await page.locator("#move-check").click();
+  await expect(page.locator("#move-plan")).toContainText("Ready", { timeout: 30_000 });
+  expect(world.sent).toEqual([]);
+  await page.locator("#move-send").click();
+  await page.locator("#confirm-ok").click();
+  await expect(page.locator("#move-plan")).toContainText("Sent", { timeout: 40_000 });
+  const usdc = world.sent.filter((entry) => entry.token === USDC_BASE);
+  expect(usdc.length + world.sent.filter((entry) => entry.token === null).length).toBeGreaterThan(0);
+  for (const entry of usdc) {
+    expect(entry.recipient).toBe(SHOP);
+    expect(entry.amount).toBe(12_500_000n);
+  }
+  await expect(page.locator("#move-phrase")).toHaveValue("");
+});
+
+test("the wrong recovery phrase signs nothing", async ({ page, world }) => {
+  world.give("BASE", FIRST, ETHER);
+  await watchWallet(page);
+  await expect(page.locator("#total-value")).toContainText("4,000", { timeout: 40_000 });
+  await openMove(page);
+  await page.locator("#move-network").selectOption("BASE");
+  await page.locator("#move-asset").selectOption("ETH");
+  await page.locator("#move-to").fill(SHOP);
+  await page.locator("#move-to-2").fill(SHOP);
+  await page.locator("#move-phrase").fill("legal winner thank year wave sausage worth useful legal winner thank yellow");
+  await page.locator("#move-check").click();
+  await expect(page.locator("#move-error")).toContainText("does not belong");
+  expect(world.sent).toEqual([]);
+});
+
+test("USDT on TRON with no TRX for its fee is offered the exact TRX it lacks, not sent to fail", async ({ page, world }) => {
+  const [first, second] = [0, 1].map((index) => spendingKeyAt(PHRASE, "TRON", index).address);
+  world.give("TRON", second!, 75_000_000n, "USDT");
+  await watchWallet(page);
+  await expect(page.locator("#total-value")).toContainText("75", { timeout: 40_000 });
+  await openView(page, "treasury");
+  const check = async (): Promise<void> => {
+    await page.locator("[data-view=treasury] [data-move]").click();
+    await page.locator("#move-network").selectOption("TRON");
+    await page.locator("#move-asset").selectOption("USDT");
+    for (const id of ["#move-to", "#move-to-2"]) await page.locator(id).fill("TUEZSdKsoDHQMeZwihtdoBiN46zxhGWYdH");
+    await page.locator("#move-phrase").fill(PHRASE);
+    await page.locator("#move-check").click();
+  };
+  await check();
+  await expect(page.locator("#move-error")).toContainText("1 address needs TRX for fees first. Send gives them 7.1 TRX each from address 0", { timeout: 40_000 });
+  await expect(page.locator("#move-plan")).toContainText("needs 6.43 TRX more for the network fee");
+  await expect(page.locator("#move-send")).toBeEnabled();
+  await fits(page);
+  await page.keyboard.press("Escape");
+
+  world.give("TRON", second!, 6_428_500n);
+  world.give("TRON", first!, 1n);
+  await check();
+  await expect(page.locator("#move-plan")).toContainText("Ready", { timeout: 40_000 });
+  await expect(page.locator("#move-error")).toBeEmpty();
+});

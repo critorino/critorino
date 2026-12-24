@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>%DOC_TITLE% | Critorino</title>
+  <meta name="description" content="%DOC_DESCRIPTION%" />
+  <link rel="canonical" href="%SITE_URL%%DOC_PATH%" />%DOC_ALTERNATE%
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="%SITE_URL%%DOC_PATH%" />
+  <meta property="og:title" content="%DOC_SHARE%" />
+  <meta property="og:description" content="%DOC_DESCRIPTION%" />
+  <meta name="theme-color" content="#111510" />%DOC_META%%DOC_DATA%
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/styles/fonts.css" />
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/site.css" />
+</head>
+<body class="ambient">
+  <!--SITE-NAV-->
+
+  <main>
+    <!--DOC-STAGE-->
+    %DOC_PANEL%
+    <div class="doc">
+      <aside class="doc-side">
+        <!--TOC-->
+        %DOC_ASIDE%
+      </aside>
+      <article class="prose">
+<!--DOCS:%DOC_SOURCE%-->
+      </article>
+    </div>
+    %DOC_RELATED%
+  </main>
+
+  <!--SITE-FOOT-->
+
+  <script type="module" src="/src/site/main.ts"></script>%DOC_SCRIPT%
+</body>
+</html>

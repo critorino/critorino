@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Sell online with crypto and cards, no account or code | Critorino</title>
+  <meta name="description" content="Create products, subscriptions and packs of credits, share a link or put them in an app built with AI, and see who paid. No account, no code, no secret key in your app." />
+  <meta name="critorino-api" content="%API_URL%" />
+  <link rel="canonical" href="%SITE_URL%/shop" />
+  <meta property="og:url" content="%SITE_URL%/shop" />
+  <meta name="theme-color" content="#111510" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/styles/fonts.css" />
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/site.css" />
+  <link rel="stylesheet" href="/src/styles/tables.css" />
+  <link rel="stylesheet" href="/src/styles/shop.css" />
+</head>
+<body class="ambient">
+  <!--SITE-NAV-->
+
+  <main>
+    <header class="page-stage" id="shop-stage">
+      <div class="stage-copy">
+        <h1>Sell with a link, or inside your app</h1>
+        <p class="lede">Write what you sell and its price. You get a page that takes the payment and hands over what they bought, and a text that puts it in any app built with AI.</p>
+      </div>
+    </header>
+
+    <section class="shop-gate" id="shop-gate" aria-label="Open your shop">
+      <div class="shop-panel glass ticket">
+        <h2>Open a shop</h2>
+        <form class="shop-form" id="new-form" novalidate>
+          <label class="field"><span class="label">Name customers see</span><input id="new-name" maxlength="80" autocomplete="organization" placeholder="Ana Ceramics" /></label>
+          <fieldset class="choice-group">
+            <legend class="label">What is it for?</legend>
+            <div class="topic-pills">
+              <label class="topic-pill"><input type="radio" name="new-mode" value="test" checked /><span>Practice, no real money</span></label>
+              <label class="topic-pill"><input type="radio" name="new-mode" value="live" /><span>Real payments</span></label>
+            </div>
+          </fieldset>
+          <div class="shop-actions"><button class="button button-accent button-go" type="submit" id="new-submit">Open my shop</button></div>
+          <p class="field-error" id="new-error" role="alert"></p>
+          <p class="hint" id="new-note" aria-live="polite">No email and no password. Your browser solves a small puzzle instead, which takes a few seconds.</p>
+          <p class="hint">With a shop you accept the <a href="/terms">terms</a> and the <a href="/data-processing">data processing terms</a>.</p>
+        </form>
+      </div>
+
+      <div class="shop-panel glass ticket">
+        <h2>I already have one</h2>
+        <form class="shop-form" id="saved-form" novalidate hidden>
+          <p>Saved on this device: <strong id="saved-name"></strong></p>
+          <label class="field"><span class="label">Password</span><input id="saved-password" type="password" autocomplete="current-password" /></label>
+          <div class="shop-actions"><button class="button button-primary" type="submit" id="saved-submit">Open it</button><button class="button button-quiet" type="button" id="saved-forget">Forget it</button></div>
+          <p class="field-error" id="saved-error" role="alert"></p>
+        </form>
+        <form class="shop-form" id="key-form" novalidate>
+          <label class="field"><span class="label">The key of your shop</span><input id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="crt_..." /></label>
+          <div class="shop-actions"><button class="button" type="submit" id="key-submit">Enter</button></div>
+          <p class="field-error" id="key-error" role="alert"></p>
+          <p class="hint">Keys from the payments API work here too: they open the same shop.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="shop-desk" id="shop-desk" hidden>
+      <header class="shop-top">
+        <h1 id="shop-name"></h1>
+        <span id="shop-mode"></span>
+        <button class="button button-small" type="button" id="shop-leave" data-icon="lock">Close</button>
+      </header>
+      <nav class="shop-tabs" id="shop-tabs" aria-label="Your shop"></nav>
+      <div id="shop-view"></div>
+    </section>
+
+    <div class="shop-about" id="shop-about">
+      <section aria-labelledby="what-heading">
+        <h2 id="what-heading">Three ways to charge</h2>
+        <div class="shop-ways">
+          <article class="step-card"><h3>One payment</h3><p>An ebook, a template, a ticket. After paying, the customer sees your download link, code or invitation.</p></article>
+          <article class="step-card"><h3>Subscription</h3><p>Access for a month or more. Each customer pays again to renew, and you hear before their time ends. Nothing is charged by itself.</p></article>
+          <article class="step-card"><h3>Credits</h3><p>Packs that your app uses up one by one, such as 100 images. We keep the count, and nobody can spend the same credit twice.</p></article>
+        </div>
+      </section>
+      <section aria-labelledby="ai-heading">
+        <h2 id="ai-heading">Made for apps built with AI</h2>
+        <p>Each product comes with a text to paste into Lovable, Cursor, Claude or the assistant you use. There is no secret key in it: the product's id is public, and it can only sell that product, at that price, to your own addresses.</p>
+        <p>Start with a practice shop. A button pretends that a customer paid, so you see your app unlock before you ask anybody for money.</p>
+      </section>
+      <section aria-labelledby="cost-heading">
+        <h2 id="cost-heading">What it costs</h2>
+        <p>Selling is free: products, their pages, crypto payments, notices and your own look. If you accept cards, there is a <a href="/guides/card-payments">5-10% service fee</a>, and the card provider may ask your customer for an ID. You are never asked for one.</p>
+        <p>Your first 10 customers with subscriptions or credits are free too. After that, a license covers all of them, and adds a monthly report in your own money and a year of history.</p>
+      </section>
+    </div>
+  </main>
+
+  <!--SITE-FOOT-->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/shop/main.ts"></script>
+</body>
+</html>

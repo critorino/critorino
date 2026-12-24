@@ -1,0 +1,185 @@
+:root {
+  color-scheme: light dark;
+
+  /* Primitives. Every colour on every surface comes from this list. */
+  --n-0: #ffffff;
+  --n-25: #fffdf6;
+  --n-50: #f5f5ef;
+  --n-75: #eef0e8;
+  --n-100: #ecefe6;
+  --n-200: #dde1d6;
+  --n-300: #c9cec3;
+  --n-350: #c3c9bf;
+  --n-400: #9aa396;
+  --n-500: #7d857a;
+  --n-550: #687263;
+  --n-600: #5f675e;
+  --n-700: #4a5249;
+  --n-750: #3a4236;
+  --n-800: #2c3229;
+  --n-850: #22281f;
+  --n-900: #1d231c;
+  --n-925: #171c16;
+  --n-950: #0f120e;
+  --n-1000: #111510;
+
+  --lime-100: #eef8d0;
+  --lime-300: #cbfa47;
+  --lime-400: #a7d82e;
+  --lime-800: #3f5a0a;
+  --lime-900: #232c14;
+
+  --green-100: #e6f2dc;
+  --green-300: #8fd673;
+  --green-700: #2f6b1d;
+  --green-900: #1d2a17;
+  --amber-100: #fff1dc;
+  --amber-300: #ffc27a;
+  --amber-700: #8a4a0c;
+  --amber-900: #2c2114;
+  --red-100: #fbe9e5;
+  --red-300: #ff8a75;
+  --red-600: #b03a27;
+  --red-900: #301a16;
+
+  /* Brand */
+  --ink: var(--n-1000);
+  --lime: var(--lime-300);
+  --lime-deep: var(--lime-400);
+  --on-accent: var(--n-1000);
+
+  /* Type */
+  --font-ui: Figtree, "Text stand-in", system-ui, sans-serif;
+  --font-display: Gabarito, "Headline stand-in", system-ui, sans-serif;
+  --font-figure: "JetBrains Mono", "Code stand-in", ui-monospace, Menlo, monospace;
+
+  --text-hero: clamp(2.75rem, 7.4vw, 6rem);
+  --text-display: clamp(1.875rem, 3.2vw, 2.5rem);
+  --text-section: clamp(1.75rem, 4vw, 3rem);
+  --text-lede: clamp(1.125rem, 1.6vw, 1.3125rem);
+  --text-heading: 1.5rem;
+  --text-title: 1.125rem;
+  --text-body: 1.0625rem;
+  --text-small: 0.9375rem;
+  --text-label: 0.875rem;
+  --text-micro: 0.8125rem;
+  --measure: 68ch;
+  --leading-body: 1.65;
+  --leading-prose: 1.75;
+
+  --weight-display: 600;
+  --track-display: -0.02em;
+  --track-heading: -0.012em;
+
+  /* Space, shape, size */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 80px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  --target: 44px;
+  --content-max: 1200px;
+  --site-max: 1320px;
+  --shape-ticket: 22px 22px 22px 4px;
+  --shape-ticket-sm: 14px 14px 14px 3px;
+  --sidebar-width: 248px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur: 220ms;
+  --dur-slow: 640ms;
+  --slide: 56px;
+  --arrow-mask: linear-gradient(#000 0 0) left center / 9px 1.6px no-repeat, conic-gradient(from 225deg at 100% 50%, #000 0 90deg, transparent 0) right center / 6px 10px no-repeat;
+  --motion: var(--dur) var(--ease-out);
+}
+
+/* Roles. Redeclared on .scheme-light and .scheme-dark so a panel can fix its own theme. */
+:root,
+.scheme-light,
+.scheme-dark {
+  --bg: light-dark(var(--n-50), var(--n-950));
+  --surface: light-dark(var(--n-25), var(--n-925));
+  --raised: light-dark(var(--n-0), var(--n-900));
+  --sunken: light-dark(var(--n-100), var(--n-850));
+  --text: light-dark(var(--n-1000), var(--n-75));
+  --text-2: light-dark(var(--n-700), var(--n-350));
+  --muted: light-dark(var(--n-600), var(--n-400));
+  --line: light-dark(var(--n-200), var(--n-800));
+  --line-strong: light-dark(var(--n-300), var(--n-750));
+  --field-border: light-dark(var(--n-500), var(--n-550));
+  --accent-text: light-dark(var(--lime-800), var(--lime-300));
+  --accent-wash: light-dark(var(--lime-100), var(--lime-900));
+  --success: light-dark(var(--green-700), var(--green-300));
+  --success-bg: light-dark(var(--green-100), var(--green-900));
+  --warn-text: light-dark(var(--amber-700), var(--amber-300));
+  --warn-bg: light-dark(var(--amber-100), var(--amber-900));
+  --danger: light-dark(var(--red-600), var(--red-300));
+  --danger-bg: light-dark(var(--red-100), var(--red-900));
+  --focus: light-dark(var(--lime-800), var(--lime-300));
+  --primary-bg: light-dark(var(--n-1000), var(--n-75));
+  --primary-hover: light-dark(var(--n-850), var(--n-200));
+  --primary-fg: light-dark(var(--n-50), var(--n-1000));
+  --selected-border: light-dark(var(--n-1000), var(--lime-300));
+  --segment-on: light-dark(var(--n-0), var(--n-750));
+  --frame: light-dark(var(--n-1000), var(--lime-300));
+  --logo-tile: var(--lime-300);
+  --logo-ring: var(--n-1000);
+  --logo-dots: light-dark(currentColor, var(--lime-300));
+
+  /* Fixed ink surfaces: the sidebar, code, the stage. Same in both themes. */
+  --stage-bg: var(--n-1000);
+  --stage-raised: var(--n-900);
+  --stage-line: var(--n-800);
+  --stage-text: var(--n-75);
+  --stage-text-2: var(--n-400);
+  --side-bg: var(--n-1000);
+  --side-raised: var(--n-900);
+  --side-line: var(--n-800);
+  --side-text: var(--n-75);
+  --side-text-2: var(--n-400);
+  --paper: var(--n-0);
+  --scrim: color-mix(in srgb, var(--n-1000) 55%, transparent);
+
+  --shadow-card: light-dark(0 1px 2px color-mix(in srgb, var(--n-1000) 5%, transparent), 0 1px 2px color-mix(in srgb, black 30%, transparent));
+  --shadow-float: light-dark(0 24px 48px -16px color-mix(in srgb, var(--n-1000) 20%, transparent), 0 40px 80px -30px color-mix(in srgb, black 85%, transparent));
+  --shadow-contact: light-dark(color-mix(in srgb, var(--n-1000) 6%, transparent), color-mix(in srgb, black 55%, transparent));
+  --vignette: light-dark(transparent, color-mix(in srgb, black 50%, transparent));
+  --ring: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent);
+  /* Glass: translucent panels over the ambient layer. Text on glass keeps the solid roles. */
+  --glass: light-dark(color-mix(in srgb, var(--n-25) 64%, transparent), color-mix(in srgb, var(--n-925) 60%, transparent));
+  --glass-strong: light-dark(color-mix(in srgb, var(--n-25) 84%, transparent), color-mix(in srgb, var(--n-900) 80%, transparent));
+  --glass-line: light-dark(color-mix(in srgb, var(--n-1000) 10%, transparent), color-mix(in srgb, var(--n-75) 10%, transparent));
+  --glass-hi: light-dark(color-mix(in srgb, white 90%, transparent), color-mix(in srgb, var(--n-75) 8%, transparent));
+  --glass-blur: blur(22px) saturate(150%);
+  --glow: light-dark(color-mix(in srgb, var(--lime-300) 50%, transparent), color-mix(in srgb, var(--lime-300) 14%, transparent));
+  --glow-2: light-dark(color-mix(in srgb, var(--green-300) 30%, transparent), color-mix(in srgb, var(--green-300) 9%, transparent));
+  --shadow-glass: inset 0 1px 0 var(--glass-hi), 0 1px 3px var(--shadow-contact), var(--shadow-float);
+}
+
+:root[data-theme="light"],
+.scheme-light {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"],
+.scheme-dark {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms linear;
+    --dur-slow: 0ms;
+  }
+}

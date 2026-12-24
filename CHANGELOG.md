@@ -1,0 +1,24 @@
+# Changelog
+
+Versions follow [semantic versioning](https://semver.org). Until 1.0, a minor version may change how something
+works. Payment links already sent keep working.
+
+## 0.1.0
+
+First public version.
+
+- Payment links that carry the whole order, for Bitcoin, Ethereum, Base, Arbitrum, Polygon, BNB Smart Chain, TRON
+  and Solana, in BTC, ETH, BNB, SOL, USDC and USDT, and for Monero, seen by the seller alone.
+- Checkout with QR codes, browser wallets, receipts, card payments and payment with other coins. English and Spanish.
+- Request page: a link, QR code, PDF or email from an address and an amount.
+- Console: watch wallets from public keys, track requests, send, collect, refund, buy and swap.
+- Payouts: pay a list of people with one approval, now or every week or month.
+- A spending key can be saved on your own phone or computer, with a fingerprint or a password and a daily limit.
+- WooCommerce plugin, for shops that use the payments API.
+- For the payments API: a shop page to sell products, subscriptions and credits without code, a page for each product, a script
+  that closes part of any web page until it is paid, and the seller's own name, logo and color on the checkout.
+- Payouts on a later day: a list of people is signed in the console for one day or for the next months, and the service sends
+  each payment on its day. USDC on Base, Arbitrum and Polygon, with a license.
+- Server in Rust and the same contract on Cloudflare Pages.
+- One-file programs for Windows and Linux, which say when a new version is out.
+- Android app with signing in Rust, which says when a new version is out.

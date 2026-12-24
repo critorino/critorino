@@ -1,0 +1,58 @@
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+
+/
+  Cache-Control: no-store
+
+/index.html
+  Cache-Control: no-store
+
+/pay
+  Cache-Control: no-store
+  ! X-Frame-Options
+
+/pay/*
+  Cache-Control: no-store
+  ! X-Frame-Options
+
+/buy
+  Cache-Control: no-store
+  ! X-Frame-Options
+
+/swap
+  Cache-Control: no-store
+  ! X-Frame-Options
+
+/es/buy
+  Cache-Control: no-store
+  ! X-Frame-Options
+
+/es/swap
+  Cache-Control: no-store
+  ! X-Frame-Options
+
+/request
+  Cache-Control: no-store
+
+/shop
+  Cache-Control: no-store
+
+/es/shop
+  Cache-Control: no-store
+
+/item
+  Cache-Control: no-store
+  ! X-Frame-Options
+
+/unlock.js
+  Cache-Control: public, max-age=3600
+
+/downloads.json
+  Cache-Control: no-store
+  Access-Control-Allow-Origin: *
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

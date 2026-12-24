@@ -1,0 +1,32 @@
+# Draft for metadata/com.critorino.app.yml in F-Droid's fdroiddata repository.
+# Replace REPOSITORY with the public repository address before submitting. Not yet run on F-Droid's servers.
+Categories:
+  - Money
+License: MIT
+SourceCode: REPOSITORY
+IssueTracker: REPOSITORY/issues
+AutoName: Critorino
+AntiFeatures:
+  NonFreeNet:
+    en-US: Card payments, card purchases and swaps go through hosted services whose code is not public. Watching wallets, payment links and sending do not.
+RepoType: git
+Repo: REPOSITORY.git
+Builds:
+  - versionName: 0.1.0
+    versionCode: 1
+    commit: v0.1.0
+    output: apps/android/build/critorino-0.1.0-unsigned.apk
+    ndk: r29
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+    prebuild:
+      - npm ci
+      - rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+    build:
+      - export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ANDROID_HOME=$$SDK$$ ANDROID_NDK_HOME=$$NDK$$
+      - node apps/android/build.ts --unsigned
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.1.0
+CurrentVersionCode: 1

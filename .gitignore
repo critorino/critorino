@@ -1,0 +1,55 @@
+node_modules/
+*.log
+
+# Secrets and wallet files
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.key
+*.pem
+*.seed
+*.mnemonic
+*.keystore
+secrets*
+wallet*.json
+keystore/
+
+# Data
+data/
+*.sqlite
+*.sqlite3
+*.db
+
+# Build output
+target/
+dist/
+dist-app/
+dist-checkout/
+dist-site/
+dist-vercel/
+release/
+apps/web/site/pages/
+apps/android/build/
+.vercel/
+.wrangler/
+.wrangler-state/
+.cache/
+
+# Private notes
+notes/
+scratch/
+*.private.md
+CLAUDE.local.md
+
+# Editors, tools and system files
+.claude/
+.cursor/
+.aider*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+.indexnow.json

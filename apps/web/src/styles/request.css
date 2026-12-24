@@ -1,0 +1,1188 @@
+.request {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+  width: min(100% - 2 * var(--space-3), var(--site-max));
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--space-7) 0 calc(var(--space-8) + env(safe-area-inset-bottom));
+}
+
+.request-title {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.request-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+}
+
+.request-head h1 {
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  letter-spacing: var(--track-display);
+  line-height: 0.98;
+}
+
+.request-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+/* The form: one card, parts divided by hairlines. */
+
+.compose {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--shape-ticket);
+  background: var(--glass);
+  box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.compose::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: var(--space-5);
+  width: calc((100% - 2 * var(--space-5)) * var(--progress, 0));
+  min-width: 56px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--lime);
+  transition: width var(--dur-slow) var(--ease-out);
+}
+
+.compose-part {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.compose-part + .compose-part {
+  border-top: 1px dashed var(--line-strong);
+}
+
+.buy-route {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.buy-route li {
+  position: relative;
+  padding-left: var(--space-6);
+  color: var(--muted);
+}
+
+.buy-route li::before {
+  content: "";
+  position: absolute;
+  top: 0.45em;
+  left: 0.3em;
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: var(--radius-pill);
+  background: var(--lime-deep);
+  box-shadow: 0 0 0 4px var(--accent-wash);
+}
+
+.buy-route li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 1.3em;
+  bottom: calc(-1 * var(--space-4) + 0.2em);
+  left: calc(0.6em - 0.5px);
+  width: 1px;
+  background: var(--line-strong);
+}
+
+.compose-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-title);
+}
+
+.compose-part[data-done] .compose-title .index {
+  border-color: var(--lime-deep);
+  background: var(--lime);
+  color: var(--n-1000);
+}
+
+/* Tool pages: tabs between Request, Buy and Swap. */
+
+.tool-tabs {
+  display: inline-flex;
+  justify-self: start;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.tool-tabs[hidden],
+.tool-tabs a[hidden] {
+  display: none;
+}
+
+/* The row keeps its place until the page knows which tools are on, so the heading does not jump. */
+
+.tool-tabs[data-waiting] {
+  visibility: hidden;
+}
+
+.tool-tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--motion), color var(--motion);
+}
+
+.tool-tabs a:hover {
+  background: var(--accent-wash);
+  color: var(--text);
+}
+
+.tool-tabs a[aria-current="page"] {
+  background: var(--primary-bg);
+  color: var(--primary-fg);
+}
+
+.tool-tabs a[aria-current="page"]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lime);
+}
+
+.request-lede {
+  max-width: 56ch;
+  color: var(--text-2);
+  font-size: var(--text-lede);
+}
+
+/* Trade box: what you pay above what you get, the way exchanges show it. */
+
+.trade {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.trade-leg {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--shape-ticket-sm);
+  background: var(--sunken);
+  transition: border-color var(--motion), box-shadow var(--motion);
+}
+
+.trade-leg:focus-within {
+  border-color: var(--field-border);
+  box-shadow: var(--ring);
+}
+
+.trade-label {
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.trade-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.trade-amount {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: var(--weight-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trade-amount:focus,
+.trade-amount:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+output.trade-amount {
+  display: flex;
+  align-items: center;
+}
+
+output.trade-amount[data-empty] {
+  color: var(--muted);
+}
+
+.trade-hint {
+  min-height: 1.4em;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.trade-hint[data-tone="error"] {
+  color: var(--danger);
+}
+
+.trade-flip,
+.trade-join {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 4px solid var(--surface);
+  border-radius: 50%;
+  background: var(--raised);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  color: var(--text);
+}
+
+.trade-flip {
+  cursor: pointer;
+  transition: rotate var(--dur) var(--ease-out), background-color var(--motion);
+}
+
+.trade-flip:hover {
+  background: var(--lime);
+  color: var(--n-1000);
+}
+
+.trade-flip.is-flipped {
+  rotate: 180deg;
+}
+
+.trade-flip svg,
+.trade-join svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Coin picker. */
+
+.picker {
+  position: relative;
+  flex: none;
+}
+
+.picker-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3) 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--motion), box-shadow var(--motion);
+}
+
+.picker-button:hover,
+.picker.is-open .picker-button {
+  border-color: var(--field-border);
+}
+
+.picker-placeholder {
+  padding-left: var(--space-2);
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.picker-text {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+  line-height: 1.15;
+}
+
+.picker-text strong {
+  font-size: var(--text-body);
+}
+
+.picker-text small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker-chevron {
+  width: 8px;
+  height: 8px;
+  margin: 0 2px 3px var(--space-1);
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: 45deg;
+  transition: rotate var(--motion), translate var(--motion);
+}
+
+.picker.is-open .picker-chevron {
+  rotate: 225deg;
+  translate: 0 3px;
+}
+
+.coin-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent-wash);
+  color: var(--accent-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.coin-mark .coin-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.picker-panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  display: grid;
+  gap: var(--space-2);
+  width: min(380px, calc(100vw - 2 * var(--space-3)));
+  padding: var(--space-3);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--shape-ticket-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  animation: rise var(--dur) var(--ease-out) both;
+}
+
+.picker-panel[hidden] {
+  display: none;
+}
+
+.picker-list {
+  display: grid;
+  max-height: min(340px, 50vh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.picker-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.picker-option .picker-text {
+  flex: 1;
+}
+
+.picker-option:hover,
+.picker-option[aria-selected="true"] {
+  background: var(--accent-wash);
+}
+
+.picker-option[data-current] .picker-text strong::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: var(--space-2);
+  border-radius: 50%;
+  background: var(--accent-text);
+  vertical-align: middle;
+}
+
+.picker-network {
+  flex: none;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+.picker-empty {
+  padding: var(--space-3);
+  color: var(--muted);
+  text-align: center;
+}
+
+.picker-empty[hidden] {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .picker-panel {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: 80vh;
+    padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+  }
+
+  .picker-list {
+    max-height: 60vh;
+  }
+
+  /* A blurred card would hold the sheet inside itself, and the bar would cover its last coins. */
+  :has(.picker.is-open) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body:has(.picker.is-open) .request-bar {
+    display: none;
+  }
+
+  .trade-amount {
+    font-size: 1.75rem;
+  }
+}
+
+/* Summary panel shared by Buy and Swap. */
+
+.side-sub {
+  margin-top: var(--space-2);
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+/* Swap deposit step. */
+
+.deposit {
+  scroll-margin-top: 96px; /* the header floats over the page */
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--shape-ticket);
+  background: var(--glass);
+  box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  animation: rise var(--dur-slow) var(--ease-out) both;
+}
+
+.deposit[hidden] {
+  display: none;
+}
+
+.deposit-body {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.deposit-qr {
+  justify-self: center;
+  width: min(232px, 100%);
+  padding: var(--space-3);
+  border-radius: var(--shape-ticket-sm);
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+}
+
+.deposit-qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.deposit-amount {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.02em;
+}
+
+.deposit-field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.deposit-value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--raised);
+}
+
+.deposit-value code {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-figure);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.track {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track li {
+  position: relative;
+  min-width: 0;
+  padding-left: var(--space-6);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  transition: color var(--motion);
+}
+
+.track li::before {
+  content: "";
+  position: absolute;
+  top: 0.35em;
+  left: 0.2em;
+  width: 0.8em;
+  height: 0.8em;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  transition: background-color var(--motion), border-color var(--motion), box-shadow var(--motion);
+}
+
+.track li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 1.3em;
+  bottom: calc(-1 * var(--space-4) + 0.25em);
+  left: calc(0.6em - 0.5px);
+  width: 1px;
+  background: var(--line-strong);
+}
+
+.track li[data-state="done"] {
+  color: var(--text-2);
+}
+
+.track li[data-state="done"]::before {
+  border-color: var(--lime-deep);
+  background: var(--lime-deep);
+}
+
+.track li[data-state="now"] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.track li[data-state="now"]::before {
+  border-color: var(--lime-deep);
+  box-shadow: 0 0 0 4px var(--accent-wash);
+  animation: pulse 1.8s var(--ease-in-out) infinite;
+}
+
+.track li[data-state="bad"] {
+  color: var(--danger);
+}
+
+.track li[data-state="bad"]::before {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+
+@keyframes pulse {
+  50% { box-shadow: 0 0 0 7px var(--accent-wash); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track li[data-state="now"]::before {
+    animation: none;
+  }
+}
+
+@media (min-width: 760px) {
+  .deposit-body {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+/* Wallet rows: paste one address, the networks it covers appear as chips. */
+
+.wallets {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.wallet-row {
+  display: grid;
+  gap: var(--space-2);
+  animation: rise var(--dur) var(--ease-out) both;
+}
+
+.wallet-input {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.wallet-input input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-figure);
+  font-size: var(--text-small);
+}
+
+.rail-marks {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: var(--space-1);
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--line-strong);
+  color: var(--muted);
+}
+
+.rail-marks .coin-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.net-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.net-chips:empty {
+  display: none;
+}
+
+.net-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--selected-border);
+  border-radius: var(--radius-pill);
+  background: var(--accent-wash);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 600;
+  cursor: pointer;
+  animation: rise var(--dur) var(--ease-out) both;
+  transition: background-color var(--motion), border-color var(--motion), color var(--motion);
+}
+
+.net-chip .coin-icon {
+  color: var(--accent-text);
+  transition: color var(--motion);
+}
+
+.net-chip[aria-pressed="false"] .coin-icon {
+  color: var(--muted);
+}
+
+.net-chip:not(:has(.coin-icon))::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-text);
+}
+
+.net-chip[aria-pressed="false"] {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.net-chip[aria-pressed="false"]:not(:has(.coin-icon))::before {
+  background: var(--line-strong);
+}
+
+.wallet-note {
+  color: var(--muted);
+  font-size: var(--text-label);
+}
+
+.wallet-note.is-error {
+  color: var(--danger);
+}
+
+.wallets-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.wallets-foot .button-quiet:first-child {
+  margin-left: calc(-1 * var(--space-3));
+}
+
+/* Amount: value and currency in one control. */
+
+.amount-row {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.input-group {
+  display: flex;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  transition: box-shadow var(--motion), border-color var(--motion);
+}
+
+.input-group:focus-within {
+  border-color: var(--focus);
+  box-shadow: var(--ring);
+}
+
+.field .input-group input,
+.field .input-group select {
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.field .input-group input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.field .input-group select {
+  flex: none;
+  width: auto;
+  border-left: 1px solid var(--line);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-weight: 600;
+}
+
+.field .input-group input:focus-visible,
+.field .input-group select:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Optional parts: two rows that open in place. */
+
+.compose-extras {
+  gap: 0;
+  padding-block: var(--space-2);
+}
+
+.extra + .extra {
+  border-top: 1px solid var(--line);
+}
+
+.extra > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-height: 56px;
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+
+.extra > summary::-webkit-details-marker {
+  display: none;
+}
+
+.extra > summary .hint {
+  font-weight: 400;
+}
+
+.extra > summary::after {
+  --c: linear-gradient(currentColor 0 0);
+  content: "";
+  width: 12px;
+  height: 12px;
+  margin-left: auto;
+  background:
+    var(--c) center / 12px 2px,
+    var(--c) center / 2px 12px;
+  background-repeat: no-repeat;
+  transition: rotate var(--motion);
+}
+
+.extra[open] > summary::after {
+  rotate: 45deg;
+}
+
+@media (max-width: 599px) {
+  .extra > summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding-block: var(--space-3);
+  }
+
+  .extra > summary .hint {
+    grid-column: 2 / 4;
+    grid-row: 2;
+  }
+
+  .extra > summary::after {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+.extra-body {
+  padding-bottom: var(--space-5);
+  animation: rise var(--dur) var(--ease-out) both;
+}
+
+/* Side: preview, then the link, with the action always under them. */
+
+.request-side {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.side-preview {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--shape-ticket);
+  background: var(--glass);
+  box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.preview-chrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 var(--space-2);
+}
+
+.preview-chrome span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.preview-chrome code {
+  flex: 1;
+  margin-left: var(--space-2);
+  padding: 4px var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--sunken);
+  color: var(--muted);
+  font-size: var(--text-micro);
+}
+
+.preview-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-label);
+}
+
+.preview-card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--shape-ticket-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.preview-card .order {
+  padding-bottom: var(--space-4);
+}
+
+.preview-card .order-amount {
+  transition: color var(--motion);
+}
+
+.preview-card.is-filled .order-amount {
+  color: var(--text);
+}
+
+.preview-card:not(.is-filled) .order-amount,
+.preview-card:not(.is-filled) .order-label {
+  color: var(--muted);
+}
+
+.side-result {
+  display: grid;
+  gap: var(--space-4);
+  scroll-margin-top: 96px; /* the header floats over the page */
+  padding: var(--space-5);
+  border: 1px solid var(--selected-border);
+  border-radius: var(--shape-ticket);
+  background: var(--glass-strong);
+  box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  animation: rise var(--dur-slow) var(--ease-out) both;
+}
+
+.result-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.result-text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.side-result .result-qr {
+  flex: none;
+  width: 132px;
+  margin: 10px;
+}
+
+.side-result .copy-row code {
+  max-height: 4.4em;
+  overflow: hidden;
+}
+
+.side-result.is-stale .result-qr,
+.side-result.is-stale .copy-row {
+  opacity: 0.45;
+}
+
+.side-action {
+  display: grid;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+/* On phones the bar at the bottom has the button. What it answers stays in the page. */
+@media (max-width: 1023px) {
+  .side-action {
+    display: contents;
+  }
+
+  .side-action > [type="submit"],
+  .side-action > [data-in-bar],
+  .side-action > :empty {
+    display: none;
+  }
+
+  /* Room for the header above and the bar below, when the page moves to one of these. */
+  .side-action > * {
+    scroll-margin-block: 110px;
+  }
+}
+
+.request-bar {
+  position: fixed;
+  z-index: 15;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--glass-line);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.request-bar-amount {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.03em;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .site-foot {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 720px) {
+  .amount-row {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .request {
+    padding-bottom: var(--space-8);
+  }
+
+  .request-grid {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: var(--space-6);
+  }
+
+  .request-side {
+    position: sticky;
+    top: 88px;
+  }
+
+  .request-bar {
+    display: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .compose-part {
+    padding: var(--space-4);
+  }
+
+  .result-top {
+    flex-direction: column-reverse;
+    align-items: center;
+    text-align: center;
+  }
+}
+
+.deposit-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--line-strong);
+}
+
+/* Buy and swap action card */
+
+.trade-side {
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.trade-recap {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.trade-recap-label {
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.trade-recap-figure {
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--track-display);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  transition: color var(--motion);
+}
+
+.trade-recap-sub {
+  min-height: 1.4em;
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+.trade-recap[data-empty] .trade-recap-figure {
+  color: var(--muted);
+}
+
+.trade-side .side-action {
+  padding-top: var(--space-1);
+}
+
+.side-block {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.trade-side .notice {
+  margin: 0;
+}

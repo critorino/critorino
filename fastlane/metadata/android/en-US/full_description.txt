@@ -1,0 +1,11 @@
+Request payments, watch your wallets and send crypto, with your keys in your hands.
+
+* Payment links and QR codes for Bitcoin, Ethereum, Base, Arbitrum, Polygon, BNB Smart Chain, TRON and Solana
+* Customers pay your own wallet directly. Nobody holds the money, and Critorino takes nothing from crypto payments
+* A notification when a payment arrives
+* The app keeps public keys only. Your recovery phrase is asked for when you send, on a screen that blocks screenshots, and wiped after signing
+* No account, no email, no Google services, no tracking
+
+Optional, through hosted services: accept cards (one service fee, shown first), buy crypto with a card, and swap coins. People who pay or buy by card may be asked for ID by the card provider. You are not.
+
+Free and open source, MIT licence.

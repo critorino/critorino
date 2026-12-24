@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Buy crypto with a card, delivered to your own wallet | Critorino</title>
+  <meta name="description" content="Buy Bitcoin, Monero, USDT, SOL and other coins with a debit or credit card, delivered to your own wallet. No Critorino account." />
+  <meta name="theme-color" content="#111510" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/styles/fonts.css" />
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/order.css" />
+  <link rel="stylesheet" href="/src/styles/request.css" />
+</head>
+<body class="ambient">
+  <header class="site-nav glass">
+    <a class="brand" href="/" aria-label="Critorino"><!--LOGO--></a>
+    <!--site--><!--SITE-LINKS--><!--/site-->
+    <span class="nav-end"><!--LANG--></span>
+    <!--site--><!--SITE-MENU--><!--/site-->
+  </header>
+
+  <main class="request">
+    <div class="request-head">
+      <div class="request-title">
+        <nav class="tool-tabs" aria-label="Tools" data-waiting>
+          <a href="request" data-tool="request">Request</a>
+          <a href="buy" data-tool="buy" aria-current="page">Buy</a>
+          <a href="swap" data-tool="swap">Swap</a>
+        </nav>
+        <h1>Buy crypto with a card</h1>
+        <p class="request-lede">Bitcoin, Monero, USDT, SOL and more, delivered to your own wallet. No Critorino account.</p>
+      </div>
+    </div>
+
+    <p class="notice" id="buy-off" hidden>Buying crypto by card is not available right now. Try again later.</p>
+
+    <div class="request-grid" id="buy-grid" hidden>
+      <form class="compose" id="buy-form" novalidate>
+        <section class="compose-part" data-step="amount" aria-labelledby="buy-step-amount">
+          <h2 class="compose-title" id="buy-step-amount"><span class="index">1</span> Amount and coin</h2>
+          <div class="trade">
+            <div class="trade-leg">
+              <label class="trade-label" for="buy-amount">You pay</label>
+              <div class="trade-row">
+                <input class="trade-amount" id="buy-amount" inputmode="decimal" autocomplete="off" placeholder="100" />
+                <div id="buy-fiat"></div>
+              </div>
+              <p class="trade-hint" id="buy-limits">Card purchases start at about 10 USD.</p>
+            </div>
+            <span class="trade-join" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>
+            <div class="trade-leg">
+              <span class="trade-label" id="buy-get-label">You get, estimated</span>
+              <div class="trade-row">
+                <output class="trade-amount" id="buy-receive" aria-labelledby="buy-get-label" data-empty>&asymp; 0</output>
+                <div id="buy-coin"></div>
+              </div>
+              <p class="trade-hint" id="buy-quote-note" aria-live="polite">Pick a coin to see the price.</p>
+            </div>
+          </div>
+        </section>
+        <section class="compose-part" data-step="wallet" aria-labelledby="buy-step-wallet">
+          <h2 class="compose-title" id="buy-step-wallet"><span class="index">2</span> Your wallet</h2>
+          <label class="field"><span class="label" id="buy-address-label">Your wallet address</span><input id="buy-address" autocomplete="off" spellcheck="false" placeholder="Paste the address from your wallet" /></label>
+          <label class="field" id="buy-memo-field" hidden><span class="label">Memo or destination tag, if your wallet needs one</span><input id="buy-memo" autocomplete="off" spellcheck="false" /></label>
+        </section>
+      </form>
+
+      <aside class="request-side" aria-label="Your purchase">
+        <div class="side-preview trade-side">
+          <div class="trade-recap" id="buy-recap" data-empty>
+            <span class="trade-recap-label">You get, estimated</span>
+            <span class="trade-recap-figure figure" id="buy-recap-get">-</span>
+            <span class="trade-recap-sub figure" id="buy-recap-pay"></span>
+          </div>
+          <div class="side-action">
+            <p class="field-error" id="buy-error" role="alert"></p>
+            <button class="button button-accent button-block button-go" type="submit" form="buy-form" id="buy-submit">Continue to card payment</button>
+            <!--site--><p class="hint">By continuing you accept the <a href="/terms" target="_blank" rel="noopener">terms</a>.</p><!--/site--><!--app--><p class="hint">By continuing you accept the <a href="https://critorino.com/terms" target="_blank" rel="noopener">terms</a> of the service that does it.</p><!--/app-->
+            <a class="button button-accent button-block button-go" id="buy-open" href="#" target="_blank" rel="noopener noreferrer" data-in-bar hidden>Open the card payment page</a>
+            <p class="hint" id="buy-status" role="status" aria-live="polite"></p>
+            <a class="button button-accent button-block button-go" id="buy-next" href="swap" hidden>Step 2: swap it</a>
+          </div>
+          <details class="fee-details">
+            <summary><span>Every fee is already taken out</span><span class="fee-toggle">Details</span></summary>
+            <table class="order-lines"><tbody id="buy-lines"></tbody></table>
+          </details>
+          <div class="side-block">
+            <h3 class="side-sub">What happens next</h3>
+            <ol class="buy-route" id="buy-route"></ol>
+          </div>
+          <p class="notice notice-warn">You finish on the card provider's page. It may ask for a photo ID or passport, a selfie, proof of address, or a national ID or tax number, and check that your name and billing address match the card. What it asks depends on your country and the amount. Critorino never sees these documents.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!--site--><!--SITE-FOOT--><!--/site-->
+
+  <div class="request-bar" id="buy-bar" hidden>
+    <span class="request-bar-amount figure" id="buy-bar-amount">-</span>
+    <button class="button button-accent button-go" type="submit" form="buy-form" id="buy-bar-submit">Continue</button>
+    <a class="button button-accent button-go" id="buy-bar-open" href="#" target="_blank" rel="noopener noreferrer" hidden>Open card payment</a>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/buy/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+{
+  "name": "critorino",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "keywords": [
+    "bitcoin",
+    "ethereum",
+    "tron",
+    "usdc",
+    "usdt",
+    "self-hosted",
+    "payments",
+    "watch-only",
+    "non-custodial"
+  ],
+  "//": "private: npm publish is meaningless for an application you self-host, and an accidental publish would put a payments project under a squattable name.",
+  "private": true,
+  "scripts": {
+    "start": "cargo run --release -p critorino-server",
+    "build:server": "cargo build --release -p critorino-server",
+    "test": "node --test packages/*/test/*.test.ts apps/web/test/*.test.ts tests/conformance/*.test.ts",
+    "test:server": "cargo test -p critorino-server",
+    "check": "node scripts/brand.ts --check && tsc -p tsconfig.json && tsc -p apps/web/functions/tsconfig.json && cargo check -q -p critorino-server",
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "npm run build:checkout",
+    "build:web": "npm run build -w @critorino/web",
+    "build:checkout": "npm run build -w @critorino/web -- --mode checkout",
+    "build:site": "npm run build -w @critorino/web -- --mode site",
+    "build:vercel": "node scripts/vercel-build.ts",
+    "release": "node scripts/release.ts",
+    "android:key": "node apps/android/key.ts",
+    "indexnow": "node scripts/indexnow.ts",
+    "woocommerce": "node scripts/woocommerce.ts",
+    "dev:web": "npm run dev -w @critorino/web"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^5.9.0"
+  },
+  "description": "Crypto payment links and a watch-only treasury console. Non-custodial, no account, no server-side keys.",
+  "cloudflare": {
+    "bindings": {
+      "CRITORINO_CHECKOUT_ONLY": { "description": "Leave it at 1: this address serves only the pages for customers." },
+      "CRITORINO_CHAIN_ENV": { "description": "mainnet for real payments, testnet to try it with test coins." }
+    }
+  },
+  "overrides": {
+    "axios": "~1.22.0",
+    "ws": "^8.23.1"
+  }
+}

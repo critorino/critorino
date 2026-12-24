@@ -1,0 +1,519 @@
+/* The page where somebody runs a shop: a way in, then one panel per task. */
+
+.shop-gate,
+.shop-desk,
+.shop-about {
+  width: min(100% - 2 * var(--space-4), var(--site-max));
+  margin: var(--space-6) auto 0;
+}
+
+.shop-desk {
+  min-height: 60vh;
+  padding-bottom: var(--space-8);
+}
+
+.shop-gate {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.shop-panel {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-width: 0;
+  padding: clamp(var(--space-5), 3vw, var(--space-6));
+}
+
+.shop-panel h2 {
+  font-size: var(--text-heading);
+  letter-spacing: -0.02em;
+}
+
+.shop-panel h3 {
+  font-size: var(--text-title);
+}
+
+.shop-panel > p,
+.shop-panel > form > p,
+.shop-more > p {
+  max-width: 68ch;
+}
+
+.shop-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.shop-form .field-error:empty,
+.shop-panel > .field-error:empty,
+.shop-view > .field-error:empty,
+.shop-product > .field-error:empty {
+  display: none;
+}
+
+.shop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.shop-actions:empty {
+  display: none;
+}
+
+fieldset:disabled .topic-pill {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.shop-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-4);
+}
+
+.shop-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.shop-top h1 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  letter-spacing: var(--track-display);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.shop-top .button {
+  margin-left: auto;
+}
+
+/* The tasks stay in reach while a long list scrolls. */
+.shop-tabs {
+  position: sticky;
+  z-index: 5;
+  top: 84px;
+  display: flex;
+  gap: 2px;
+  margin: var(--space-5) 0;
+  padding: 6px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-pill);
+  background: var(--glass-strong);
+  box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.shop-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.shop-tabs button {
+  flex: none;
+  min-height: var(--target);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-2);
+  font: 600 var(--text-small) / 1 var(--font-ui);
+  cursor: pointer;
+  transition: background-color var(--motion), color var(--motion);
+}
+
+.shop-tabs button:hover {
+  color: var(--text);
+}
+
+.shop-tabs button[aria-current="page"] {
+  background: var(--primary-bg);
+  color: var(--primary-fg);
+}
+
+.shop-tabs button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -4px;
+}
+
+.shop-view {
+  display: grid;
+  gap: var(--space-5);
+  animation: shop-in 260ms var(--ease-out);
+}
+
+@keyframes shop-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+.shop-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.shop-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.shop-product {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5);
+}
+
+.shop-product > header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+
+.shop-product > header .tag {
+  flex: none;
+}
+
+.shop-product h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  overflow-wrap: anywhere;
+}
+
+.shop-price {
+  margin: 2px 0 0;
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.shop-share {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.shop-prompt,
+.shop-more {
+  min-width: 0;
+}
+
+.shop-prompt[open],
+.shop-more[open] {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.shop-prompt summary,
+.shop-more summary {
+  min-height: var(--target);
+  align-content: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+details.shop-more.glass {
+  padding: var(--space-3) clamp(var(--space-5), 3vw, var(--space-6));
+}
+
+details.shop-more.glass[open] {
+  padding-bottom: clamp(var(--space-5), 3vw, var(--space-6));
+}
+
+.shop-code {
+  max-height: 320px;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--shape-ticket-sm);
+  background: var(--sunken);
+  font: 400 var(--text-small) / 1.55 var(--font-figure);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.shop-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop-rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.shop-rows li:last-child {
+  border-bottom: 0;
+}
+
+.shop-rows li > :last-child:not(:first-child) {
+  margin-left: auto;
+}
+
+.shop-rows li > span:not(.tag, .shop-actions) {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.shop-long {
+  overflow-wrap: anywhere;
+}
+
+/* A key or an address has to be seen whole to be copied by hand. */
+.shop-panel .copy-row code {
+  display: block;
+}
+
+.shop-two {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.shop-form .field:has(> input[type="month"], > input[type="date"], > select.shop-short),
+.shop-panel .field:has(> select.shop-short) {
+  max-width: 280px;
+}
+
+.shop-panel input[type="file"] {
+  padding: 6px;
+}
+
+.shop-panel input[type="file"]::file-selector-button {
+  min-height: 32px;
+  margin-right: var(--space-3);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--sunken);
+  color: var(--text);
+  font: 600 var(--text-small) / 1 var(--font-ui);
+  cursor: pointer;
+}
+
+.shop-panel input[type="color"] {
+  width: 72px;
+  height: var(--target);
+  padding: 4px;
+}
+
+.shop-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 36px;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  overflow-wrap: anywhere;
+}
+
+.shop-brand img {
+  flex: none;
+  max-width: 120px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.shop-preview {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.shop-preview-amount {
+  font-size: var(--text-heading);
+  font-weight: 700;
+}
+
+.shop-preview-pay {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border-radius: var(--radius-pill);
+  font-weight: 650;
+}
+
+.shop-included {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--space-4) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop-included li {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding-top: var(--space-3);
+  border-top: 2px solid var(--lime-deep);
+}
+
+.shop-included span {
+  color: var(--text-2);
+}
+
+.shop-report {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.shop-report:empty {
+  display: none;
+}
+
+.shop-total {
+  font-size: var(--text-heading);
+  font-weight: 700;
+}
+
+.shop-record {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  margin: 0;
+}
+
+.shop-record dt {
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.shop-record dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.shop-dialog {
+  width: min(100% - 2 * var(--space-4), 460px);
+  margin: auto;
+  padding: var(--space-5);
+  background: var(--glass-strong);
+  color: var(--text);
+}
+
+.shop-dialog[open] {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.shop-dialog::backdrop {
+  background: var(--scrim);
+}
+
+.shop-dialog h3 {
+  font-size: var(--text-title);
+}
+
+.shop-dialog p {
+  overflow-wrap: anywhere;
+}
+
+/* What the page is for, for whoever has not opened a shop yet. */
+
+.shop-about {
+  display: grid;
+  gap: var(--space-7);
+  padding: var(--space-6) 0 var(--space-8);
+}
+
+.shop-about section {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.shop-about h2 {
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  letter-spacing: var(--track-display);
+  line-height: 1.1;
+}
+
+.shop-about section > p {
+  max-width: 68ch;
+  color: var(--text-2);
+}
+
+.shop-ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--space-5);
+}
+
+.shop-ways .step-card {
+  padding: var(--space-5);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--shape-ticket);
+  background: var(--glass);
+  box-shadow: var(--shadow-glass);
+}
+
+.shop-ways p {
+  color: var(--text-2);
+}
+
+.shop-view .table-wrap {
+  margin: 0;
+}
+
+.shop-view > .table-wrap {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--shape-ticket);
+  background: var(--glass);
+  box-shadow: var(--shadow-glass);
+}
+
+@media (min-width: 900px) {
+  .shop-gate {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+  }
+
+  .shop-two {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  }
+
+  .shop-preview {
+    position: sticky;
+    top: 160px;
+  }
+}
+
+@media (max-width: 599px) {
+  .shop-tabs {
+    top: 72px;
+    margin-inline: calc(-1 * var(--space-2));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-view {
+    animation: none;
+  }
+}

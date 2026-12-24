@@ -1,0 +1,273 @@
+/** A document of the public site: where it is served, where its text lives and what search engines read. */
+export interface DocPage {
+  path: string;
+  source: string;
+  title: string;
+  description: string;
+  share: string;
+  aside?: string;
+  md?: string;
+  label?: string;
+  summary?: string;
+  status?: string;
+  language?: string;
+  guide?: Guide;
+}
+
+interface GuideText {
+  label: string;
+  summary: string;
+  title: string;
+  description: string;
+}
+
+/** An answer to one question people search for. The text is in site/guides/, one file per language. */
+export interface Guide {
+  slug: string;
+  icon: string;
+  /** The day its facts were last read at their source. Shown on the page and given to search engines. */
+  checked: string;
+  action: readonly [href: string, text: string];
+  related: readonly string[];
+  /** Left out where the payments API does not run, because it is about it. */
+  needsApi?: true;
+  en: GuideText;
+  es: GuideText;
+}
+
+const FOLDER = "/guides";
+const REQUEST = ["/request", "Request a payment"] as const;
+const FIRST_LINK = ["/request", "Make your first link"] as const;
+
+export const GUIDES: readonly Guide[] = [
+  {
+    slug: "fees-and-limits",
+    icon: "docs",
+    checked: "2026-12-22",
+    action: REQUEST,
+    related: ["card-payments", "get-paid-without-stripe"],
+    en: {
+      label: "Fees and limits",
+      summary: "What each payment costs, the smallest and largest amounts, and what never happens.",
+      title: "Fees and limits for crypto and card payments",
+      description: "No Critorino fee on a direct crypto payment. Cards: one service fee, 6% today, plus the provider's 2-5%. What each payment costs and every limit, with a $100 example.",
+    },
+    es: {
+      label: "Comisiones y límites",
+      summary: "Cuánto cuesta cada pago, los montos mínimos y máximos, y lo que nunca pasa.",
+      title: "Comisiones y límites de los pagos en cripto y con tarjeta",
+      description: "Critorino no cobra por un pago directo en cripto. Con tarjeta: una comisión de servicio, hoy 6%, más el 2-5% del proveedor. Costos y límites, con un ejemplo.",
+    },
+  },
+  {
+    slug: "card-payments",
+    icon: "card",
+    checked: "2026-12-22",
+    action: REQUEST,
+    related: ["fees-and-limits", "invoice-in-usdc"],
+    en: {
+      label: "When a customer pays by card",
+      summary: "The steps, the ID a card provider may ask for, why a payment can fail, and refunds.",
+      title: "What happens when your customer pays by card",
+      description: "The steps, the ID a card provider may ask your customer for, why a card payment can fail, what you receive in USDC and how refunds work.",
+    },
+    es: {
+      label: "Cuando un cliente paga con tarjeta",
+      summary: "Los pasos, la identificación que puede pedir el proveedor, por qué puede fallar un pago y los reembolsos.",
+      title: "Qué pasa cuando tu cliente paga con tarjeta",
+      description: "Los pasos, la identificación que el proveedor puede pedirle a tu cliente, por qué puede fallar un pago con tarjeta, qué recibes en USDC y cómo son los reembolsos.",
+    },
+  },
+  {
+    slug: "get-paid-without-stripe",
+    icon: "store",
+    checked: "2026-12-22",
+    action: REQUEST,
+    related: ["invoice-in-usdc", "fees-and-limits", "card-payments"],
+    en: {
+      label: "Get paid without Stripe",
+      summary: "Four ways to charge online from Argentina, Chile, Colombia, Peru or Uruguay, with their fees and countries.",
+      title: "Get paid online without Stripe in Latin America",
+      description: "Stripe opens accounts only in Brazil and Mexico. Four ways to charge online from Argentina, Chile, Colombia, Peru or Uruguay, with fees and what each one asks for.",
+    },
+    es: {
+      label: "Cobrar sin Stripe",
+      summary: "Cuatro formas de cobrar en línea desde Argentina, Chile, Colombia, Perú o Uruguay, con sus comisiones y países.",
+      title: "Cómo cobrar en línea sin Stripe: Colombia, Argentina, Perú, Chile y Uruguay",
+      description: "Stripe solo abre cuentas en Brasil y México. Cuatro formas de cobrar en línea desde Argentina, Chile, Colombia, Perú o Uruguay, con sus comisiones y lo que pide cada una.",
+    },
+  },
+  {
+    slug: "invoice-in-usdc",
+    icon: "payments",
+    checked: "2026-12-22",
+    action: REQUEST,
+    related: ["get-paid-without-stripe", "card-payments", "fees-and-limits"],
+    en: {
+      label: "Charge a client abroad in USDC",
+      summary: "What to agree on first, the PDF or link, a message to copy, and what to do if they can't pay in crypto.",
+      title: "How to invoice a client abroad in USDC",
+      description: "Agree on the coin and network, send a PDF or a link, check the payment, and what to do when a client can't pay in crypto. With a message to copy.",
+    },
+    es: {
+      label: "Cobrarle en USDC a un cliente del exterior",
+      summary: "Qué acordar antes, el PDF o el enlace, un mensaje para copiar y qué hacer si no puede pagar en cripto.",
+      title: "Cómo cobrarle en USDC a un cliente del exterior",
+      description: "Acuerda la moneda y la red, envía un PDF o un enlace, revisa el pago, y qué hacer si tu cliente no puede pagar en cripto. Con un mensaje para copiar.",
+    },
+  },
+  {
+    slug: "ai-app-builders",
+    icon: "spark",
+    checked: "2026-12-22",
+    action: ["#what-to-paste", "Copy the text"],
+    related: ["card-payments", "fees-and-limits"],
+    en: {
+      label: "Payments in an app you build with AI",
+      summary: "One paragraph for Lovable, Replit, Bolt, Cursor, Claude Code or Codex, and the mistake to avoid.",
+      title: "Add crypto payments in Lovable, Replit, Bolt or Cursor",
+      description: "One paragraph to paste into Lovable, Replit, Bolt, Cursor, Claude Code or Codex, and your app takes crypto. No account to open and no secret key to hide.",
+    },
+    es: {
+      label: "Pagos en una app que haces con IA",
+      summary: "Un párrafo para Lovable, Replit, Bolt, Cursor, Claude Code o Codex, y el error que hay que evitar.",
+      title: "Agrega pagos en cripto en Lovable, Replit, Bolt o Cursor",
+      description: "Un párrafo para pegar en Lovable, Replit, Bolt, Cursor, Claude Code o Codex, y tu app recibe cripto. Sin cuenta que abrir ni clave secreta que esconder.",
+    },
+  },
+  {
+    slug: "subscriptions-and-credits",
+    icon: "store",
+    checked: "2026-12-22",
+    action: ["/shop", "Open a practice shop"],
+    related: ["ai-app-builders", "card-payments"],
+    needsApi: true,
+    en: {
+      label: "Subscriptions and credits in your app",
+      summary: "Sell a monthly plan or a pack of credits from an app built with AI, with no server and no secret key.",
+      title: "Charge a subscription or sell credits in your app, with no server",
+      description: "Sell a monthly plan, a pack of credits or a download from any app or page. No server and no secret key, free for your first 10 customers, with a text for your AI.",
+    },
+    es: {
+      label: "Suscripciones y créditos en tu app",
+      summary: "Vende un plan mensual o un paquete de créditos desde una app hecha con IA, sin servidor ni clave secreta.",
+      title: "Cobra una suscripción o vende créditos en tu app, sin servidor",
+      description: "Vende un plan mensual, un paquete de créditos o una descarga desde cualquier app o página. Sin servidor ni clave secreta, gratis para tus primeros 10 clientes.",
+    },
+  },
+  {
+    slug: "lemon-squeezy-alternative",
+    icon: "move",
+    checked: "2026-12-22",
+    action: FIRST_LINK,
+    related: ["get-paid-without-stripe", "fees-and-limits"],
+    en: {
+      label: "Lemon Squeezy is closing",
+      summary: "The dates, where to move by what you sell, and what a payment link can and can't replace.",
+      title: "Lemon Squeezy is closing: where to move before 31 March 2027",
+      description: "Lemon Squeezy stops taking payments on 31 March 2027. The dates, where to move by what you sell, and what a payment link can and can't replace.",
+    },
+    es: {
+      label: "Lemon Squeezy cierra",
+      summary: "Las fechas, a dónde mudarte según lo que vendes, y qué puede reemplazar un enlace de pago y qué no.",
+      title: "Lemon Squeezy cierra: a dónde mudarte antes del 31 de marzo de 2027",
+      description: "Lemon Squeezy deja de recibir pagos el 31 de marzo de 2027. Las fechas, a dónde mudarte según lo que vendes, y qué puede reemplazar un enlace de pago y qué no.",
+    },
+  },
+  {
+    slug: "coinbase-commerce-alternative",
+    icon: "shield",
+    checked: "2026-12-22",
+    action: FIRST_LINK,
+    related: ["self-hosted-crypto-payments", "fees-and-limits"],
+    en: {
+      label: "After Coinbase Commerce",
+      summary: "How a self-custodial link compares with Coinbase Business: custody, countries, ID and fees.",
+      title: "A self-custodial Coinbase Commerce alternative",
+      description: "Coinbase Commerce closed on 31 March 2026. How a self-custodial payment link compares with Coinbase Business: who holds the money, countries, ID checks and fees.",
+    },
+    es: {
+      label: "Después de Coinbase Commerce",
+      summary: "Cómo se compara un enlace sin custodia con Coinbase Business: quién tiene el dinero, países, identificación y comisiones.",
+      title: "Una alternativa a Coinbase Commerce sin custodia",
+      description: "Coinbase Commerce cerró el 31 de marzo de 2026. Cómo se compara un enlace de pago sin custodia con Coinbase Business: quién tiene el dinero, países, verificación y comisiones.",
+    },
+  },
+  {
+    slug: "accept-usdt",
+    icon: "exchange",
+    checked: "2026-12-22",
+    action: FIRST_LINK,
+    related: ["fees-and-limits", "invoice-in-usdc"],
+    en: {
+      label: "Accept USDT on your website",
+      summary: "Which network to choose, what each one costs your customer, and the mistakes that lose money.",
+      title: "Accept USDT on your website: TRC-20, ERC-20, BEP-20 or Solana",
+      description: "Take USDT on your site with a link and no account. Which network to choose, what a transfer costs on each, and the mistakes that lose money.",
+    },
+    es: {
+      label: "Recibe USDT en tu página web",
+      summary: "Qué red elegir, cuánto le cuesta cada una a tu cliente y los errores que hacen perder dinero.",
+      title: "Recibe USDT en tu página web: TRC-20, ERC-20, BEP-20 o Solana",
+      description: "Recibe USDT en tu sitio con un enlace y sin cuenta. Qué red elegir, cuánto cuesta enviar por cada una y los errores que hacen perder dinero.",
+    },
+  },
+  {
+    slug: "self-hosted-crypto-payments",
+    icon: "terminal",
+    checked: "2026-12-22",
+    action: ["/open-source", "Run your own copy"],
+    related: ["coinbase-commerce-alternative", "accept-usdt"],
+    en: {
+      label: "Self-hosted programs compared",
+      summary: "BTCPay Server, Bitcart, SHKeeper, DV.net and Critorino: coins, server size, store plugins and when each one fits.",
+      title: "Self-hosted crypto payment software compared: BTCPay and four more",
+      description: "BTCPay Server, Bitcart, SHKeeper, DV.net and Critorino side by side: coins, server size, store plugins, licences, and which one fits what you sell.",
+    },
+    es: {
+      label: "Programas para tu propio servidor",
+      summary: "BTCPay Server, Bitcart, SHKeeper, DV.net y Critorino: monedas, servidor, complementos y cuándo conviene cada uno.",
+      title: "Pagos en cripto en tu propio servidor: BTCPay y cuatro más",
+      description: "BTCPay Server, Bitcart, SHKeeper, DV.net y Critorino lado a lado: monedas, servidor que piden, complementos para tiendas, licencias y cuál te conviene.",
+    },
+  },
+];
+
+const pathOf = (guide: Guide): string => `${FOLDER}/${guide.slug}`;
+
+const OFFERED = GUIDES.filter((guide) => !guide.needsApi || process.env["CRITORINO_API"] === "on");
+
+export const GUIDE_PAGES: readonly DocPage[] = OFFERED.map((guide) => ({
+  path: pathOf(guide), source: `apps/web/site/guides/${guide.slug}.md`, md: guide.slug, label: guide.en.label, summary: guide.en.summary, title: guide.en.title, description: guide.en.description, share: guide.en.title, guide,
+}));
+
+export const GUIDE_OWN_PAGES: readonly DocPage[] = OFFERED.map((guide) => ({
+  path: pathOf(guide), source: `apps/web/site/guides/es/${guide.slug}.md`, md: `${guide.slug}.es`, language: "es", title: guide.es.title, description: guide.es.description, share: guide.es.title, guide,
+}));
+
+/** Names and summaries that other pages show, so that a translated page can use them. */
+export const GUIDE_PHRASES: Readonly<Record<string, string>> = Object.fromEntries(GUIDES.flatMap(({ en, es }) => [[en.label, es.label], [en.summary, es.summary]]));
+
+export const guideLinks = (): string => `<ul class="longer-links">${OFFERED.map((guide) => `<li><a href="${pathOf(guide)}">${guide.en.label}</a></li>`).join("")}</ul>`;
+
+export function relatedGuides(guide: Guide | undefined): string {
+  if (!guide) return "";
+  const cards = guide.related.map((slug) => {
+    const other = OFFERED.find((entry) => entry.slug === slug);
+    if (!other) throw new Error(`${guide.slug} points to a guide that does not exist: ${slug}`);
+    return `<li><a class="related-card ticket glass" href="${pathOf(other)}"><span class="ladder-icon" data-icon="${other.icon}" aria-hidden="true"></span><strong>${other.en.label}</strong><span>${other.en.summary}</span></a></li>`;
+  });
+  return `<nav class="related" aria-labelledby="related-heading"><h2 id="related-heading">Related answers</h2><ul>${cards.join("")}</ul></nav>`;
+}
+
+/** What search engines read about a guide: who wrote it and when its facts were checked. */
+export function guideData(page: DocPage, siteUrl: string): string {
+  if (!page.guide) return "";
+  const url = `${siteUrl}${page.language ? `/${page.language}` : ""}${page.path}`;
+  const publisher = { "@type": "Organization", name: "Critorino", url: `${siteUrl}/`, logo: `${siteUrl}/icons/icon-512.png` };
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": [{ "@type": "Article", headline: page.title, description: page.description, url, mainEntityOfPage: url, image: `${siteUrl}/icons/share.png`, inLanguage: page.language ?? "en", datePublished: page.guide.checked, dateModified: page.guide.checked, author: publisher, publisher }],
+  };
+  return `\n  <script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
+}

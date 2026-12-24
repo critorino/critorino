@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Request a crypto payment, no account | Critorino</title>
+  <meta name="description" content="Make a crypto payment link, QR code or PDF for your own wallet address in under a minute. No account, no fee on crypto, nothing stored: the request lives in the link." />
+  <meta name="theme-color" content="#111510" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/styles/fonts.css" />
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/order.css" />
+  <link rel="stylesheet" href="/src/styles/request.css" />
+</head>
+<body class="ambient">
+  <header class="site-nav glass">
+    <a class="brand" href="/" aria-label="Critorino"><!--LOGO--></a>
+    <!--site--><!--SITE-LINKS--><!--/site-->
+    <span class="nav-end"><span class="tag tag-warn" id="env-tag" hidden>Test networks</span><!--LANG--></span>
+    <!--site--><!--SITE-MENU--><!--/site-->
+  </header>
+
+  <main class="request">
+    <div class="request-head">
+      <div class="request-title">
+        <nav class="tool-tabs" aria-label="Tools" data-waiting>
+          <a href="request" data-tool="request" aria-current="page">Request</a>
+          <a href="buy" data-tool="buy">Buy</a>
+          <a href="swap" data-tool="swap">Swap</a>
+        </nav>
+        <h1>Request a payment</h1>
+        <p class="request-lede">A link, QR code or PDF that gets you paid straight to your own wallet. No account, and no fee on crypto.</p>
+      </div>
+    </div>
+
+    <div class="request-grid">
+      <form class="compose" id="request-form" novalidate>
+        <section class="compose-part" data-step="who" aria-labelledby="step-who">
+          <h2 class="compose-title" id="step-who"><span class="index">1</span> Get paid to</h2>
+          <label class="field"><span class="label">Your name or business</span><input id="req-name" maxlength="80" autocomplete="organization" required placeholder="Ana Ceramics" /></label>
+          <label class="field" id="env-field" hidden><span class="label">Networks</span>
+            <select id="req-env"><option value="mainnet">Real networks</option><option value="testnet">Test networks (no real money)</option></select></label>
+          <div class="field"><span class="label">Where you get paid</span><div class="wallets" id="wallets"></div></div>
+          <div class="wallets-foot">
+            <button class="button button-small button-quiet" type="button" id="wallet-add" data-icon="plus">Add another wallet</button>
+            <label class="check"><input type="checkbox" id="req-remember" /> <span>Remember on this device</span></label>
+            <button class="button button-small button-quiet" type="button" id="req-forget" hidden>Forget</button>
+          </div>
+        </section>
+
+        <section class="compose-part" data-step="amount" aria-labelledby="step-amount">
+          <h2 class="compose-title" id="step-amount"><span class="index">2</span> Amount</h2>
+          <div class="amount-row">
+            <label class="field"><span class="label">Amount</span>
+              <span class="input-group"><input id="req-amount" inputmode="decimal" autocomplete="off" required placeholder="0.00" />
+                <select id="req-currency" aria-label="Priced in">
+                  <option value="USD" selected>USD</option>
+                  <option value="BTC">BTC</option>
+                  <option value="ETH">ETH</option>
+                  <option value="USDC">USDC</option>
+                  <option value="USDT">USDT</option>
+                </select></span></label>
+            <label class="field"><span class="label">Customer pays with</span><select id="req-coin"></select></label>
+            <label class="field"><span class="label">Network</span><select id="req-network"></select></label>
+          </div>
+          <p class="hint" id="req-currency-hint"></p>
+          <div class="pay-options" id="pay-options"></div>
+          <!--site--><p class="hint"><a href="/guides/fees-and-limits">Fees and limits</a> · <a href="/guides/card-payments">When a customer pays by card</a></p><!--/site-->
+        </section>
+
+        <section class="compose-part compose-extras" aria-label="Optional">
+          <details class="extra">
+            <summary><span class="index">3</span> Order details <span class="hint">optional: items, image, note</span></summary>
+            <div class="stack extra-body" id="req-details"></div>
+          </details>
+          <details class="extra">
+            <summary><span class="index">4</span> Options <span class="hint">optional: expiry, reference, return page</span></summary>
+            <div class="stack extra-body">
+              <div class="row">
+                <label class="field"><span class="label">Expires</span>
+                  <select id="req-expiry">
+                    <option value="1800">In 30 minutes</option>
+                    <option value="3600">In 1 hour</option>
+                    <option value="86400" selected>In 24 hours</option>
+                    <option value="604800">In 7 days</option>
+                    <option value="2592000">In 30 days</option>
+                    <option value="custom">On a date</option>
+                    <option value="">Never</option>
+                  </select></label>
+                <label class="field"><span class="label">Your reference</span><input id="req-ref" maxlength="40" autocomplete="off" spellcheck="false" placeholder="INV-1001" /></label>
+              </div>
+              <label class="field" id="expiry-date-field" hidden><span class="label">Pay before</span><input id="req-expiry-date" type="datetime-local" /></label>
+              <div class="row">
+                <label class="field"><span class="label">Customer language</span>
+                  <select id="req-lang"><option value="">Their browser's</option><option value="en">English</option><option value="es">Spanish</option></select></label>
+                <label class="field"><span class="label">Amount in their currency</span><input id="req-local" maxlength="40" autocomplete="off" placeholder="195.000 COP" /><span class="hint">Shown, never charged.</span></label>
+              </div>
+              <label class="field"><span class="label">After paying, send them to</span><input id="req-return" type="url" inputmode="url" autocomplete="off" placeholder="https://" /></label>
+            </div>
+          </details>
+        </section>
+      </form>
+
+      <aside class="request-side" aria-label="Preview and link">
+        <div class="side-preview" id="side-preview">
+          <div class="preview-chrome" aria-hidden="true"><span></span><span></span><span></span><code>/pay#...</code></div>
+          <p class="preview-caption"><span class="tag tag-live">Live preview</span> What your customer sees</p>
+          <div class="preview-card">
+            <div class="order">
+              <img class="order-image" id="pv-image" alt="" referrerpolicy="no-referrer" decoding="async" hidden />
+              <p class="order-label" id="pv-name">Your name</p>
+              <p class="order-title" id="pv-title" hidden></p>
+              <p class="order-amount figure" id="pv-amount">$0.00</p>
+            </div>
+            <table class="order-lines" id="pv-summary" hidden>
+              <tbody id="pv-lines"></tbody>
+              <tfoot><tr><th scope="row">Total</th><td class="num figure" id="pv-total"></td></tr></tfoot>
+            </table>
+            <p class="order-note" id="pv-note" hidden></p>
+            <div class="chips" id="pv-coins"><span class="hint">Paste a wallet address to accept coins.</span></div>
+          </div>
+        </div>
+
+        <section class="side-result" id="link-result" hidden aria-labelledby="result-heading">
+          <div class="result-top">
+            <div class="result-text">
+              <h2 class="label" id="result-heading">Ready to share</h2>
+              <p class="figure result-amount" id="result-amount"></p>
+              <p class="hint" id="result-label"></p>
+              <p class="hint">Reference <code id="result-order"></code></p>
+            </div>
+            <div class="qr-code result-qr frame" id="result-qr" role="img" aria-label="Payment link QR code"></div>
+          </div>
+          <div class="copy-row"><code id="result-url"></code><button class="button" type="button" id="result-copy" data-icon="copy">Copy</button></div>
+          <div class="result-actions">
+            <a class="button" id="result-open" target="_blank" rel="noopener noreferrer" data-icon="external">Open checkout</a>
+            <details class="menu">
+              <summary class="button" data-icon="share">Share</summary>
+              <div class="menu-items menu-down">
+                <a id="share-email" href="#">Send by email</a>
+                <button type="button" id="share-snippet">Copy email HTML</button>
+                <button type="button" id="share-button">Copy pay button for a website</button>
+                <button type="button" id="share-embed">Copy checkout embed code</button>
+                <button type="button" id="share-qr">Save QR image</button>
+                <button type="button" id="share-pdf">Save PDF</button>
+                <button type="button" id="share-html">Save web page</button>
+              </div>
+            </details>
+            <button class="button button-quiet" type="button" id="result-new">Show preview</button>
+          </div>
+          <p class="notice notice-warn" id="result-stale" hidden>You changed the details. This link still carries the old ones until you update it.</p>
+          <p class="hint" id="result-note"></p>
+        </section>
+
+        <div class="side-action">
+          <p class="field-error" id="req-error" role="alert"></p>
+          <button class="button button-accent button-block button-go" type="submit" form="request-form" id="req-submit">Create payment link</button>
+          <!--site--><p class="hint">By continuing you accept the <a href="/terms" target="_blank" rel="noopener">terms</a>.</p><!--/site-->
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!--site--><!--SITE-FOOT--><!--/site-->
+
+  <div class="request-bar">
+    <span class="request-bar-amount figure" id="bar-amount">$0.00</span>
+    <button class="button button-accent button-go" type="submit" form="request-form" id="bar-submit">Create link</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/request/main.ts"></script>
+</body>
+</html>

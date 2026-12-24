@@ -1,0 +1,267 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: es_ES\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#: critorino.php
+msgid "Settings"
+msgstr "Ajustes"
+
+#: includes/class-critorino-api.php
+msgid "The payment service did not answer as expected."
+msgstr "El servicio de pagos no respondió como se esperaba."
+
+#: includes/class-critorino-api.php
+msgid "A key could not be made this time. Save again to retry."
+msgstr "Esta vez no se pudo crear la clave. Guarda otra vez para reintentar."
+
+#: includes/class-critorino-gateway.php
+msgid "Take Bitcoin, USDC, USDT and other coins straight to your own wallet. No account to open and no monthly fee."
+msgstr "Recibe Bitcoin, USDC, USDT y otras monedas directo en tu propia billetera. Sin abrir una cuenta y sin mensualidad."
+
+#: includes/class-critorino-gateway.php
+msgid "Best: your wallet's extended public key (starts with xpub, or zpub for Bitcoin). Every order then gets its own address, and the payment service can see that account's history. Or paste receiving addresses, one per line: each serves one customer at a time."
+msgstr "Lo mejor: la clave pública extendida de tu billetera (empieza por xpub, o zpub en Bitcoin). Así cada pedido tiene su propia dirección, y el servicio de pagos puede ver el historial de esa cuenta. O pega direcciones para recibir, una por línea: cada una atiende a un cliente a la vez."
+
+#: includes/class-critorino-gateway.php
+msgid "Offer it"
+msgstr "Ofrecerlo"
+
+#: includes/class-critorino-gateway.php
+msgid "Show this payment method at checkout"
+msgstr "Mostrar este medio de pago al finalizar la compra"
+
+#: includes/class-critorino-gateway.php
+msgid "Where the money goes"
+msgstr "A dónde llega el dinero"
+
+#: includes/class-critorino-gateway.php
+msgid "Fill in one or more. Only public keys and addresses: never paste a recovery phrase or private key here or anywhere else."
+msgstr "Llena uno o más. Solo claves públicas y direcciones: nunca pegues una frase de recuperación ni una clave privada, ni aquí ni en ningún otro lado."
+
+#: includes/class-critorino-gateway.php
+msgid "Ethereum, Base, Arbitrum, Polygon and BNB Smart Chain"
+msgstr "Ethereum, Base, Arbitrum, Polygon y BNB Smart Chain"
+
+#: includes/class-critorino-gateway.php
+msgid "One address is enough: every payment carries its own reference."
+msgstr "Basta con una dirección: cada pago lleva su propia referencia."
+
+#: includes/class-critorino-gateway.php
+msgid "Coins to accept"
+msgstr "Monedas que aceptas"
+
+#: includes/class-critorino-gateway.php
+msgid "Up to %d. Those without a wallet above are left out."
+msgstr "Hasta %d. Las que no tengan billetera arriba no se ofrecen."
+
+#: includes/class-critorino-gateway.php
+msgid "Other coins"
+msgstr "Otras monedas"
+
+#: includes/class-critorino-gateway.php
+msgid "Let customers pay with Monero, Litecoin and other coins. You receive USDT, at no cost to you."
+msgstr "Permite pagar con Monero, Litecoin y otras monedas. Tú recibes USDT, sin costo para ti."
+
+#: includes/class-critorino-gateway.php
+msgid "Works when you accept USDT on TRON or Ethereum. A conversion service holds the coins for a few minutes, and may ask the customer for ID if it flags a transaction."
+msgstr "Funciona cuando aceptas USDT en TRON o Ethereum. Un servicio de conversión tiene las monedas unos minutos, y puede pedirle identificación al cliente si marca una transacción."
+
+#: includes/class-critorino-gateway.php
+msgid "Cards"
+msgstr "Tarjetas"
+
+#: includes/class-critorino-gateway.php
+msgid "No cards"
+msgstr "Sin tarjetas"
+
+#: includes/class-critorino-gateway.php
+msgid "Accept cards; I pay the service fee"
+msgstr "Aceptar tarjetas; yo pago la comisión de servicio"
+
+#: includes/class-critorino-gateway.php
+msgid "Accept cards; the customer pays the service fee"
+msgstr "Aceptar tarjetas; el cliente paga la comisión de servicio"
+
+#: includes/class-critorino-gateway.php
+msgid "You receive USDC on Polygon, so fill in the first wallet. One service fee per card payment, shown before the customer pays. The card provider may ask your customer, never you, for ID. Making the customer pay the fee can cost you sales."
+msgstr "Recibes USDC en Polygon, así que llena la primera billetera. Una comisión de servicio por cada pago con tarjeta, que se muestra antes de pagar. El proveedor de tarjetas puede pedirle identificación a tu cliente, nunca a ti. Hacer que el cliente pague la comisión puede costarte ventas."
+
+#: includes/class-critorino-gateway.php
+msgid "What the customer reads"
+msgstr "Lo que lee el cliente"
+
+#: includes/class-critorino-gateway.php
+msgid "Name"
+msgstr "Nombre"
+
+#: includes/class-critorino-gateway.php
+msgid "Crypto"
+msgstr "Cripto"
+
+#: includes/class-critorino-gateway.php
+msgid "Description"
+msgstr "Descripción"
+
+#: includes/class-critorino-gateway.php
+msgid "Pay from your crypto wallet. The next page shows the coins you can use and the exact amount, and tells you when it arrives."
+msgstr "Pague desde su billetera cripto. La página siguiente muestra las monedas que puede usar y el monto exacto, y le avisa cuando llega."
+
+#: includes/class-critorino-gateway.php
+msgid "Details"
+msgstr "Detalles"
+
+#: includes/class-critorino-gateway.php
+msgid "How many %s is one US dollar"
+msgstr "Cuántos %s vale un dólar"
+
+#: includes/class-critorino-gateway.php
+msgid "Your prices are divided by this number. You choose it, and it stays until you change it."
+msgstr "Tus precios se dividen por este número. Tú lo eliges, y no cambia hasta que lo cambies."
+
+#: includes/class-critorino-gateway.php
+msgid "Minutes to pay"
+msgstr "Minutos para pagar"
+
+#: includes/class-critorino-gateway.php
+msgid "Amounts in Bitcoin and other coins that change price stay fixed for this long."
+msgstr "Los montos en Bitcoin y otras monedas que cambian de precio quedan fijos durante este tiempo."
+
+#: includes/class-critorino-gateway.php
+msgid "Real money or a test"
+msgstr "Dinero real o una prueba"
+
+#: includes/class-critorino-gateway.php
+msgid "Real payments"
+msgstr "Pagos reales"
+
+#: includes/class-critorino-gateway.php
+msgid "Test networks: coins without value"
+msgstr "Redes de prueba: monedas sin valor"
+
+#: includes/class-critorino-gateway.php
+msgid "Changing it makes a new key."
+msgstr "Al cambiarlo se crea una clave nueva."
+
+#: includes/class-critorino-gateway.php
+msgid "Key"
+msgstr "Clave"
+
+#: includes/class-critorino-gateway.php
+msgid "Leave it empty. One is made when you save, with no account and nothing to sign up for. The shop then sends each order's number and total to api.critorino.com, which watches your addresses and tells the shop when the money arrives."
+msgstr "Déjala vacía. Se crea una al guardar, sin cuenta ni registro. Desde entonces la tienda envía el número y el total de cada pedido a api.critorino.com, que vigila tus direcciones y le avisa a la tienda cuando llega el dinero."
+
+#: includes/class-critorino-gateway.php
+msgid "That looks like a recovery phrase or a private key. Nothing was saved or sent. Critorino never needs one: paste a public key or an address. If you have pasted it anywhere else, move your money to a new wallet."
+msgstr "Eso parece una frase de recuperación o una clave privada. No se guardó ni se envió nada. Critorino nunca necesita una: pega una clave pública o una dirección. Si la pegaste en otro lado, mueve tu dinero a una billetera nueva."
+
+#: includes/class-critorino-gateway.php
+msgid "Critorino: say how many of your currency one US dollar is, or customers will not see this method."
+msgstr "Critorino: di cuánto vale un dólar en tu moneda, o los clientes no verán este medio de pago."
+
+#: includes/class-critorino-gateway.php
+msgid "Critorino, %1$s: the first address is %2$s. Check that your wallet shows the same one."
+msgstr "Critorino, %1$s: la primera dirección es %2$s. Revisa que tu billetera muestre la misma."
+
+#: includes/class-critorino-gateway.php
+msgid "Critorino, %s: with one address, one customer can pay at a time. Paste your wallet's extended public key, or more addresses, to serve several."
+msgstr "Critorino, %s: con una sola dirección, solo puede pagar un cliente a la vez. Pega la clave pública extendida de tu billetera, o más direcciones, para atender a varios."
+
+#: includes/class-critorino-gateway.php
+msgid "Critorino: this shop's address cannot receive notices (it needs a public https address), so orders are checked every minute instead."
+msgstr "Critorino: la dirección de esta tienda no puede recibir avisos (necesita una dirección https pública), así que los pedidos se revisan cada minuto."
+
+#: includes/class-critorino-gateway.php
+msgid "Every address you gave Critorino is waiting for another order's payment. Add more in its settings, or paste your wallet's extended public key once and never run out."
+msgstr "Todas las direcciones que le diste a Critorino están esperando el pago de otro pedido. Agrega más en sus ajustes, o pega una vez la clave pública extendida de tu billetera y nunca se acaban."
+
+#: includes/class-critorino-gateway.php
+msgid "Critorino could not start the payment: %s"
+msgstr "Critorino no pudo iniciar el pago: %s"
+
+#: includes/class-critorino-gateway.php
+msgid "Another customer is paying this way right now. Try again in a few minutes, or choose another method."
+msgstr "Otra persona está pagando por este medio en este momento. Intente de nuevo en unos minutos o elija otro medio."
+
+#: includes/class-critorino-gateway.php
+msgid "This payment method is not working right now. Try again in a minute, or choose another one."
+msgstr "Este medio de pago no funciona en este momento. Intente de nuevo en un minuto o elija otro."
+
+#: includes/class-critorino-gateway.php
+msgid "Order %s"
+msgstr "Pedido %s"
+
+#: includes/class-critorino-gateway.php
+msgid "The service has no payment page for test networks yet."
+msgstr "El servicio todavía no tiene una página de pago para redes de prueba."
+
+#: includes/class-critorino-orders.php
+msgid "Your payment arrived. Thank you."
+msgstr "Su pago llegó. Gracias."
+
+#: includes/class-critorino-orders.php
+msgid "Your payment is on its way and the network is confirming it. You do not need to do anything."
+msgstr "Su pago va en camino y la red lo está confirmando. No tiene que hacer nada."
+
+#: includes/class-critorino-orders.php
+msgid "Something arrived, but not the full amount in time. The shop will contact you."
+msgstr "Algo llegó, pero no el monto completo a tiempo. La tienda se comunicará con usted."
+
+#: includes/class-critorino-orders.php
+msgid "This payment has ended and nothing arrived. If you did send it, write to the shop with your transaction ID."
+msgstr "Este pago terminó y no llegó nada. Si lo envió, escríbale a la tienda con el identificador de su transacción."
+
+#: includes/class-critorino-orders.php
+msgid "We have not seen your payment yet. If you already sent it, this can take a few minutes."
+msgstr "Todavía no vemos su pago. Si ya lo envió, puede tardar unos minutos."
+
+#: includes/class-critorino-orders.php
+msgid "Open the payment page"
+msgstr "Abrir la página de pago"
+
+#: includes/class-critorino-orders.php
+msgid "A payment is arriving: %s. Do not deliver until it is confirmed."
+msgstr "Está llegando un pago: %s. No entregues hasta que se confirme."
+
+#: includes/class-critorino-orders.php
+msgid "Paid: %s, in your wallet."
+msgstr "Pagado: %s, en tu billetera."
+
+#: includes/class-critorino-orders.php
+msgid "Paid with more than was due: %s, in your wallet. If the customer asks, send the extra back to an address they give you."
+msgstr "Pagaron de más: %s, en tu billetera. Si el cliente lo pide, devuélvele lo que sobra a una dirección que te dé."
+
+#: includes/class-critorino-orders.php
+msgid "The full amount arrived after the deadline: %s. Decide whether to accept it, because the price may have moved."
+msgstr "El monto completo llegó después del plazo: %s. Decide si lo aceptas, porque el precio pudo haber cambiado."
+
+#: includes/class-critorino-orders.php
+msgid "Only part of the amount arrived: %s. Ask the customer for the rest, or send it back to an address they give you."
+msgstr "Solo llegó una parte: %s. Pídele el resto al cliente, o devuélvelo a una dirección que te dé."
+
+#: includes/class-critorino-orders.php
+msgid "The payment page expired and nothing arrived. The customer can pay again from the order."
+msgstr "La página de pago venció y no llegó nada. El cliente puede pagar de nuevo desde el pedido."
+
+#: includes/class-critorino-orders.php
+msgid "More money arrived for this order, on a payment page it had before: %s. If the customer paid twice, send one back."
+msgstr "Llegó más dinero para este pedido, en una página de pago que tenía antes: %s. Si el cliente pagó dos veces, devuelve uno."
+
+#: includes/class-critorino-orders.php
+msgid "Money arrived on a payment page this order had before: %s. Look at it before you deliver or ask for more."
+msgstr "Llegó dinero en una página de pago que este pedido tenía antes: %s. Revísalo antes de entregar o de pedir más."
+
+#: includes/class-critorino-orders.php
+msgid "amount not known yet"
+msgstr "monto todavía desconocido"
+
+#: critorino.php
+msgid "Critorino for WooCommerce"
+msgstr "Critorino para WooCommerce"
+
+#: critorino.php
+msgid "Take Bitcoin, USDC, USDT and other coins straight to your own wallet. No account and no monthly fee."
+msgstr "Recibe Bitcoin, USDC, USDT y otras monedas directo en tu propia billetera. Sin cuenta y sin mensualidad."

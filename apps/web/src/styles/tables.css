@@ -1,0 +1,119 @@
+/* Tables of the console and the shop. On phones each row becomes a small card with its headings. */
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 0 calc(-1 * var(--space-2));
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--text-small);
+}
+
+.table th {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.table tbody tr {
+  transition: background-color var(--motion);
+}
+
+.table tbody tr:hover td:not(.table-empty) {
+  background: color-mix(in srgb, var(--sunken) 55%, transparent);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table-empty {
+  padding: var(--space-6) var(--space-3) !important;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 599px) {
+  .table-wrap {
+    margin: 0;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tr {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .table tbody tr:hover td:not(.table-empty) {
+    background: none;
+  }
+
+  .table td {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: var(--space-2);
+    padding: 0;
+    border: 0;
+  }
+
+  .table .num {
+    text-align: left;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: var(--text-micro);
+    font-weight: 600;
+  }
+
+  .table td > * {
+    justify-self: start;
+  }
+
+  .table td[data-label=""] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .table td[data-label=""]::before,
+  .table .table-empty::before {
+    content: none;
+  }
+
+  .table .table-empty {
+    display: block;
+  }
+}

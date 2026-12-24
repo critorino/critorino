@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Critorino: crypto and card payments with no KYC for merchants</title>
+  <meta name="description" content="Self-custodial payments with no KYC, no account and no onboarding for merchants. Accept Bitcoin, ETH, USDC, USDT and cards with a link; the money goes straight to your own wallet. No Critorino fee on crypto. Open source." />
+  <link rel="canonical" href="%SITE_URL%/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="%SITE_URL%/" />
+  <meta property="og:title" content="Get paid in crypto with a link" />
+  <meta property="og:description" content="The order lives in the link and the money goes straight to your wallet. Free for crypto payments." />
+  <meta name="theme-color" content="#111510" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Summary for language models" />
+  <link rel="stylesheet" href="/src/styles/fonts.css" />
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/order.css" />
+  <link rel="stylesheet" href="/src/styles/site.css" />
+  <script type="application/ld+json">%JSON_LD%</script>
+</head>
+<body class="ambient">
+  <!--SITE-NAV-->
+
+  <main>
+    <section class="hero-stage scheme-dark" aria-labelledby="hero-heading">
+      <div class="stage-copy">
+        <h1 id="hero-heading">Get paid in crypto with a link.</h1>
+        <p class="lede">No KYC, no account, no approval. The order travels inside the link, the customer's own browser confirms the payment, and the money lands in your wallet.</p>
+        <div class="hero-actions">
+          <a class="button button-accent button-go" href="/request">Request a payment</a>
+          <a class="button button-ghost" href="/developers">See the link format</a>
+        </div>
+        <!--exchange--><p class="hero-extra"><!--buy--><a href="/buy"><span data-icon="card"></span>Buy crypto with a card</a><!--/buy--><!--swap--><a href="/swap"><span data-icon="exchange"></span>Swap coins</a><!--/swap--></p><!--/exchange-->
+      </div>
+
+      <figure class="collage" aria-label="Example of the checkout a customer sees">
+        <div class="piece piece-order scheme-light">
+          <div class="order">
+            <p class="order-label">Ana Ceramics</p>
+            <p class="order-title">Two glazed mugs</p>
+            <p class="order-amount figure">$45.00</p>
+          </div>
+          <table class="order-lines">
+            <tbody>
+              <tr><th scope="row">Glazed mug &times; 2</th><td class="num figure">$40.00</td></tr>
+              <tr><th scope="row">Shipping</th><td class="num figure">$7.50</td></tr>
+              <tr><th scope="row">Discount</th><td class="num figure">-$2.50</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row">Total</th><td class="num figure">$45.00</td></tr></tfoot>
+          </table>
+        </div>
+        <div class="piece piece-qr glass">
+          <div class="frame site-qr" id="site-qr" aria-hidden="true"></div>
+          <p>Scan to open the request page on your phone</p>
+        </div>
+        <div class="piece piece-status">
+          <p class="status-chip glass status-watch"><span class="beacon"></span>Watching Base for 45.00 USDC</p>
+          <p class="status-chip status-paid scheme-light"><span class="tag tag-paid">Paid</span> 45.00 USDC on Base</p>
+        </div>
+        <p class="piece piece-link glass"><code>/pay#to=base:0x927F...eADA&amp;amount=45</code></p>
+        <figcaption>Example. Prices are converted in the customer's browser when they open the link.</figcaption>
+      </figure>
+    </section>
+
+    <div class="ticker" aria-label="Coins and networks">
+      <ul class="ticker-track">
+        <li><b data-coin="BTC">BTC</b> Bitcoin</li><li><b data-coin="ETH">ETH</b> Ethereum</li><li><b data-coin="USDC">USDC</b> Base</li><li><b data-coin="USDC">USDC</b> Arbitrum</li><li><b data-coin="USDC">USDC</b> Polygon</li><li><b data-coin="BNB">BNB</b> BNB Smart Chain</li><li><b data-coin="USDT">USDT</b> TRON</li><li><b data-coin="SOL">SOL</b> Solana</li><li><b data-coin="USDC">USDC</b> Solana</li><li><b data-coin="USDT">USDT</b> Ethereum</li>
+      </ul>
+      <ul class="ticker-track" aria-hidden="true">
+        <li><b data-coin="BTC">BTC</b> Bitcoin</li><li><b data-coin="ETH">ETH</b> Ethereum</li><li><b data-coin="USDC">USDC</b> Base</li><li><b data-coin="USDC">USDC</b> Arbitrum</li><li><b data-coin="USDC">USDC</b> Polygon</li><li><b data-coin="BNB">BNB</b> BNB Smart Chain</li><li><b data-coin="USDT">USDT</b> TRON</li><li><b data-coin="SOL">SOL</b> Solana</li><li><b data-coin="USDC">USDC</b> Solana</li><li><b data-coin="USDT">USDT</b> Ethereum</li>
+      </ul>
+    </div>
+
+    <!--exchange-->
+    <section class="band" aria-labelledby="exchange-heading">
+      <div class="band-head">
+        <h2 id="exchange-heading">Need crypto first?</h2>
+        <p>Buy it with a card or swap the coins you already have. No account, and it goes straight to your own wallet.</p>
+      </div>
+      <div class="exchange-grid">
+        <!--buy--><a class="exchange-card glass ticket" href="/buy">
+          <span class="method-icon" data-icon="card"></span>
+          <h3>Buy with a card</h3>
+          <p>Pay with a debit or credit card and get the coins in your own wallet. The card provider may ask for ID; Critorino never sees it.</p>
+          <ul class="exchange-coins" aria-label="Some of the coins">
+            <li><b data-coin="BTC">BTC</b></li><li><b data-coin="ETH">ETH</b></li><li><b data-coin="SOL">SOL</b></li><li><b data-coin="USDT">USDT</b></li><li><b data-coin="USDC">USDC</b></li><li>XMR</li><li>and more</li>
+          </ul>
+          <span class="method-more">Buy crypto</span>
+        </a><!--/buy-->
+        <!--swap--><a class="exchange-card glass ticket" href="/swap">
+          <span class="method-icon" data-icon="exchange"></span>
+          <h3>Swap any coin</h3>
+          <p>Thousands of coins and networks: Bitcoin to Monero, ETH to Solana, USDT to almost anything. Every fee is already in the estimate you see.</p>
+          <ul class="exchange-coins" aria-label="Example swaps">
+            <li><b data-coin="BTC">BTC</b>&nbsp;to XMR</li><li><b data-coin="ETH">ETH</b>&nbsp;to SOL</li><li><b data-coin="USDT">USDT</b>&nbsp;to BTC</li><li>LTC to USDC</li>
+          </ul>
+          <span class="method-more">Swap coins</span>
+        </a><!--/swap-->
+      </div>
+    </section>
+    <!--/exchange-->
+
+    <section class="band sticky-split" aria-labelledby="how-heading">
+      <div class="sticky-head">
+        <h2 id="how-heading">From your address to a paid order</h2>
+        <p>The whole request is the link you send, so there is nothing to set up first.</p>
+        <p><a class="button button-go" href="/request">Try it now</a></p>
+      </div>
+      <ol class="steps">
+        <li class="step-card glass ticket">
+          <span class="step-number" aria-hidden="true">01</span>
+          <h3>Paste your address</h3>
+          <p>Any wallet you control. One EVM address covers Ethereum, Base, Arbitrum, Polygon and BNB Smart Chain.</p>
+          <div class="step-visual" aria-hidden="true">
+            <code class="mock-field">0x927F...eADA</code>
+            <span class="mock-chips"><span data-network="ETHEREUM">Ethereum</span><span data-network="BASE">Base</span><span data-network="ARBITRUM">Arbitrum</span><span data-network="POLYGON">Polygon</span><span data-network="BNB">BNB</span></span>
+          </div>
+        </li>
+        <li class="step-card glass ticket">
+          <span class="step-number" aria-hidden="true">02</span>
+          <h3>Share the link</h3>
+          <p>As a link, a QR code or a PDF invoice. Add items, a product image and a note if you like.</p>
+          <div class="step-visual" aria-hidden="true">
+            <span class="mock-chips mock-out"><span>Link</span><span>QR code</span><span>PDF invoice</span><span>Email</span></span>
+          </div>
+        </li>
+        <li class="step-card glass ticket">
+          <span class="step-number" aria-hidden="true">03</span>
+          <h3>Get paid</h3>
+          <p>The customer picks a coin and pays from their wallet. The page confirms it from the blockchain.</p>
+          <div class="step-visual" aria-hidden="true">
+            <span class="mock-paid"><span class="tag tag-paid">Payment received</span><span class="figure">45.00 USDC</span></span>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="band" aria-labelledby="methods-heading">
+      <div class="band-head">
+        <h2 id="methods-heading">Three ways your customer can pay</h2>
+        <p>Each link offers the ways your addresses allow. The customer picks one at checkout.</p>
+      </div>
+      <ul class="methods">
+        <li class="method-card glass ticket">
+          <div class="method-top"><span class="method-icon" data-icon="treasury"></span><span class="tag tag-paid">Free</span></div>
+          <h3>Crypto, direct</h3>
+          <p>From the customer's wallet straight to yours, in BTC, ETH, BNB, SOL, USDC, USDT or XMR.</p>
+          <div class="method-flow" aria-hidden="true"><span class="flow-node">Customer</span><span class="flow-line"></span><span class="flow-node flow-you">You</span></div>
+          <dl class="method-terms">
+            <div><dt>You pay</dt><dd>Nothing</dd></div>
+            <div><dt>Customer pays</dt><dd>Their network fee</dd></div>
+            <div><dt>ID checks</dt><dd>None</dd></div>
+          </dl>
+        </li>
+        <li class="method-card glass ticket">
+          <div class="method-top"><span class="method-icon" data-icon="exchange"></span><span class="tag tag-paid">Free for you</span></div>
+          <h3>Whatever coin they hold</h3>
+          <p>No USDT, but some Monero or Litecoin? The customer pays with the coin they have. It is converted on the way, and you receive USDT on TRON or Ethereum.</p>
+          <div class="method-flow" aria-hidden="true"><span class="flow-node">XMR, LTC</span><span class="flow-line flow-convert"></span><span class="flow-node flow-you"><b data-coin="USDT">USDT</b></span></div>
+          <dl class="method-terms">
+            <div><dt>You pay</dt><dd>Nothing</dd></div>
+            <div><dt>Customer pays</dt><dd>The conversion cost, shown first</dd></div>
+            <div><dt>ID checks</dt><dd>Rarely, only if flagged</dd></div>
+            <div><dt>Limit</dt><dd>$1,000 a payment</dd></div>
+          </dl>
+        </li>
+        <li class="method-card glass ticket">
+          <div class="method-top"><span class="method-icon" data-icon="card"></span><span class="tag">Where offered</span></div>
+          <h3>Card</h3>
+          <p>Debit or credit card through a licensed provider. You receive USDC at your Polygon address.</p>
+          <div class="method-flow" aria-hidden="true"><span class="flow-node">Card</span><span class="flow-line"></span><span class="flow-node flow-you"><b data-coin="USDC">USDC</b></span></div>
+          <dl class="method-terms">
+            <div><dt>Fees</dt><dd>Shown in full before anyone pays</dd></div>
+            <div><dt>ID checks</dt><dd>The customer may be asked, never you</dd></div>
+          </dl>
+          <a class="method-more" href="/developers#card-payments">Fee details</a>
+        </li>
+      </ul>
+    </section>
+
+    <!--api--><section class="band split" aria-labelledby="sell-heading">
+      <div class="split-copy">
+        <h2 id="sell-heading">Sell subscriptions, credits and downloads</h2>
+        <p>Write what you sell and its price. Its page takes the payment, hands over what they bought and remembers who paid, and until when.</p>
+        <p>Building an app with AI? Copy the text of your product into Lovable, Cursor or Claude. Your app needs no server, and there is no secret key in it.</p>
+        <p><a class="button button-accent button-go" href="/shop">Open a practice shop</a></p>
+      </div>
+      <div>
+      <p class="label sell-note">Example</p>
+      <ul class="sell-cards">
+        <li class="step-card glass ticket"><span class="tag tag-paid">Active</span><h3>Monthly plan</h3><p class="sell-price figure">$9.00</p><p>Runs until 14 March</p></li>
+        <li class="step-card glass ticket"><span class="tag tag-paid">Active</span><h3>Image credits</h3><p class="sell-price figure">$5.00</p><p>62 of 100 left</p></li>
+        <li class="step-card glass ticket"><span class="tag tag-live">Waiting for the payment</span><h3>Recipe book, PDF</h3><p class="sell-price figure">$12.00</p><p>The link appears once it is paid</p></li>
+      </ul>
+      </div>
+    </section><!--/api-->
+
+    <section class="field-band scheme-light" aria-labelledby="fee-heading">
+      <p class="field-figure figure" aria-hidden="true">0%</p>
+      <div class="field-copy">
+        <h2 id="fee-heading">Critorino's share of a crypto payment.</h2>
+        <p>The customer pays only their network's fee. Everything else arrives in your wallet, straight from theirs, with nobody in between who could hold or freeze it.</p>
+      </div>
+      <dl class="fee-receipt scheme-dark ticket" aria-label="What a crypto payment costs you">
+        <div><dt>Critorino fee</dt><dd class="figure">0.00</dd></div>
+        <div><dt>Payout delay</dt><dd>None</dd></div>
+        <div><dt>Account or ID</dt><dd>Not needed</dd></div>
+        <div><dt>Who holds the money</dt><dd>You</dd></div>
+      </dl>
+    </section>
+
+    <section class="band split" aria-labelledby="url-heading">
+      <div class="split-copy">
+        <h2 id="url-heading">If you can write a URL, you can take a payment.</h2>
+        <p>The link is the integration. It works in any language, on any site, in an email or a chat, and the assistant writing your code can build one in a single line.</p>
+        <p><a class="button button-go" href="/developers">Every field, with examples</a></p>
+      </div>
+      <div class="code-stage">
+        <div class="code-window glass ticket">
+          <div class="code-bar" aria-hidden="true"><span></span><span></span><span></span><b>payment link</b></div>
+          <pre tabindex="0" class="code" aria-label="Example payment link"><code><span class="ln"><span class="code-dim">%SITE_URL%/pay#</span>to=base:0x927F...eADA</span>
+<span class="ln">&amp;amount=25.00</span>
+<span class="ln">&amp;name=Acme</span>
+<span class="ln">&amp;title=500 credits</span>
+<span class="ln">&amp;ref=ORDER-1042</span>
+<span class="ln">&amp;return=https://acme.example/thanks</span></code></pre>
+        </div>
+        <span class="float-chip glass chip-a" aria-hidden="true">Plain URL</span>
+        <span class="float-chip glass chip-b" aria-hidden="true">Any language</span>
+        <span class="float-chip glass chip-c" aria-hidden="true">Readable by agents</span>
+      </div>
+    </section>
+
+    <section class="band sticky-split" aria-labelledby="ladder-heading">
+      <div class="sticky-head">
+        <h2 id="ladder-heading">Add it your way</h2>
+        <p>Start with a link today and move to code when you need it. None of these needs an account.</p>
+        <p><a class="button button-go" href="/integrations">Step-by-step guides</a></p>
+      </div>
+      <ol class="ladder">
+        <li class="ladder-row glass"><span class="ladder-icon" data-icon="payments"></span><h3>Payment link</h3><span class="tag">No code, 2 minutes</span><p>Fill in the request page or write the URL yourself, then send it by chat, email or QR code.</p></li>
+        <li class="ladder-row glass"><span class="ladder-icon" data-icon="cursor"></span><h3>Pay button</h3><span class="tag">Paste HTML, 5 minutes</span><p>The request page copies a button for your site. It is a plain link, with no script and no tracking.</p></li>
+        <li class="ladder-row glass"><span class="ladder-icon" data-icon="frame"></span><h3>Checkout on your page</h3><span class="tag">Paste HTML, 10 minutes</span><p>The checkout in a frame on your own page, so customers pay without leaving it.</p></li>
+        <li class="ladder-row glass"><span class="ladder-icon" data-icon="spark"></span><h3>Your AI assistant</h3><span class="tag">One sentence</span><p>Tell it to read <code>%SITE_URL%/llms-full.txt</code> and add payments. The whole format fits in what it reads.</p></li>
+        <li class="ladder-row glass"><span class="ladder-icon" data-icon="code"></span><h3>Your own code</h3><span class="tag">A few lines, no key</span><p>Build links in TypeScript, Python or any language, and confirm payments from the public blockchain.</p></li>
+        <li class="ladder-row glass"><span class="ladder-icon" data-icon="bell"></span><h3>Hosted API and webhooks</h3><!--api--><span class="tag">A key, no account</span><p>Create payments, get a webhook when they arrive, and offer cards, purchases and swaps in your own app. <a href="/api">Get a key</a>.</p><!--/api--><!--noapi--><span class="tag">In development</span><p>Critorino watches your addresses and calls your server when a payment lands. Keys come from a short proof-of-work puzzle, not a sign-up.</p><!--/noapi--></li>
+        <li class="ladder-row glass"><span class="ladder-icon" data-icon="store"></span><h3>Shopify, WooCommerce and others</h3><span class="tag">15-30 minutes, no plugin</span><p>Add a manual payment method and show the customer a link for the order total. <a href="/integrations#4-store-platforms">The setup</a>.</p></li>
+      </ol>
+    </section>
+
+    <section class="band sticky-split" aria-labelledby="networks-heading">
+      <div class="sticky-head">
+        <h2 id="networks-heading">Where you can get paid</h2>
+        <p>Nine networks and seven coins. The customer chooses among the ones your addresses cover.</p>
+      </div>
+      <ul class="net-grid">
+        <li class="net-tile glass"><b data-network="BITCOIN">Bitcoin</b><span>BTC</span></li>
+        <li class="net-tile glass"><b data-network="ETHEREUM">Ethereum</b><span>ETH</span><span>USDC</span><span>USDT</span></li>
+        <li class="net-tile glass"><b data-network="BASE">Base</b><span>USDC</span></li>
+        <li class="net-tile glass"><b data-network="ARBITRUM">Arbitrum</b><span>USDC</span></li>
+        <li class="net-tile glass"><b data-network="POLYGON">Polygon</b><span>USDC</span></li>
+        <li class="net-tile glass"><b data-network="BNB">BNB Smart Chain</b><span>BNB</span><span>USDC</span><span>USDT</span></li>
+        <li class="net-tile glass"><b data-network="TRON">TRON</b><span>USDT</span></li>
+        <li class="net-tile glass"><b data-network="SOLANA">Solana</b><span>SOL</span><span>USDC</span><span>USDT</span></li>
+        <li class="net-tile glass"><b data-network="MONERO">Monero</b><span>XMR</span></li>
+      </ul>
+    </section>
+
+    <section class="band split" aria-labelledby="own-heading">
+      <div class="sticky-head">
+        <h2 id="own-heading">Or run all of it yourself</h2>
+        <p>The console, checkout and request page are open source under the MIT licence. Host them on a small server or a free static host, and keep every key on your own device.</p>
+        <p><a class="button button-go" href="/open-source">What you get</a></p>
+      </div>
+      <ul class="own-grid">
+        <li class="step-card glass ticket"><h3>Watch your wallets</h3><p>Every address across eight networks from public keys, and Monero from a view key that cannot spend.</p></li>
+        <li class="step-card glass ticket"><h3>Request and track</h3><p>Links, QR codes and PDF invoices, each matched to the payment that settles it.</p></li>
+        <li class="step-card glass ticket"><h3>Send and sweep</h3><p>Your recovery phrase is typed only to send, used in your browser and never stored.</p></li>
+        <li class="step-card glass ticket"><h3>Buy and swap</h3><p>Coins by card, or other coins into USDT, delivered to your own address.</p></li>
+      </ul>
+    </section>
+
+    <!--DOWNLOADS-->
+
+    <section class="band kyc-band" aria-labelledby="kyc-heading">
+      <h2 id="kyc-heading">No KYC to get paid</h2>
+      <p class="band-lede">There is no application, so there is nothing to reject. That helps if you were turned down as high risk, or live where card companies don't open merchant accounts.</p>
+      <ul class="own-grid">
+        <li class="step-card glass ticket"><h3>You, the seller</h3><p>Never asked. No name, email, documents or business papers.</p></li>
+        <li class="step-card glass ticket"><h3>Customer paying in crypto</h3><p>Never asked. The payment goes from their wallet to yours.</p></li>
+        <li class="step-card glass ticket"><h3>Customer paying with another coin</h3><p>Rarely asked. The conversion service screens payments and may question a flagged one.</p></li>
+        <li class="step-card glass ticket"><h3>Customer paying by card</h3><p>May be asked. The card provider verifies the customer and decides which payments it takes.</p></li>
+      </ul>
+      <p class="hint">What you sell still has to be legal where you and your customer are. See the <a href="/terms">terms</a>.</p>
+    </section>
+
+    <section class="band" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">What you skip, and what you give up</h2>
+      <div class="facts-grid">
+        <div class="fact-panel fact-skip glass ticket">
+          <h3>You skip</h3>
+          <ul class="ticks">
+            <li>Signing up, verifying your identity, waiting for approval</li>
+            <li>API keys, webhook secrets, SDKs</li>
+            <li>Fees on crypto payments, and payout delays</li>
+            <li>Anyone holding or freezing your money</li>
+          </ul>
+        </div>
+        <div class="fact-panel glass ticket">
+          <h3>You give up</h3>
+          <ul class="crosses">
+            <li>Cheap card payments. Cards, where offered, cost a 5-10% service fee plus the card provider's 2-5%, and the customer may face ID checks</li>
+            <li>Chargebacks and processor refunds. A refund is a payment you send back</li>
+            <!--noapi--><li>Automatic notifications, for now. You see payments in your wallet</li><!--/noapi-->
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="band sticky-split" aria-labelledby="faq-heading">
+      <div class="sticky-head">
+        <h2 id="faq-heading">Before you start</h2>
+        <div class="assist glass ticket">
+          <p>AI assistants can build links from the plain-text reference alone.</p>
+          <p class="assist-links"><a class="button button-small" href="/llms.txt">llms.txt</a><a class="button button-small button-ghost-line" href="/developers">Developers</a></p>
+        </div>
+      </div>
+      <div class="faq">
+        <details><summary>Is this a payment processor with no KYC?</summary><p>It does that job without holding your money. A processor takes the payment and pays you later, so it has to know who you are. Here the customer pays your own wallet directly, so nobody verifies you or approves you, and we can't freeze your money. Customers who choose to pay by card are verified by the card provider.</p></details>
+        <details><summary>Is it anonymous?</summary><p>To us, yes: we never ask who you are, and the order stays in a part of the link that is not sent to our server. The blockchain is public, though. Anyone who has your address can see what it received, so use a new address for each payment.</p></details>
+        <details><summary>Is it really free?</summary><p>Yes, for crypto. Critorino takes nothing from a crypto payment; the customer pays only their network's fee. When they pay with another coin, the conversion cost is in their price and you still receive the full amount. Card payments, where offered, carry one service fee between 5% and 10% (currently 6%) plus the card provider's own, and the customer sees what their card is charged before they pay.</p></details>
+        <details><summary>Do you hold my money?</summary><p>Never. The customer sends straight to the address you entered. Critorino has no wallet in between and no way to stop, freeze or reverse a payment. When a customer pays with another coin, a conversion service holds their coins for the minutes the conversion takes, then pays your address.</p></details>
+        <details><summary>What if my customer doesn't have the coin I ask for?</summary><p>They can pay with a coin they do have, as long as your link has a TRON or Ethereum address. A customer holding Monero, Litecoin or another listed coin picks Another coin at checkout; it is converted and you receive USDT. It costs you nothing, works up to $1,000 a payment, and you can turn it off per link with swap=off. Most conversions ask the customer for nothing, but the conversion service may ask a flagged customer for ID; you are never asked.</p></details>
+        <details><summary>Do I need an account?</summary><p>No. There is nothing to sign up for. The request page stores nothing; the link you create is the only copy of the request.</p></details>
+        <details><summary>What does this site see?</summary><p>It serves the pages and the price feed. The order itself sits in the part of the link after #, which browsers never send to a server.</p></details>
+        <details><summary>Which coins and networks?</summary><p>BTC on Bitcoin, ETH on Ethereum, BNB on BNB Smart Chain, SOL on Solana, USDC on Ethereum, Base, Arbitrum, Polygon, BNB Smart Chain and Solana, USDT on Ethereum, TRON, BNB Smart Chain and Solana, and XMR on Monero. Monero payments are private, so only your own wallet or console sees them arrive.</p></details>
+        <details><summary>Can my AI assistant set this up?</summary><p>Yes. The link format is plain text, so an assistant can build payment links from the developer page alone, with no tool or key. A summary for language models is at /llms.txt.</p></details>
+        <details><summary>Can I put the checkout on my own site?</summary><p>Yes. After you create a link, the Share menu copies a pay button or an embed code. The button is a plain link; the embed shows the checkout in a frame on your page. Neither loads a script or tracks visitors.</p></details>
+        <!--buy--><details><summary>Can I buy Bitcoin or Monero with a card here?</summary><p>Yes. The Buy page sells them for a debit or credit card, along with USDT, USDC, ETH, SOL and others, and the coins arrive in your own wallet. You need no Critorino account. The card provider may ask for a photo ID, a selfie or proof of address, depending on your country and the amount; Critorino never sees those documents. The amount you see already has every fee taken out, our 4% included. It is an estimate, because the price is set when your card payment completes. The exchange service decides which countries it accepts.</p></details><!--/buy-->
+        <!--swap--><details><summary>Can I swap coins without an account?</summary><p>Yes. The Swap page converts between thousands of coins and networks and sends the result to your own wallet. You give a refund address and send to a one-time deposit address. The amount you see already has every fee taken out, our 1% included. It is an estimate, because the rate is set when your deposit arrives. Most swaps ask for nothing; a flagged transaction may be asked for ID before it finishes. The exchange service decides which countries it accepts.</p></details><!--/swap-->
+        <!--api--><details><summary>Can I charge a subscription?</summary><p>Yes. In your shop, each payment buys a month or more, and the customer pays again to renew. Nobody can take crypto out of a wallet without its owner, so nothing is charged by itself: you and your app are told three days before their time ends. Your first 10 customers with a subscription or credits are free.</p></details><!--/api-->
+        <details><summary>Can I run it myself?</summary><p>Yes. It is open source under the MIT licence and runs on a small VPS, Cloudflare Pages or any static host. Self-hosting adds a console that watches your wallets and tracks every request.</p></details>
+        <div class="longer">
+          <h3>Longer answers</h3>
+          <!--GUIDE-LINKS-->
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band glass ticket" aria-labelledby="cta-heading">
+      <div>
+        <h2 id="cta-heading">All it takes is an address and an amount.</h2>
+        <p>Paste where you want to be paid, say how much, and send the link.</p>
+      </div>
+      <a class="button button-accent button-go" href="/request">Request a payment</a>
+    </section>
+  </main>
+
+  <!--SITE-FOOT-->
+
+  <script type="module" src="/src/site/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Buy</title>
+  <meta property="og:title" content="For sale | A la venta" />
+  <meta property="og:description" content="Open the link to see it and pay the seller directly." />
+  <meta name="theme-color" content="#111510" /><!--api-->
+  <meta name="critorino-api" content="%API_URL%" /><!--/api-->
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/styles/fonts.css" />
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/order.css" />
+  <link rel="stylesheet" href="/src/styles/checkout.css" />
+</head>
+<body class="ambient">
+  <header class="checkout-bar">
+    <span class="brand" id="brand" role="img" aria-label="Critorino"><!--LOGO--></span>
+    <span class="tag tag-warn" id="test-tag" hidden data-t>Test, no real money</span>
+  </header>
+
+  <main class="checkout">
+    <section class="stage" id="stage-loading" aria-busy="true">
+      <p class="hint" data-t>Opening the product...</p>
+    </section>
+
+    <section class="stage glass ticket" id="stage-error" role="alert" hidden>
+      <h1 class="error-title" data-t>This product cannot be opened</h1>
+      <p id="error-body"></p>
+    </section>
+
+    <section class="stage item" id="stage-item" hidden>
+      <div class="item-about glass ticket">
+        <img class="item-image" id="item-image" alt="" referrerpolicy="no-referrer" decoding="async" hidden />
+        <h1 class="item-name" id="item-name"></h1>
+        <p class="item-text" id="item-text" hidden></p>
+      </div>
+
+      <div class="item-side">
+        <div class="item-price glass ticket" id="offer">
+          <p class="order-amount figure" id="price"></p>
+          <p class="hint" id="terms"></p>
+          <button class="button button-accent button-go" type="button" id="buy" data-t>Pay</button>
+          <p class="field-error" id="buy-error" role="alert"></p>
+          <p class="hint" id="methods"></p>
+          <button class="button button-quiet" type="button" id="have-pass" data-t>I already paid</button>
+          <form id="pass-form" hidden>
+            <label class="field"><span class="label" data-t>Your pass</span><input id="pass-input" autocomplete="off" spellcheck="false" placeholder="pass_..." /></label>
+            <button class="button" type="submit" data-t>Open it</button>
+            <p class="field-error" id="pass-error" role="alert"></p>
+          </form>
+        </div>
+
+        <div class="item-owned glass ticket" id="owned" hidden>
+          <p class="tag tag-paid" id="owned-tag"></p>
+          <h2 id="owned-title"></h2>
+          <p id="owned-state" hidden></p>
+          <div class="item-delivers" id="delivers" hidden></div>
+          <button class="button button-go" type="button" id="more" hidden></button>
+          <p class="field-error" id="more-error" role="alert"></p>
+          <div class="item-pass">
+            <p class="label" data-t>Your pass</p>
+            <div class="copy-row"><code id="pass"></code><button class="button" type="button" id="pass-copy" data-icon="copy" data-t>Copy</button></div>
+            <p class="hint" data-t>Keep it somewhere safe. It opens your purchase on any device, and whoever has it can use it too.</p>
+          </div>
+        </div>
+
+        <!--telegram--><div class="item-remind" id="remind-box" hidden>
+          <button class="button" type="button" id="remind" data-icon="bell" data-t>Remind me on Telegram before it ends</button>
+          <p class="field-error" id="remind-error" role="alert"></p>
+        </div><!--/telegram-->
+        <footer class="checkout-foot hint"><span data-icon="shield"></span><span data-t>You pay the seller directly. Payments in crypto cannot be reversed, so any refund comes from the seller. Nobody will ever ask you for a recovery phrase.</span></footer>
+        <nav class="legal-links" aria-label="Legal"><a href="/support" target="_blank" rel="noopener" data-t>Help</a><a href="/terms" target="_blank" rel="noopener" data-t>Terms</a><a href="/privacy" target="_blank" rel="noopener" data-t>Privacy</a></nav>
+        <p class="credit" id="credit" hidden><span data-t>Payments by</span> <span class="brand" role="img" aria-label="Critorino"><!--LOGO--></span></p>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/src/item/main.ts"></script>
+</body>
+</html>

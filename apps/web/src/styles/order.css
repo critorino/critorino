@@ -1,0 +1,85 @@
+.order {
+  display: grid;
+  gap: var(--space-1);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.order-image {
+  width: 100%;
+  max-height: 240px;
+  margin-bottom: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--sunken);
+  object-fit: contain;
+}
+
+.order-label {
+  color: var(--text-2);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.order-title {
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.order-amount {
+  margin-top: var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: var(--weight-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.order-note {
+  color: var(--text-2);
+  font-size: var(--text-small);
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.order-summary > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--target);
+  font-size: var(--text-small);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.order-summary > summary::-webkit-details-marker {
+  display: none;
+}
+
+.order-summary > summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-right: var(--space-1);
+  border-right: 1.75px solid currentColor;
+  border-bottom: 1.75px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--motion);
+}
+
+.order-summary[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
+.order-summary-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-weight: 400;
+}
+

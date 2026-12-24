@@ -1,0 +1,845 @@
+/* Phones: one column, the order as a compact ticket, then the payment ticket.
+   From 1024px: the payment fills the left, and the amount and order summary stay in a sticky card on the right. */
+
+.checkout-bar,
+.checkout {
+  width: min(100% - 2 * var(--space-3), 512px);
+  margin-inline: auto;
+}
+
+.checkout-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: max(var(--space-4), env(safe-area-inset-top)) 0 0;
+}
+
+.checkout {
+  padding: var(--space-4) 0 var(--space-7);
+}
+
+/* A seller's own look. Their colour goes on what gets pressed; everything that is read keeps ours. */
+
+.shop-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 32px;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  line-height: 1.2;
+}
+
+.shop-brand img {
+  flex: none;
+  max-width: 120px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.shop-brand strong {
+  overflow-wrap: anywhere;
+}
+
+.branded {
+  --lime: var(--brand);
+  --lime-deep: color-mix(in srgb, var(--brand) 86%, black);
+  --on-accent: var(--on-brand);
+  --accent-text: var(--text);
+  --accent-wash: color-mix(in srgb, var(--brand) 12%, var(--surface));
+  --focus: var(--text);
+  --selected-border: var(--brand);
+  --frame: var(--text);
+  --glow: color-mix(in srgb, var(--brand) 20%, transparent);
+  --glow-2: transparent;
+}
+
+.credit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.credit .logo {
+  width: auto;
+  height: 20px;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+#stage-loading {
+  padding: var(--space-5);
+}
+
+/* Nothing can be paid here, so this takes the place of the order. */
+#stage-error {
+  justify-items: start;
+  gap: var(--space-3);
+  width: min(100%, 520px);
+  margin: clamp(var(--space-5), 12vh, 128px) auto 0;
+  padding: var(--space-6);
+  color: var(--text-2);
+}
+
+#stage-error::before {
+  content: "!";
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--space-2);
+  border-radius: var(--shape-ticket-sm);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font: 700 22px / 44px var(--font-display);
+  text-align: center;
+}
+
+.error-title {
+  color: var(--text);
+  font-size: var(--text-heading);
+}
+
+/* Order pane */
+
+.order-pane {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  padding: var(--space-5);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--shape-ticket);
+  background: var(--glass);
+  box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.order-pane .order {
+  padding-bottom: var(--space-4);
+}
+
+.deadline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--shape-ticket-sm);
+  background: var(--sunken);
+  font-size: var(--text-small);
+}
+
+.deadline-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-2);
+}
+
+.deadline-clock {
+  font-size: var(--text-title);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.deadline.is-urgent {
+  border-color: color-mix(in srgb, var(--warn-text) 22%, transparent);
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.deadline.is-urgent .deadline-label {
+  color: inherit;
+}
+
+.checkout-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--line-strong);
+  line-height: 1.5;
+}
+
+.checkout-foot > [data-icon] {
+  display: flex;
+  flex: none;
+  margin-top: 1px;
+  color: var(--accent-text);
+}
+
+/* Payment pane */
+
+.pay-pane {
+  container: pay / inline-size;
+  position: relative;
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  padding: var(--space-5);
+}
+
+.pay-pane::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: var(--space-5);
+  width: 56px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--lime);
+}
+
+.step {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.choice-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.choice-list .choice {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  border-radius: var(--shape-ticket-sm);
+  transition: border-color var(--motion), background-color var(--motion), translate var(--motion);
+}
+
+.choice-list .choice:hover {
+  translate: 2px 0;
+}
+
+.choice-list .choice.has-mark {
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+}
+
+@media (max-width: 479px) {
+  .choice-list .choice.has-mark:has(.choice-hint) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+
+  .choice-list .choice.has-mark:has(.choice-hint) :is(.coin-badge, .choice-chevron) {
+    grid-row: 1 / 3;
+  }
+
+  .choice-list .choice.has-mark:has(.choice-hint) .choice-title {
+    align-self: end;
+  }
+
+  .choice-list .choice.has-mark .choice-hint {
+    grid-area: 2 / 2;
+    align-self: start;
+  }
+
+  .choice-list .choice.has-mark:has(.choice-hint) .choice-chevron {
+    grid-column: 3;
+  }
+}
+
+.choice-grid .choice.has-mark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.choice-list .choice-title {
+  min-width: 52px;
+  font-family: var(--font-figure);
+  font-size: var(--text-body);
+}
+
+.choice-list .choice:has(input[value="SWAP"], input[value="CARD"]) .choice-title {
+  font-family: inherit;
+  font-weight: 600;
+}
+
+.choice-grid {
+  grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
+}
+
+.choice-grid .choice {
+  min-width: 0;
+  border-radius: var(--shape-ticket-sm);
+}
+
+.choice-grid .choice-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.choice-chevron {
+  color: var(--muted);
+  transition: transform var(--motion), color var(--motion);
+}
+
+.choice:hover .choice-chevron,
+.choice:has(input:checked) .choice-chevron {
+  color: var(--text);
+  transform: translateX(2px);
+}
+
+.choice-grid .choice-chevron {
+  display: none;
+}
+
+.pay,
+.card-pay,
+.card-form {
+  gap: var(--space-4);
+}
+
+.card-form {
+  display: grid;
+}
+
+.card-methods {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.card-methods .choice:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.card-methods .choice:has(input:disabled):hover {
+  translate: none;
+}
+
+.card-fees {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+.card-fees li {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.card-fees li::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-top: 0.55em;
+  border-radius: 50%;
+  background: var(--accent-text);
+}
+
+.notice {
+  border-radius: var(--shape-ticket-sm);
+}
+
+.due {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--shape-ticket-sm);
+  background: var(--glass-strong);
+  box-shadow: inset 0 1px 0 var(--glass-hi);
+}
+
+.due-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.due-amount {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 5cqi, 2rem);
+  font-weight: var(--weight-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.method {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.qr {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--shape-ticket-sm);
+  background:
+    radial-gradient(var(--line) 1px, transparent 1.4px) 0 0 / 14px 14px,
+    var(--sunken);
+}
+
+.qr-code {
+  --frame-gap: 12px;
+  --frame-length: 22px;
+  width: min(232px, 100%);
+  padding: var(--space-3);
+  border-radius: 3px;
+  background: var(--paper);
+  box-shadow: 0 12px 28px -14px color-mix(in srgb, black 55%, transparent);
+}
+
+.qr-code svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* An address is compared to the last character, so none is hidden. A Monero one takes five lines. */
+.pay-address .copy-row code {
+  display: block;
+  -webkit-line-clamp: none;
+  line-clamp: none;
+}
+
+.pay-address .copy-row {
+  border-radius: var(--shape-ticket-sm);
+}
+
+.explorer {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-2);
+  min-height: var(--target);
+  color: var(--text-2);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.explorer::after {
+  content: "";
+  width: 12px;
+  height: 10px;
+  background: currentColor;
+  rotate: -45deg;
+  -webkit-mask: var(--arrow-mask);
+  mask: var(--arrow-mask);
+  transition: translate var(--motion);
+}
+
+.explorer:hover {
+  color: var(--text);
+}
+
+.explorer:hover::after {
+  translate: 2px -2px;
+}
+
+.wallet-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.wallet {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--shape-ticket-sm);
+  background: var(--raised);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--motion);
+}
+
+.wallet:hover {
+  border-color: var(--field-border);
+}
+
+.wallet[aria-pressed="true"] {
+  border-color: var(--selected-border);
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1px var(--selected-border);
+}
+
+.wallet-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--sunken);
+  font-weight: 700;
+  object-fit: contain;
+}
+
+.wallet-text {
+  display: grid;
+}
+
+.wallet-name {
+  font-weight: 600;
+}
+
+.watch {
+  display: flex;
+  align-items: center;
+  min-height: 1.5em;
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+.watch:not(:empty) {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--shape-ticket-sm);
+  background: var(--accent-wash);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.watch:not(:empty)::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--space-3);
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 0 currentColor;
+  animation: beacon 1.8s var(--ease-out) infinite;
+}
+
+/* Nothing is being watched, so nothing moves. */
+.watch.is-still::before {
+  animation: none;
+}
+
+@keyframes beacon {
+  70% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.pay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--line-strong);
+}
+
+.done {
+  gap: var(--space-4);
+}
+
+.done-notice {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-4);
+}
+
+.done-mark {
+  grid-row: 1 / 3;
+}
+
+.done-notice strong {
+  align-self: end;
+  font-size: var(--text-title);
+}
+
+.done-notice > span:last-child {
+  align-self: start;
+}
+
+.done-return {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Phones: the amount to send stays in view while the customer copies the address or switches apps. */
+
+@container pay (max-width: 499px) {
+  /* Solid: glass inside glass does not blur, and whatever scrolls under an amount must not show through it. */
+  .due {
+    position: sticky;
+    z-index: 2;
+    top: var(--space-2);
+    background: var(--surface);
+    box-shadow: inset 0 1px 0 var(--glass-hi), var(--shadow-float);
+  }
+
+  #open-wallet {
+    order: -1;
+  }
+}
+
+/* Wider payment pane: the code on the left, the amount and the address beside it. */
+
+@container pay (min-width: 500px) {
+  .pay:has(> [data-panel="manual"]:not([hidden])) {
+    grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+    grid-template-areas:
+      "guard guard"
+      "seg seg"
+      "qr due"
+      "qr addr"
+      "qr open"
+      "qr exp"
+      "pre pre"
+      "watch watch"
+      "proof proof"
+      "act act";
+    align-items: start;
+    column-gap: var(--space-5);
+  }
+
+  .pay:has(> [data-panel="manual"]:not([hidden])) > [data-panel="manual"] {
+    display: contents;
+  }
+
+  .pay > #guardrail { grid-area: guard; }
+  .pay > .segmented { grid-area: seg; }
+  .pay > .due { grid-area: due; }
+  .pay .qr { grid-area: qr; align-self: stretch; align-content: center; }
+  .pay .pay-address { grid-area: addr; }
+  .pay #open-wallet { grid-area: open; }
+  .pay #pay-explorer { grid-area: exp; }
+  .pay #prefill-note { grid-area: pre; }
+  .pay > .watch { grid-area: watch; }
+  .pay > .proof { grid-area: proof; }
+  .pay > .pay-actions { grid-area: act; }
+
+  .pay .qr-code {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .checkout-bar,
+  .checkout {
+    width: min(100% - 2 * var(--space-6), 1120px);
+  }
+
+  .checkout {
+    padding-top: var(--space-5);
+  }
+
+  .checkout-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+    gap: clamp(var(--space-5), 3vw, var(--space-7));
+    align-items: start;
+  }
+
+  .pay-pane {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .order-pane {
+    position: sticky;
+    top: var(--space-5);
+    grid-row: 1;
+    grid-column: 2;
+    padding: var(--space-6);
+  }
+
+  .order-pane .order-amount {
+    font-size: clamp(2.25rem, 3.2vw, 3rem);
+  }
+
+  .order-pane .order-image {
+    max-height: 320px;
+    border-radius: var(--shape-ticket);
+  }
+
+  .pay-pane {
+    padding: var(--space-6);
+  }
+
+  .pay-pane::before {
+    left: var(--space-6);
+  }
+
+  #stage-loading,
+  #stage-error {
+    max-width: 560px;
+  }
+}
+
+@media (max-width: 599px) {
+  .order-pane,
+  .pay-pane {
+    padding: var(--space-4);
+  }
+
+  .pay-pane::before {
+    left: var(--space-4);
+  }
+}
+
+.due-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.due-amount .due-mark {
+  width: 0.9em;
+  height: 0.9em;
+  color: var(--accent-text);
+  stroke-width: 2;
+}
+
+#step-pay.is-grace > :not(.watch, .proof) {
+  display: none;
+}
+
+#step-pay.is-grace {
+  display: grid;
+  grid-template: none;
+}
+
+#step-pay.is-grace > :is(.watch, .proof) {
+  grid-area: auto;
+}
+
+/* A product: what it is on the left, its price or what was bought on the right. */
+
+.item-about,
+.item-price,
+.item-owned {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  padding: var(--space-5);
+}
+
+.item-image {
+  width: 100%;
+  max-height: 420px;
+  border-radius: var(--shape-ticket-sm);
+  object-fit: cover;
+}
+
+.item-name {
+  font-size: var(--text-heading);
+  line-height: 1.15;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.item-text,
+.item-delivers {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.item-text {
+  max-width: 62ch;
+  color: var(--text-2);
+}
+
+.item-side {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.item-price .button-accent,
+.item-owned > .button {
+  width: 100%;
+}
+
+.item-price .button-quiet {
+  justify-self: start;
+  padding-inline: 0;
+}
+
+.item-price form {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.item-price form .field {
+  width: 100%;
+}
+
+.item-owned .tag {
+  justify-self: start;
+}
+
+.item-owned h2 {
+  font-size: var(--text-title);
+}
+
+.item-delivers {
+  padding: var(--space-4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--shape-ticket-sm);
+  background: var(--sunken);
+}
+
+.item-remind .button {
+  width: 100%;
+}
+
+.item-pass {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.item-pass .copy-row code {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .item {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .item-side {
+    position: sticky;
+    top: var(--space-5);
+  }
+
+  .item-about {
+    padding: var(--space-6);
+  }
+}

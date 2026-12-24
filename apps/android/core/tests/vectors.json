@@ -1,0 +1,163 @@
+{
+  "phrase": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+  "mainnet": {
+    "mainnet": true,
+    "evmXpub": "xpub6EF8jXqFeFEW5bwMU7RpQtHkzE4KJxcqJtvkCjJumzW8CPpacXkb92ek4WzLQXjL93HycJwTPUAcuNxCqFPKKU5m5Z2Vq4nCyh5CyPeBFFr",
+    "tronXpub": "xpub6EuK4CZWW5urEHdwAVDdDw327danAtccFcrXYvgf1DHrPXRwErt36xStQ2PNhn4hpwzPbzJ8pJVpewgChRnSs59q5Ay61GCfQZKUe71gbLq",
+    "btcXpub": "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs",
+    "solAddresses": [
+      "HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk",
+      "Hh8QwFUA6MtVu1qAoq12ucvFHNwCcVTV7hpWjeY1Hztb",
+      "7WktogJEd2wQ9eH2oWusmcoFTgeYi6rS632UviTBJ2jm"
+    ],
+    "monero": {
+      "view": "0f3fe25d0c6d4c94dde0c0bcc214b233e9c72927f813728b0f01f28f9d5e1201",
+      "spend": "dae41d6b13568fdd71ec3d20c2f614c65fe819f36ca5da8d24df3bd89b2bad9d"
+    }
+  },
+  "moneroWords": "tavern judge beyond bifocals deepest mural onward dummy eagle diode gained vacation rally cause firm idled jerseys moat vigilant upload bobsled jobs cunning doing jobs",
+  "testnet": {
+    "mainnet": false,
+    "evmXpub": "xpub6EF8jXqFeFEW5bwMU7RpQtHkzE4KJxcqJtvkCjJumzW8CPpacXkb92ek4WzLQXjL93HycJwTPUAcuNxCqFPKKU5m5Z2Vq4nCyh5CyPeBFFr",
+    "tronXpub": "xpub6EuK4CZWW5urEHdwAVDdDw327danAtccFcrXYvgf1DHrPXRwErt36xStQ2PNhn4hpwzPbzJ8pJVpewgChRnSs59q5Ay61GCfQZKUe71gbLq",
+    "btcXpub": "vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc"
+  },
+  "outside": {
+    "evm": "0x9ffce93c14680776a0c319c76b4c25e7ad03bd780bf47f27ae9153324dcac585",
+    "tron": "5b7bff42fdea332c127c455e5a15d691a562773677de88e8256fc8d19a1b0337",
+    "btc": "KxJU9SA93qW5aCvjGsSgP5VeJZJEH9mncd7xKiwvWS17Zj7uJfYc",
+    "btcTest": "cVeaVbQmeiwkYUqoWcmGJMHLppY8N1DtZqQ8tFUchhJZa6AKSMXd",
+    "sol": "4TByHh3BRkTiPG5e3Wvfyq2HBZgREA91pHp28YzdLKZizQvXcG264EpLufNyNMgZMYCrfYJBjHuFjcGd1zgXAYTa"
+  },
+  "addresses": {
+    "evm": [
+      "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+      "0xF3f50213C1d2e255e4B2bAD430F8A38EEF8D718E"
+    ],
+    "tron": [
+      "TUEZSdKsoDHQMeZwihtdoBiN46zxhGWYdH",
+      "TRhVWK5XEDkQBDevcdCWW7RW51aRncty4W"
+    ],
+    "btc": [
+      "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
+      "bc1qgl5vlg0zdl7yvprgxj9fevsc6q6x5dmcyk3cn3"
+    ],
+    "btcTest": [
+      "tb1q6rz28mcfaxtmd6v789l9rrlrusdprr9pqcpvkl",
+      "tb1qynpgs6wap6h9uvy7j0xlesew2w82qn038zm5km"
+    ],
+    "sol": [
+      "HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk",
+      "3YqEpfo3c818GhvbQ1UmVY1nJxw16vtu4JB9peJXT94k"
+    ]
+  },
+  "evm": {
+    "to": "0x505e71695E9bc45943c58adEC1650577BcA68fD9",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "native": {
+      "address": "0xF3f50213C1d2e255e4B2bAD430F8A38EEF8D718E",
+      "unsigned": "0x02ef82210507830f4240847735940082fde894505e71695e9bc45943c58adec1650577bca68fd987038d7ea4c6800080c0",
+      "signature": "81949708a0d78f89ad744f8ad70d18414b130d3bea012bfe7d07a6e39b9519e41145d79fb74d0d54ec2966a4bf89199dd534510321f2506fd61096e6cb6d36cd00"
+    },
+    "legacy": {
+      "address": "0xF3f50213C1d2e255e4B2bAD430F8A38EEF8D718E",
+      "unsigned": "0xe507847735940082fde894505e71695e9bc45943c58adec1650577bca68fd905808221058080",
+      "signature": "9e6cf347f879be31f49a6f675e75685f101c11fe781a90840ec954de2cb781fa098e7ae7188c80ac7d15e112c0f6eb59dfb1cec931e158e04ead5d5cfc2da8ae01"
+    },
+    "transfer": {
+      "address": "0xF3f50213C1d2e255e4B2bAD430F8A38EEF8D718E",
+      "unsigned": "0x02f86d82210507830f4240847735940082fde894833589fcd6edb6e08f4c7c32d4f71b54bda0291380b844a9059cbb000000000000000000000000505e71695e9bc45943c58adec1650577bca68fd900000000000000000000000000000000000000000000000000000000004c4b40c0",
+      "signature": "d405addecbc4c11b3d0b8135c988f64e114fc91636b0cb51beec27e40cfef6c92e2826602ebcb6ec53e25fdeb713d201c7bbd271a43749f9b7c1f34fce1b479201"
+    },
+    "funding": {
+      "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+      "unsigned": "0x02ee82210507830f4240847735940082fde894f3f50213c1d2e255e4b2bad430f8a38eef8d718e865af3107a400080c0",
+      "signature": "7811995b42193dc0403a4a20cceffa601f5ba3fd7a5478673761c2f893cfc44b68e587ba1e8d8305ca21859494b37c5a7fa369cce2f56ea96656dcdc4615a9e901"
+    },
+    "relayed": {
+      "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+      "unsigned": "0x02f9014e82210507830f4240847735940082fde894833589fcd6edb6e08f4c7c32d4f71b54bda0291380b90124e3ee160e000000000000000000000000f3f50213c1d2e255e4b2bad430f8a38eef8d718e000000000000000000000000505e71695e9bc45943c58adec1650577bca68fd900000000000000000000000000000000000000000000000000000000004c4b400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b49e010abababababababababababababababababababababababababababababababab000000000000000000000000000000000000000000000000000000000000001b5466ac4b53a97847247823c72012d6ff5c84c4ec01c77441bd037a2897228c3d40a5f58cf16fb5f148a5d4700a603195c1caff47bc09608f6e61b32be32ac5c9c0",
+      "signature": "5a154440db11e5cc37e2fbf92fc0004e18f781706baa3bb5d17d8b35b5d21d4b5ab648faf83bcc0a65dcd0e3d2d6e38f3ee316b2ae777037b8c9de385b4ce1df01"
+    },
+    "authorization": {
+      "address": "0xF3f50213C1d2e255e4B2bAD430F8A38EEF8D718E",
+      "digest": "0x084eceb2c8453df29a0a00c339f924e59ac0498320e499265e69b426de017610",
+      "message": {
+        "name": "USD Coin",
+        "version": "2",
+        "to": "0x505e71695E9bc45943c58adEC1650577BcA68fD9",
+        "value": "5000000",
+        "validBefore": "1800003600",
+        "nonce": "0xabababababababababababababababababababababababababababababababab"
+      },
+      "signature": "5466ac4b53a97847247823c72012d6ff5c84c4ec01c77441bd037a2897228c3d40a5f58cf16fb5f148a5d4700a603195c1caff47bc09608f6e61b32be32ac5c900"
+    }
+  },
+  "tron": {
+    "to": "TCukLhQtEGXSSq3b43TQJp3QuhTieUqhfb",
+    "token": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+    "transfer": {
+      "address": "TRhVWK5XEDkQBDevcdCWW7RW51aRncty4W",
+      "raw": "0a0201025aae01081f12a9010a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e747261637412740a1541ac892261ed306c7c91ff84895811fa2e5e58333d121541a614f803b6fd780986a42c78ec9c7f77e6ded13c2244a9059cbb0000000000000000000000002040dfa7506647c78f9195069089144a6f18051e00000000000000000000000000000000000000000000000000000000004c4b407080a0f1c2b134900180b48913",
+      "signature": "0b85f8e4548c77da846a27233131d0fde06ab80b852cb30ba49cddbae104ceca7eb06544625584f9d929fd58ea9f9b6e25d10eb7409e7c5307e362b3eab65f9d01"
+    },
+    "native": {
+      "address": "TRhVWK5XEDkQBDevcdCWW7RW51aRncty4W",
+      "raw": "0a0201025a68080112640a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412330a1541ac892261ed306c7c91ff84895811fa2e5e58333d1215412040dfa7506647c78f9195069089144a6f18051e18c09fab037080a0f1c2b134",
+      "signature": "9da7ddb30373088aef3adbc277253d5f76e37ec7753cb45d596b492fd2a6da02538c6c892c9f60e27dc58850473611239ce8cd9962bcdd22eaf244d6681e358300"
+    },
+    "funding": {
+      "address": "TUEZSdKsoDHQMeZwihtdoBiN46zxhGWYdH",
+      "raw": "0a0201025a67080112630a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412320a1541c8599111f29c1e1e061265b4af93ea1f274ad78a121541ac892261ed306c7c91ff84895811fa2e5e58333d1880897a7080a0f1c2b134",
+      "signature": "3b0fbe1baefea25b65f8824565fc2a80da47a7a1906de7d4052e805bdaf86f3e0ed7b37f2136132286448d5123f0531bb9eb51b313a07ea87fbef791bba9099901"
+    }
+  },
+  "solana": {
+    "to": "HDyTY5B1TJ3WgyfaziZtDGaBqj3ofKm8499Q8meqk4nx",
+    "token": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "native": {
+      "message": "0100010325deec12e0409b3f009b208fad2d9bd9d7f9c195d3e829897f9b21dfdb4a8649f10dcc1824bae5ed9b650b728eb0642f7e9f52274f2563c03f7100342a37f52d00000000000000000000000000000000000000000000000000000000000000001578ac6fe65eaa8053c67c15c138bd5f851a15451ee154f8cebd19d06dd6385a01020200010c0200000040e2010000000000",
+      "signers": [
+        {
+          "address": "3YqEpfo3c818GhvbQ1UmVY1nJxw16vtu4JB9peJXT94k",
+          "signature": "40062c14bf7c840569278c91278640b4837c3e66291cc38fa7d88a4f677282d862d0bbeba8f0e0a90d24f8898dd4d6b37e13f0db59064755e0b9c958921b9400"
+        }
+      ]
+    },
+    "transfer": {
+      "message": "02010509f036276246a75b9de3349ed42b15e232f6518fc20f5fcd4f1d64e81f9bd258f725deec12e0409b3f009b208fad2d9bd9d7f9c195d3e829897f9b21dfdb4a8649a52555dd7381c4b6d51e5b7475356296b1c82050a35479d57ef2ac31bf52f73b13df13d48a7166a032ee6a81cdecc08e0daf4907ae587fb6cf0621ef7c01a9e0f10dcc1824bae5ed9b650b728eb0642f7e9f52274f2563c03f7100342a37f52dc6fa7af3bedbad3a3d65f36aabc97431b1bbe4c2d2f6e0e47ca60203452f5d61000000000000000000000000000000000000000000000000000000000000000006ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a98c97258f4e2489f1bb3d1029148e0d830b5a1399daff1084048e7bd8dbe9f8591578ac6fe65eaa8053c67c15c138bd5f851a15451ee154f8cebd19d06dd6385a02080600020405060701010704030502010a0c404b4c000000000006",
+      "signers": [
+        {
+          "address": "HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk",
+          "signature": "c482ef91f8046b0d12e331b7ade3ac684a9370ae5af38eda4ddf1b99017bf83dcde922f319a184f2e12490ab2c18456948bac7d38066fdad61093b6b9795d301"
+        },
+        {
+          "address": "3YqEpfo3c818GhvbQ1UmVY1nJxw16vtu4JB9peJXT94k",
+          "signature": "1b6c424db2b6906247f523daab53eef6ac5a1a5ceadb126a49a530a4f65faf5ff321c21f27da6c86bea913d2974cfa4e9e5dadf41c100c9a4fdb39a09a41fb07"
+        }
+      ]
+    }
+  },
+  "bitcoin": {
+    "to": "bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr",
+    "inputs": [
+      {
+        "txid": "1111111111111111111111111111111111111111111111111111111111111111",
+        "vout": 1,
+        "value": "60000",
+        "address": "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu"
+      },
+      {
+        "txid": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a",
+        "vout": 0,
+        "value": "50000",
+        "address": "bc1qgl5vlg0zdl7yvprgxj9fevsc6q6x5dmcyk3cn3"
+      }
+    ],
+    "sendSats": "90000",
+    "changeSats": "19000",
+    "changeAddress": "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
+    "hex": "0200000000010211111111111111111111111111111111111111111111111111111111111111110100000000ffffffff2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a0000000000ffffffff02905f010000000000225120a60869f0dbcf1dc659c9cecbaf8050135ea9e8cdc487053f1dc6880949dc684c384a000000000000160014c0cebcd6c3d3ca8c75dc5ec62ebe55330ef910e20247304402202d990c0b426194f29e3c7315a7ca1a48f3e20ac454471bd3e1abb39ddabe93b402206178223fa8efe30e14408c3c71f007abb1eece1cecc72f8c4a4f39472be77d7301210330d54fd0dd420a6e5f8d3624f5f3482cae350f79d5f0753bf5beef9c2d91af3c024830450221009e1cf9dfae4ae9573fcb1918e458b7d43a011724e5ba6cdc21b2ddee86ef98dc02205f040d9f1bf3a59a6d73dbdf40fd5748709f9aa045f8cede9d485ba2e8a699fb012103de7490bcca92a2fb57d782c3fd60548ce3a842cad6f3a8d4e76d1f2ff7fcdb8900000000",
+    "txid": "a8b7a506bf5d98ce8ce3033d1858a8f489b157b5c95ddd991f0be6e4c9392d99"
+  }
+}

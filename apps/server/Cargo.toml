@@ -1,0 +1,35 @@
+[package]
+name = "critorino-server"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "Self-hosted Critorino server: serves the built console and checkout, config, prices and short links."
+
+[features]
+# One file with the pages inside, which opens the browser when it starts.
+embedded = []
+# The Windows app: the same program in its own window, with no port open.
+window = ["embedded", "dep:tao", "dep:tauri-winrt-notification", "dep:tray-icon", "dep:windows-sys", "dep:winreg", "dep:wry"]
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[target.'cfg(windows)'.dependencies]
+tao = { version = "0.38", default-features = false, features = ["rwh_06"], optional = true }
+tauri-winrt-notification = { version = "0.8", optional = true }
+tray-icon = { version = "0.28", default-features = false, optional = true }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Console", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"], optional = true }
+winreg = { version = "0.56", optional = true }
+wry = { version = "0.58", default-features = false, features = ["os-webview"], optional = true }
+
+[dependencies]
+base64 = "0.22"
+bytes = "1"
+http-body-util = "0.1"
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha3 = "0.10"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "sync", "time", "fs", "signal", "process", "io-util"] }

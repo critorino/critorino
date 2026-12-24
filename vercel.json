@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build:vercel",
+  "outputDirectory": "apps/web/dist-vercel",
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/pay", "destination": "/pay.html" },
+    { "source": "/pay/:order", "destination": "/pay.html" },
+    { "source": "/buy", "destination": "/buy.html" },
+    { "source": "/swap", "destination": "/swap.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Strict-Transport-Security", "value": "max-age=31536000" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
+    },
+    {
+      "source": "/((?!pay$|pay/|buy$|swap$|es/buy$|es/swap$).*)",
+      "headers": [{ "key": "X-Frame-Options", "value": "DENY" }]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}

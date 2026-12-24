@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Docs for people and AI agents: read online or download as Markdown | Critorino</title>
+  <meta name="description" content="Every Critorino guide as a web page and as a Markdown file: payment links, integrations, swaps, card purchases and the hosted API. Read it, paste it into a prompt or download it." />
+  <link rel="canonical" href="%SITE_URL%/docs" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="%SITE_URL%/docs" />
+  <meta property="og:title" content="Critorino docs, in Markdown" />
+  <meta property="og:description" content="Every Critorino guide as a web page and as a Markdown file you can give to an AI agent." />
+  <meta name="theme-color" content="#111510" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/styles/fonts.css" />
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/site.css" />
+</head>
+<body class="ambient">
+  <!--SITE-NAV-->
+
+  <main>
+    <header class="page-stage">
+      <div class="stage-copy">
+        <h1>Docs, in Markdown</h1>
+        <p class="lede">Every guide is a page you can read here and a Markdown file you can download or give to an AI agent. The files are plain text, so they stay readable anywhere.</p>
+        <div class="hero-actions">
+          <a class="button button-accent button-go" href="/llms-full.txt">Everything in one file</a>
+          <a class="button button-ghost" href="/llms.txt">llms.txt</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="docs-hub">
+      <div class="docs-lists">
+        <section aria-labelledby="guides-heading">
+          <h2 id="guides-heading">Common questions</h2>
+          <!--DOCS-GUIDES-->
+        </section>
+        <section aria-labelledby="reference-heading">
+          <h2 id="reference-heading">Reference</h2>
+          <!--DOCS-REFERENCE-->
+        </section>
+      </div>
+
+      <aside class="docs-agent" aria-labelledby="agent-heading">
+        <h2 id="agent-heading">Give it to your agent</h2>
+        <p>Paste a line like this into your assistant. It reads the file and builds the link or the integration for you.</p>
+        <figure class="code-card"><figcaption><span class="code-dots" aria-hidden="true"></span><span>Prompt</span><button class="code-copy" type="button">Copy</button></figcaption><pre tabindex="0"><code>Read %SITE_URL%/docs/links.md and add a crypto payment link to my site that pays my wallet.</code></pre></figure>
+        <p>Or fetch a file yourself:</p>
+        <figure class="code-card"><figcaption><span class="code-dots" aria-hidden="true"></span><span>Shell</span><button class="code-copy" type="button">Copy</button></figcaption><pre tabindex="0"><code>curl -O %SITE_URL%/docs/links.md</code></pre></figure>
+        <!--later--><p class="hint">Files marked "In development" or "Not live yet" describe services that are not open to the public. Everything else works today.</p><!--/later-->
+      </aside>
+    </div>
+  </main>
+
+  <!--SITE-FOOT-->
+
+  <script type="module" src="/src/site/main.ts"></script>
+</body>
+</html>

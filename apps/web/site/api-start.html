@@ -1,0 +1,121 @@
+<section class="api-start" id="start" aria-labelledby="start-heading">
+      <div class="api-panel glass ticket">
+        <h2 id="start-heading">Get a key and try it here</h2>
+        <form class="api-step" id="key-form" novalidate>
+          <h3><span class="index">1</span> Your key</h3>
+          <fieldset class="api-modes">
+            <legend class="label">Networks</legend>
+            <label class="topic-pill"><input type="radio" name="mode" value="test" checked /><span>Test, no real money</span></label>
+            <label class="topic-pill"><input type="radio" name="mode" value="live" /><span>Live</span></label>
+          </fieldset>
+          <label class="field"><span class="label">Name customers see (optional)</span><input id="key-label" maxlength="80" autocomplete="organization" placeholder="Ana Ceramics" /></label>
+          <button class="button button-accent button-go" type="submit" id="key-submit">Get a key</button>
+          <p class="hint" id="key-note" aria-live="polite">No email and no form. Your browser solves a small puzzle instead, which takes a few seconds.</p>
+          <p class="hint">With a key you accept the <a href="/terms">terms</a> and the <a href="/data-processing">data processing terms</a>.</p>
+          <div class="api-key" id="key-result" hidden>
+            <div class="copy-row"><code id="key-value"></code><button class="button" type="button" id="key-copy" data-icon="copy">Copy</button></div>
+            <p class="notice notice-warn">Shown once. Whoever has it can create payments in your name, so keep it on your server, never in a page or an app.</p>
+          </div>
+        </form>
+
+        <form class="api-step" id="pay-form" novalidate>
+          <h3><span class="index">2</span> A payment</h3>
+          <div class="api-fields">
+            <label class="field"><span class="label">Paid in</span>
+              <select id="pay-rail">
+                <option value="BASE:USDC">USDC on Base</option>
+                <option value="POLYGON:USDC">USDC on Polygon</option>
+                <option value="ETHEREUM:ETH">ETH on Ethereum</option>
+                <option value="TRON:USDT">USDT on TRON</option>
+                <option value="BITCOIN:BTC">BTC on Bitcoin</option>
+                <option value="SOLANA:SOL">SOL on Solana</option>
+              </select></label>
+            <label class="field"><span class="label">Amount in dollars</span><input id="pay-amount" inputmode="decimal" autocomplete="off" value="1.00" /></label>
+          </div>
+          <label class="field"><span class="label">Your address on that network</span><input id="pay-address" autocomplete="off" spellcheck="false" placeholder="0x..." /></label>
+          <button class="button" type="submit" id="pay-submit" disabled>Create the payment</button>
+          <p class="field-error" id="pay-error" role="alert"></p>
+          <div class="api-payment" id="pay-result" hidden>
+            <p><span class="tag" id="pay-status"></span> <span class="figure" id="pay-due"></span></p>
+            <p class="hint" id="pay-id"></p>
+            <a class="button button-small button-go" id="pay-open" target="_blank" rel="noopener noreferrer">Open the checkout</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="api-code">
+        <div class="code-window glass ticket">
+          <div class="api-tabs">
+            <div class="api-tablist" role="tablist" aria-label="Examples">
+              <button type="button" role="tab" id="tab-curl" aria-controls="code-curl" aria-selected="true">curl</button>
+              <button type="button" role="tab" id="tab-ts" aria-controls="code-ts" aria-selected="false" tabindex="-1">TypeScript</button>
+              <button type="button" role="tab" id="tab-py" aria-controls="code-py" aria-selected="false" tabindex="-1">Python</button>
+              <button type="button" role="tab" id="tab-mcp" aria-controls="code-mcp" aria-selected="false" tabindex="-1">AI agent (MCP)</button>
+            </div>
+            <button class="code-copy" type="button" id="code-copy">Copy</button>
+          </div>
+          <pre class="code" id="code-curl" role="tabpanel" aria-labelledby="tab-curl" tabindex="0"><code>curl %API_URL%/api/v1/payments \
+  -H "Authorization: Bearer <i data-key>YOUR_KEY</i>" \
+  -H "Idempotency-Key: order-1042" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "reference": "ORDER-1042",
+    "amount": "25.00",
+    "accept": [
+      { "network": "BASE", "coin": "USDC",
+        "address": "<i data-address>0xYourAddress</i>" }
+    ]
+  }'</code></pre>
+          <pre class="code" id="code-ts" role="tabpanel" aria-labelledby="tab-ts" tabindex="0" hidden><code>const response = await fetch("%API_URL%/api/v1/payments", {
+  method: "POST",
+  headers: {
+    authorization: `Bearer ${process.env.CRITORINO_KEY}`,
+    "idempotency-key": order.id,
+    "content-type": "application/json",
+  },
+  body: JSON.stringify({
+    reference: order.id,
+    amount: order.total.toFixed(2),
+    accept: [
+      { network: "BASE", coin: "USDC",
+        address: "<i data-address>0xYourAddress</i>" },
+    ],
+  }),
+});
+const payment = await response.json();
+redirect(payment.checkoutUrl);</code></pre>
+          <pre class="code" id="code-py" role="tabpanel" aria-labelledby="tab-py" tabindex="0" hidden><code>import os, requests
+
+payment = requests.post(
+    "%API_URL%/api/v1/payments",
+    headers={
+        "Authorization": f"Bearer {os.environ['CRITORINO_KEY']}",
+        "Idempotency-Key": order.id,
+    },
+    json={
+        "reference": order.id,
+        "amount": f"{order.total:.2f}",
+        "accept": [{
+            "network": "BASE", "coin": "USDC",
+            "address": "<i data-address>0xYourAddress</i>",
+        }],
+    },
+    timeout=20,
+).json()
+print(payment["checkoutUrl"])</code></pre>
+          <pre class="code" id="code-mcp" role="tabpanel" aria-labelledby="tab-mcp" tabindex="0" hidden><code>{
+  "mcpServers": {
+    "critorino": {
+      "type": "http",
+      "url": "%API_URL%/mcp",
+      "headers": {
+        "Authorization": "Bearer <i data-key>YOUR_KEY</i>"
+      }
+    }
+  }
+}</code></pre>
+        </div>
+        <p class="hint">The checkout link in the answer is where you send your customer. A webhook tells your server when it is paid.</p>
+        <p class="notice"><strong>Would you rather not write code?</strong><span>The same key opens <a href="/shop">your shop</a>: products, subscriptions, customers and practice payments, with buttons.</span></p>
+      </div>
+    </section>

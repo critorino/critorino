@@ -1,0 +1,66 @@
+/* Three typefaces, cut down to the letters the pages use: see ../fonts/README.md. A browser downloads
+   only the ones a page needs, once. The stand-ins are the device's own fonts at the same width, so
+   nothing moves when the real ones arrive. */
+
+@font-face {
+  font-family: Figtree;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/figtree.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152, U+0153, U+2013, U+2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+20AC, U+2212, U+2248;
+}
+
+@font-face {
+  font-family: Figtree;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/figtree-ext.woff2") format("woff2");
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-017F, U+0218-021B, U+1E9E;
+}
+
+@font-face {
+  font-family: Gabarito;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/gabarito.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152, U+0153, U+2013, U+2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+20AC, U+2212, U+2248;
+}
+
+@font-face {
+  font-family: Gabarito;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/gabarito-ext.woff2") format("woff2");
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-017F, U+0218-021B, U+1E9E;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/jetbrains-mono.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Text stand-in";
+  src: local("Segoe UI"), local("Roboto"), local("Helvetica Neue"), local("Arial");
+  size-adjust: 101%;
+  ascent-override: 94%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Headline stand-in";
+  src: local("Segoe UI Semibold"), local("Roboto Medium"), local("Helvetica Neue Medium"), local("Arial Bold");
+  size-adjust: 98%;
+  ascent-override: 96%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Code stand-in";
+  src: local("Consolas");
+  size-adjust: 109%;
+}

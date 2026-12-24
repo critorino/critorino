@@ -1,0 +1,13 @@
+{
+  "name": "critorino-browser-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "browsers": "playwright install chromium firefox webkit",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.57.0"
+  }
+}

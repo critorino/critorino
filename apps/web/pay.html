@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Checkout</title>
+  <meta property="og:title" content="Payment request | Solicitud de pago" />
+  <meta property="og:description" content="Open the link to see the order and pay the seller directly." />
+  <meta name="theme-color" content="#111510" /><!--api-->
+  <meta name="critorino-api" content="%API_URL%" /><!--/api--><!--site-->
+  <meta name="critorino-blocked" content="/blocked.json" /><!--/site-->
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/styles/fonts.css" />
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/order.css" />
+  <link rel="stylesheet" href="/src/styles/checkout.css" />
+</head>
+<body class="ambient">
+  <header class="checkout-bar">
+    <span class="brand" id="brand" role="img" aria-label="Critorino"><!--LOGO--></span>
+    <span class="tag tag-warn" id="test-tag" hidden data-t>Test network</span>
+  </header>
+
+  <main class="checkout">
+    <section class="stage" id="stage-loading" aria-busy="true">
+      <p class="hint" data-t>Opening the payment request...</p>
+    </section>
+
+    <section class="stage glass ticket" id="stage-error" role="alert" hidden>
+      <h1 class="error-title" data-t>This payment request cannot be paid</h1>
+      <p id="error-body"></p>
+      <p id="error-advice" data-t>Ask the seller for a new link. Do not send funds to any address that came with a broken or expired link.</p>
+    </section>
+
+    <section class="stage checkout-grid" id="stage-order" hidden>
+      <aside class="order-pane">
+      <div class="order">
+        <img class="order-image" id="order-image" alt="" referrerpolicy="no-referrer" decoding="async" hidden />
+        <p class="order-label" id="order-label"></p>
+        <p class="order-title" id="order-title" hidden></p>
+        <h1 class="order-amount figure" id="order-amount"></h1>
+        <p class="hint" id="order-local" hidden></p>
+        <p class="hint"><span data-t>Order</span> <code id="order-number"></code></p>
+      </div>
+
+      <details class="order-summary" id="order-summary" hidden>
+        <summary><span data-t>Order summary</span> <span class="order-summary-count" id="summary-count"></span></summary>
+        <table class="order-lines">
+          <tbody id="summary-lines"></tbody>
+          <tfoot><tr><th scope="row" data-t>Total</th><td class="num figure" id="summary-total"></td></tr></tfoot>
+        </table>
+      </details>
+
+      <p class="order-note" id="order-note" hidden></p>
+
+      <div class="deadline" id="deadline" hidden>
+        <span class="deadline-label" data-icon="clock" data-t>Time left to pay</span>
+        <span class="figure deadline-clock" id="deadline-clock" role="timer" aria-live="off"></span>
+      </div>
+
+      <footer class="checkout-foot hint"><span data-icon="shield"></span><span data-t>Coin payments go straight to the seller's own wallet, and nobody will ever ask you for a recovery phrase, a private key or a token approval. The seller wrote the details above; check they match what you agreed.</span></footer>
+      <!--site--><nav class="legal-links" aria-label="Legal"><a href="/support" target="_blank" rel="noopener" data-t>Help</a><a href="/terms" target="_blank" rel="noopener" data-t>Terms</a><a href="/privacy" target="_blank" rel="noopener" data-t>Privacy</a></nav><!--/site-->
+      <p class="credit" id="credit" hidden><span data-t>Payments by</span> <span class="brand" role="img" aria-label="Critorino"><!--LOGO--></span></p>
+      </aside>
+
+      <div class="pay-pane glass ticket">
+      <fieldset class="choice-group step" id="step-coin">
+        <legend class="label" data-t>Pay with</legend>
+        <div class="choice-list" id="coin-grid"></div>
+      </fieldset>
+
+      <fieldset class="choice-group step" id="step-network" hidden>
+        <legend class="label" data-t>Network</legend>
+        <div class="choice-grid" id="network-grid"></div>
+        <p class="hint" data-t>Pick the network your wallet or exchange sends from. A payment on any other network does not reach the seller.</p>
+      </fieldset>
+
+      <section class="step card-pay" id="step-card" hidden aria-labelledby="card-heading">
+        <h2 class="visually-hidden" id="card-heading" data-t>Pay by card</h2>
+        <div class="due">
+          <span class="label" data-t>Card total</span>
+          <strong class="figure due-amount" id="card-charge"></strong>
+          <p class="hint" data-t>Plus the card provider's own fee, usually 2% to 5%, shown on its page before you pay.</p>
+        </div>
+        <ul class="card-fees" id="card-fees"></ul>
+        <fieldset class="card-methods" id="card-methods-field" hidden>
+          <legend class="label" data-t>How do you want to pay?</legend>
+          <div class="choice-grid" id="card-methods"></div>
+        </fieldset>
+        <p class="notice notice-warn" id="card-verification" data-t>The card provider may ask you to verify your identity before paying: a photo ID or passport, sometimes a selfie, proof of address, or a national ID or tax number, and may check that your name and billing address match the card. The seller never sees these documents.</p>
+        <div class="card-form" id="card-form">
+          <label class="field" id="card-email-field"><span class="label" data-t>Your email</span><input id="card-email" type="email" autocomplete="email" inputmode="email" spellcheck="false" /><span class="hint" data-t>The card provider sends your receipt here. This page does not keep it.</span></label>
+          <p class="field-error" id="card-error" role="alert"></p>
+          <button class="button button-accent button-block button-go" id="card-start" type="button" data-t>Continue to card payment</button>
+          <a class="button button-accent button-block button-go" id="card-continue" href="#" target="_blank" rel="noopener" hidden data-t>Open the card payment page</a>
+          <p class="hint" data-t>You finish on the card provider's secure page, then come back to this one.</p>
+        </div>
+        <p class="watch" id="card-status" role="status" aria-live="polite" hidden></p>
+        <a class="button button-primary button-block" id="card-help" target="_blank" rel="noopener" hidden data-t>Get help with this payment</a>
+      </section>
+
+      <section class="step card-pay swap-pay" id="step-swap" hidden aria-labelledby="swap-heading">
+        <h2 class="visually-hidden" id="swap-heading" data-t>Pay with another coin</h2>
+        <div class="stack" id="swap-form">
+          <label class="field"><span class="label" data-t>Coin you hold</span><select id="swap-from"></select></label>
+          <p class="hint" id="swap-quote" aria-live="polite"></p>
+          <label class="field"><span class="label" data-t>Refund address</span><input id="swap-refund" type="text" autocomplete="off" spellcheck="false" /><span class="hint" data-t>Your own address for the coin you send. If the conversion fails, your coins go back there.</span></label>
+          <p class="notice" data-t>A conversion service changes your coin into the one the seller asked for and sends it to the seller's address. It holds your coins only for the minutes this takes. The amount includes its costs, and part of its fee goes to Critorino.</p>
+          <p class="notice notice-warn" data-t>Most conversions need no account and no ID. The service screens every transaction, and if its checks flag one it may ask you for a photo ID, a selfie or where the funds came from before finishing; your coins wait or are refunded. The seller never sees these documents.</p>
+          <p class="field-error" id="swap-error" role="alert"></p>
+          <button class="button button-accent button-block button-go" id="swap-start" type="button" data-t>Get the payment address</button>
+        </div>
+        <div class="stack" id="swap-deposit" hidden>
+          <div class="stack" id="swap-instructions">
+            <div class="due">
+              <span class="label" data-t>Send exactly</span>
+              <div class="due-row">
+                <strong class="figure due-amount" id="swap-pay"></strong>
+                <button class="button" type="button" data-swap-copy="amount" data-icon="copy" data-t>Copy</button>
+              </div>
+              <p class="hint" id="swap-expiry"></p>
+            </div>
+            <a class="button button-primary button-block" id="swap-open" href="#" hidden data-icon="external" data-t>Open in my wallet app</a>
+            <figure class="qr"><div class="qr-code frame" id="swap-qr" role="img" data-t-label="Payment QR code"></div></figure>
+            <div class="field pay-address">
+              <span class="label" data-t>To this address</span>
+              <div class="copy-row">
+                <code id="swap-address"></code>
+                <button class="button" type="button" data-swap-copy="address" data-icon="copy" data-t>Copy</button>
+              </div>
+            </div>
+          </div>
+          <button class="button button-quiet" id="swap-again" type="button" hidden data-t>Start a new conversion</button>
+        </div>
+        <p class="watch" id="swap-status" role="status" aria-live="polite" hidden></p>
+        <a class="button button-primary button-block" id="swap-help" target="_blank" rel="noopener" hidden data-t>Get help with this payment</a>
+      </section>
+
+      <section class="step pay" id="step-pay" hidden aria-labelledby="pay-heading">
+        <h2 class="visually-hidden" id="pay-heading" data-t>Send the payment</h2>
+
+        <div class="notice notice-warn" id="guardrail"></div>
+
+        <div class="segmented" id="pay-methods" role="group" data-t-label="Payment method">
+          <button type="button" aria-pressed="true" data-method="manual" data-t>Scan or copy</button>
+          <button type="button" aria-pressed="false" data-method="wallet" data-t>Browser wallet</button>
+        </div>
+
+        <div class="due">
+          <span class="label" data-t>Send exactly</span>
+          <div class="due-row">
+            <strong class="figure due-amount" id="due-amount"></strong>
+            <button class="button" type="button" data-copy="amount" data-icon="copy" data-t>Copy</button>
+          </div>
+          <p class="hint" id="quote-note"></p>
+        </div>
+
+        <div class="method" data-panel="manual">
+          <a class="button button-primary button-block" id="open-wallet" href="#" hidden data-icon="external" data-t>Open in my wallet app</a>
+          <figure class="qr">
+            <div class="qr-code frame" id="qr-code" role="img" data-t-label="Payment QR code"></div>
+            <figcaption class="hint" id="qr-caption"></figcaption>
+          </figure>
+          <div class="field pay-address">
+            <span class="label" data-t>To this address</span>
+            <div class="copy-row">
+              <code id="pay-address"></code>
+              <button class="button" type="button" data-copy="address" data-icon="copy" data-t>Copy</button>
+            </div>
+          </div>
+          <p class="hint" id="prefill-note"></p>
+          <a class="explorer" id="pay-explorer" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+        </div>
+
+        <div class="method" data-panel="wallet" hidden>
+          <div class="wallet-list" id="wallet-list"></div>
+          <p class="notice" id="wallet-status" role="status" hidden></p>
+          <button class="button button-accent button-block" id="wallet-send" type="button" hidden data-t>Send payment</button>
+          <p class="hint" data-t>Your wallet keeps your keys. It is asked only to send the exact amount above, and you confirm it inside the wallet.</p>
+        </div>
+
+        <p class="watch" id="watch-status" role="status" aria-live="polite"></p>
+        <details class="more proof" id="proof" hidden>
+          <summary data-t>Show the seller that you paid</summary>
+          <div class="stack">
+            <p class="hint" data-t>Optional. Your Monero wallet has both codes in the details of the payment. They prove this one payment and cannot move your money.</p>
+            <label class="field"><span class="label" data-t>Transaction ID</span><input id="proof-id" autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
+            <label class="field"><span class="label" data-t>Transaction key</span><input id="proof-key" autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
+            <p class="field-error" id="proof-error" role="alert"></p>
+            <button class="button button-block" id="proof-check" type="button" data-t>Check my payment</button>
+          </div>
+        </details>
+
+        <div class="pay-actions">
+          <button class="button button-quiet" id="change-coin" type="button" data-t>Change coin or network</button>
+          <details class="menu">
+            <summary class="button" data-icon="download" data-t>Save request</summary>
+            <div class="menu-items">
+              <button type="button" id="save-pdf" data-t>PDF</button>
+              <button type="button" id="save-qr" data-t>QR image</button>
+              <button type="button" id="save-html" data-t>Web page</button>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="step done" id="stage-done" hidden aria-live="polite">
+        <div class="notice done-notice" id="done-notice">
+          <span class="done-mark" id="done-mark" data-link="apart"><!--LINKED--></span>
+          <strong id="done-title"></strong>
+          <span id="done-body"></span>
+        </div>
+        <p class="notice notice-warn" id="done-extra" hidden></p>
+        <p class="hint"><span id="done-ref-label"></span> <a id="done-link" class="figure" href="#" target="_blank" rel="noopener noreferrer"></a></p>
+        <div class="done-return" id="done-return" hidden>
+          <a class="button button-primary" id="return-link" href="#" data-t>Return to the store</a>
+          <span class="hint" id="return-count" hidden></span>
+          <button class="button button-quiet" id="return-stay" type="button" hidden data-t>Stay here</button>
+        </div>
+      </section>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/checkout/main.ts"></script>
+</body>
+</html>

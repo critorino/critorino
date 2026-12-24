@@ -1,0 +1,33 @@
+name: Something is wrong
+description: A page, a payment or the server did not do what it should
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never include a recovery phrase, a private key or an API key.** Leave out payment links with real money.
+        For a security problem, open a private security advisory instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it?
+      description: Steps, and the exact message on screen.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and system
+      placeholder: 0.1.0 on Windows 11, Firefox
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: Networks
+      options: [Test networks, Real networks, Not about a payment]

@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Sells part of an ordinary web page. No server, no account, no key: put your product's id in the line at the bottom.
+     Get one at https://critorino.com/shop, starting with a practice shop. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Forty glazes for a kitchen oven</title>
+  <style>
+    body { max-width: 640px; margin: 48px auto; padding: 0 20px; font: 18px/1.6 system-ui, sans-serif; }
+    [data-locked], [data-unlock] { margin-top: 32px; }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>Forty glazes for a kitchen oven</h1>
+  <p>The first one is free: two spoons of borax, one of white clay, and patience.</p>
+
+  <div data-unlock></div>
+
+  <div data-locked hidden>
+    <h2>The other thirty-nine</h2>
+    <!-- Text of the product itself. It is not in this page until somebody pays. -->
+    <p data-delivers></p>
+    <p>Keep your pass to come back from another device: <code data-pass></code></p>
+  </div>
+
+  <script src="https://critorino.com/unlock.js" data-product="prd_00000000000000000000" defer></script>
+</body>
+</html>

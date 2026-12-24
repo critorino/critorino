@@ -1,0 +1,11 @@
+Pide pagos, vigila tus billeteras y envía cripto, con tus claves en tus manos.
+
+* Enlaces de pago y códigos QR para Bitcoin, Ethereum, Base, Arbitrum, Polygon, BNB Smart Chain, TRON y Solana
+* El cliente paga directo a tu billetera. Nadie retiene el dinero y Critorino no cobra nada por los pagos en cripto
+* Una notificación cuando llega un pago
+* La app guarda solo claves públicas. Tu frase de recuperación se pide al enviar, en una pantalla que bloquea las capturas, y se borra después de firmar
+* Sin cuenta, sin correo, sin servicios de Google, sin rastreo
+
+Opcional, con servicios alojados: aceptar tarjetas (una sola comisión de servicio, visible antes), comprar cripto con tarjeta y cambiar monedas. A quien paga o compra con tarjeta, el proveedor puede pedirle un documento. A ti no.
+
+Libre y de código abierto, licencia MIT.

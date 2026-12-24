@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Support: get help with a payment, no account needed | Critorino</title>
+  <meta name="description" content="Open a support ticket about a payment link, a card payment, a conversion or the API. Paste the payment reference, get a private link to follow the answer. No account needed." />
+  <meta name="critorino-api" content="%API_URL%" />
+  <link rel="canonical" href="%SITE_URL%/support" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="%SITE_URL%/support" />
+  <meta property="og:title" content="Critorino support" />
+  <meta property="og:description" content="Get help with a payment. Paste the reference, follow the answer on a private link." />
+  <meta name="theme-color" content="#111510" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/styles/fonts.css" />
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/site.css" />
+</head>
+<body class="ambient">
+  <!--SITE-NAV-->
+
+  <main>
+    <header class="page-stage">
+      <div class="stage-copy">
+        <h1>Get help with a payment</h1>
+        <p class="lede">Tell us what happened and paste the payment's reference. You get a private link to follow the answer. No account needed.</p>
+      </div>
+    </header>
+
+    <div class="support">
+      <section class="support-main glass ticket" aria-live="polite">
+        <form class="support-form stack" id="ticket-form" novalidate>
+          <fieldset class="choice-group">
+            <legend class="label">What is it about?</legend>
+            <div class="topic-pills" id="topics">
+              <label class="topic-pill"><input type="radio" name="topic" value="payment" checked /><span>A payment link</span></label>
+              <label class="topic-pill"><input type="radio" name="topic" value="card" /><span>A card payment</span></label>
+              <label class="topic-pill"><input type="radio" name="topic" value="conversion" /><span>Paying with another coin</span></label>
+              <!--buy--><label class="topic-pill"><input type="radio" name="topic" value="buy" /><span>Buying crypto</span></label><!--/buy-->
+              <label class="topic-pill"><input type="radio" name="topic" value="api" /><span>The API</span></label>
+              <label class="topic-pill"><input type="radio" name="topic" value="other" /><span>Something else</span></label>
+            </div>
+          </fieldset>
+          <label class="field">
+            <span class="label" id="reference-label">Reference</span>
+            <input id="ticket-reference" name="reference" autocomplete="off" spellcheck="false" maxlength="128" placeholder="CRT-…" aria-describedby="reference-hint" />
+            <span class="hint" id="reference-hint">The order reference (CRT-…) on the checkout or receipt, the card payment or conversion ID, or the transaction hash.</span>
+          </label>
+          <label class="field">
+            <span class="label">What happened?</span>
+            <textarea id="ticket-message" name="message" rows="6" maxlength="4000" aria-describedby="message-hint"></textarea>
+            <span class="hint support-count" id="message-hint">What you expected, what happened instead, and when. <span id="message-count">0 / 4000</span></span>
+          </label>
+          <label class="field">
+            <span class="label">Email (optional)</span>
+            <input id="ticket-email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" maxlength="260" aria-describedby="email-hint" />
+            <span class="hint" id="email-hint">Only if you want us to be able to write to you. Replies always appear on your ticket page.</span>
+          </label>
+          <p class="field-error" id="ticket-error" role="alert"></p>
+          <button class="button button-accent button-go" id="ticket-submit" type="submit">Open ticket</button>
+        </form>
+
+        <div class="support-opened stack" id="ticket-opened" hidden>
+          <p class="notice notice-success">Ticket opened. Keep this link: it is the only way back to your ticket, and we can't look it up for you.</p>
+          <div class="copy-row"><code id="opened-link"></code><button class="button button-small button-quiet" id="opened-copy" type="button">Copy link</button></div>
+          <a class="button button-accent button-go" id="opened-go" href="#">Go to the ticket</a>
+        </div>
+
+        <div class="support-thread stack" id="ticket-view" hidden>
+          <div class="support-thread-head">
+            <div>
+              <h2 id="thread-title">Your ticket</h2>
+              <p class="hint" id="thread-meta"></p>
+            </div>
+            <span class="tag" id="thread-status"></span>
+          </div>
+          <ol class="support-messages" id="thread-messages"></ol>
+          <form class="stack" id="reply-form" novalidate>
+            <label class="field">
+              <span class="label">Reply</span>
+              <textarea id="reply-message" rows="4" maxlength="4000"></textarea>
+            </label>
+            <p class="field-error" id="reply-error" role="alert"></p>
+            <div class="support-reply-actions">
+              <button class="button button-accent" id="reply-submit" type="submit">Send reply</button>
+              <button class="button button-quiet" id="ticket-close" type="button">Mark as solved</button>
+            </div>
+          </form>
+          <a class="button button-quiet" href="/support">Open another ticket</a>
+        </div>
+      </section>
+
+      <aside class="support-side docs-agent" aria-labelledby="before-heading">
+        <h2 id="before-heading">Before you write</h2>
+        <ul class="support-notes">
+          <li><strong>Crypto payments can't be reversed.</strong> Nobody, us included, can recover coins sent to a wrong address or on the wrong network.</li>
+          <li><strong>Identity checks</strong> for card payments are done by the card provider. We never see your documents, so we can't approve or change a check.</li>
+          <li><strong>Refunds</strong> come from the seller, as a new payment. For a problem with an order, write to the seller first.</li>
+          <!--telegram--><li><strong>Telegram.</strong> <a href="https://t.me/%TELEGRAM%">@%TELEGRAM%</a> is our only bot; it opens the same tickets.<!--community--> Our only group is the <a href="%COMMUNITY%">community group</a>.<!--/community--> We never write to you first and never ask for your recovery phrase.</li><!--/telegram-->
+          <li><strong>Your message and email</strong> are stored encrypted and deleted 90 days after the last message.</li>
+        </ul>
+        <div class="support-recent" id="recent" hidden>
+          <h3>Your tickets on this device</h3>
+          <ul id="recent-list"></ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!--SITE-FOOT-->
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/support/main.ts"></script>
+</body>
+</html>

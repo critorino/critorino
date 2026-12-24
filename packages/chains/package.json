@@ -1,0 +1,34 @@
+{
+  "name": "@critorino/chains",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./addresses": "./src/addresses.ts",
+    "./bitcoin": "./src/bitcoin.ts",
+    "./deposit": "./src/deposit.ts",
+    "./evm": "./src/evm.ts",
+    "./history": "./src/history.ts",
+    "./monero": "./src/monero.ts",
+    "./monero-node": "./src/monero-node.ts",
+    "./monero-watch": "./src/monero-watch.ts",
+    "./payout": "./src/payout.ts",
+    "./saved": "./src/saved.ts",
+    "./schedule": "./src/schedule.ts",
+    "./solana": "./src/solana.ts",
+    "./signer": "./src/signer.ts",
+    "./solana-send": "./src/solana-send.ts",
+    "./keys": "./src/keys.ts",
+    "./tron": "./src/tron.ts",
+    "./types": "./src/types.ts"
+  },
+  "dependencies": {
+    "@critorino/core": "0.1.0",
+    "@noble/curves": "^2.2.0",
+    "@noble/hashes": "^2.2.0",
+    "@scure/base": "^2.2.0",
+    "@scure/btc-signer": "^2.2.0",
+    "ethers": "^6.13.5"
+  }
+}

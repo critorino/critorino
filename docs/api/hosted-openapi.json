@@ -1,0 +1,5798 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Critorino payments API",
+    "version": "1.0.0",
+    "description": "Watches crypto payments to your own addresses and reports their status by webhook, events feed and MCP. It never holds funds or keys. Test keys (crt_test_) use testnets, live keys (crt_live_) use mainnet. Crypto payments are free within fair-use limits. Status: in development, not yet offered publicly.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.critorino.com"
+    }
+  ],
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "Service health",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/keys/challenge": {
+      "get": {
+        "operationId": "getChallenge",
+        "summary": "Get a proof-of-work challenge for a new key",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Challenge"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/keys": {
+      "post": {
+        "operationId": "createKey",
+        "summary": "Exchange a solved challenge for an API key, shown once",
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewKey"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "mode",
+                  "challenge",
+                  "nonce"
+                ],
+                "properties": {
+                  "mode": {
+                    "enum": [
+                      "test",
+                      "live"
+                    ]
+                  },
+                  "challenge": {
+                    "type": "string"
+                  },
+                  "nonce": {
+                    "type": "string",
+                    "pattern": "^[0-9A-Za-z]{1,32}$"
+                  },
+                  "label": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "openapi",
+        "summary": "This document",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/merchant": {
+      "get": {
+        "operationId": "getMerchant",
+        "summary": "Mode, limits and today's usage",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Merchant"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateMerchant",
+        "summary": "Set the label or webhook URL; a new webhook secret is returned once",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MerchantUpdate"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "webhookUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uri"
+                  },
+                  "brand": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "description": "Your look on the checkout. Fields you leave out stay as they were; null removes it. It shows only on payments this key creates.",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "At most 40 characters."
+                      },
+                      "color": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "As in #7a3cff."
+                      },
+                      "logo": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "A PNG, JPEG or WebP picture as a data URL, at most 30 KB."
+                      }
+                    }
+                  },
+                  "reportCurrency": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Three-letter code, such as COP. Payments are valued in it as they arrive, while the key has a license."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteMerchant",
+        "summary": "Delete the key and everything stored for it",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/merchant/rotate-key": {
+      "post": {
+        "operationId": "rotateKey",
+        "summary": "Replace the API key; the old one stops working",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewKey"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/addresses": {
+      "get": {
+        "operationId": "listAddresses",
+        "summary": "Counts of uploaded addresses per network",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "addAddresses",
+        "summary": "Upload receiving addresses: one-use batch (default) or reusable",
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "network",
+                  "addresses"
+                ],
+                "properties": {
+                  "network": {
+                    "enum": [
+                      "BITCOIN",
+                      "ETHEREUM",
+                      "BASE",
+                      "ARBITRUM",
+                      "POLYGON",
+                      "TRON",
+                      "BNB",
+                      "SOLANA"
+                    ]
+                  },
+                  "addresses": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  },
+                  "reuse": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removeAddresses",
+        "summary": "Remove a network's uploaded addresses that have no open payment",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "network"
+                ],
+                "properties": {
+                  "network": {
+                    "enum": [
+                      "BITCOIN",
+                      "ETHEREUM",
+                      "BASE",
+                      "ARBITRUM",
+                      "POLYGON",
+                      "TRON",
+                      "BNB",
+                      "SOLANA"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/watch-keys": {
+      "get": {
+        "operationId": "listWatchKeys",
+        "summary": "Connected extended public keys",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "addWatchKey",
+        "summary": "Connect an extended public key so the service derives a fresh address per payment. It reveals the account's whole history to the service.",
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "key"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "EVM",
+                      "BITCOIN",
+                      "TRON"
+                    ]
+                  },
+                  "key": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/watch-keys/{id}": {
+      "delete": {
+        "operationId": "removeWatchKey",
+        "summary": "Disconnect a key with no open payments",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/payments": {
+      "get": {
+        "operationId": "listPayments",
+        "summary": "List payments, newest first",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Payment"
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Filter by status",
+            "schema": {
+              "enum": [
+                "pending",
+                "detected",
+                "paid",
+                "overpaid",
+                "underpaid",
+                "expired",
+                "late",
+                "cancelled"
+              ]
+            }
+          },
+          {
+            "name": "reference",
+            "in": "query",
+            "required": false,
+            "description": "Filter by your reference",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1 to 100",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "next from the previous page",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createPayment",
+        "summary": "Create a watched payment request",
+        "responses": {
+          "200": {
+            "description": "With dryRun: a preview. Nothing is saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Required unless dryRun is true. Reuse the same value when retrying the same payment; a different body with the same key returns 409.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/payments.csv": {
+      "get": {
+        "operationId": "getPaymentsFile",
+        "summary": "One month of payments as a spreadsheet file",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "description": "Year and month in UTC, as in 2027-01.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "From the Critorino-Next header.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV with a header line. When the month has more than 2,000 payments, the Critorino-Next header holds the cursor of the next part, which has no header line.",
+            "headers": {
+              "Critorino-Next": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/payments/{id}": {
+      "get": {
+        "operationId": "getPayment",
+        "summary": "Read one payment",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/payments/{id}/cancel": {
+      "post": {
+        "operationId": "cancelPayment",
+        "summary": "Close a payment nobody has paid",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "description": "Pending payments only. The addresses are read once more first: if money has arrived the answer is not_open. The address can be used again right away, and stays watched for an hour or until another payment uses it, so money sent around the cancellation is still reported as late or underpaid."
+      }
+    },
+    "/api/v1/payments/{id}/simulate": {
+      "post": {
+        "operationId": "simulatePayment",
+        "summary": "Test keys: treat a payment as paid",
+        "description": "Statuses, webhooks and access behave as with real money, with no test coins needed. 400 test_key_required for live keys.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "as": {
+                    "type": "string",
+                    "enum": [
+                      "paid",
+                      "overpaid",
+                      "underpaid",
+                      "expired",
+                      "late"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/check": {
+      "get": {
+        "operationId": "checkSetup",
+        "summary": "What would go wrong with this setup, and how to fix it",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ready": {
+                      "type": "boolean",
+                      "description": "true when nothing would fail."
+                    },
+                    "problems": {
+                      "type": "integer"
+                    },
+                    "findings": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Finding"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ready",
+                    "problems",
+                    "findings"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/report": {
+      "get": {
+        "operationId": "getReport",
+        "summary": "A month's accounting report",
+        "description": "How many payments, in which coins, and what they were worth in your own money within minutes of arriving. Set reportCurrency with PATCH /api/v1/merchant first. Comes with a license (403 license_required).",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "description": "Year and month in UTC, as in 2027-01.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/payouts": {
+      "get": {
+        "operationId": "listPayouts",
+        "summary": "List payouts",
+        "description": "Those still open first, by day.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Payout"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createPayout",
+        "summary": "Schedule payments you signed",
+        "description": "Each payment is an EIP-3009 TransferWithAuthorization for USDC, signed by the address that pays. We send them on their day and pay the network fee. Nobody can change who gets them, how much, or send them earlier. Everybody is paid or nobody: with too little USDC in the address, it waits and tells you. Live keys need a license.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "What the list is called, as in \"Team, January\"."
+                  },
+                  "network": {
+                    "type": "string",
+                    "enum": [
+                      "BASE",
+                      "ARBITRUM",
+                      "POLYGON"
+                    ]
+                  },
+                  "from": {
+                    "type": "string",
+                    "description": "The address that pays. An ordinary one, not a smart account."
+                  },
+                  "at": {
+                    "type": "string",
+                    "description": "The moment signed as validAfter, in whole seconds, within the next year."
+                  },
+                  "until": {
+                    "type": "string",
+                    "description": "The moment signed as validBefore, 1 to 31 days later."
+                  },
+                  "payments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "to": {
+                          "type": "string"
+                        },
+                        "amount": {
+                          "type": "string",
+                          "description": "In USDC, as in \"1200.50\". At least 1."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Only for you. Up to 60 characters, stored encrypted."
+                        },
+                        "nonce": {
+                          "type": "string",
+                          "description": "The 32 random bytes that were signed, in hex."
+                        },
+                        "signature": {
+                          "type": "string",
+                          "description": "The payer's signature, 65 bytes in hex."
+                        }
+                      },
+                      "required": [
+                        "to",
+                        "amount",
+                        "nonce",
+                        "signature"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  }
+                },
+                "required": [
+                  "network",
+                  "from",
+                  "at",
+                  "until",
+                  "payments"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payout"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/payouts/{id}": {
+      "get": {
+        "operationId": "getPayout",
+        "summary": "Read a payout",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payout"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "cancelPayout",
+        "summary": "Cancel a payout",
+        "description": "Erases what was signed. 409 not_open while it is on its way or once it has ended.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payout"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/payouts/{id}/simulate": {
+      "post": {
+        "operationId": "simulatePayout",
+        "summary": "Pretend its day came",
+        "description": "Test keys only. The same notices go out.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "as": {
+                    "type": "string",
+                    "enum": [
+                      "paid",
+                      "needs_funds",
+                      "missed"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payout"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/domain": {
+      "get": {
+        "operationId": "getDomain",
+        "summary": "Your own web address for the checkout",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Domain"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "setDomain",
+        "summary": "Use your own web address for the checkout",
+        "description": "Answers with the DNS record to add. Comes with a license. 503 domain_unavailable where the service does not offer it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "domain": {
+                    "type": "string",
+                    "description": "A name under a domain you own, such as pay.yourshop.com."
+                  }
+                },
+                "required": [
+                  "domain"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Domain"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removeDomain",
+        "summary": "Go back to the usual address",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "domain": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/domain/check": {
+      "post": {
+        "operationId": "checkDomain",
+        "summary": "Look for the DNS record again",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Domain"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "operationId": "listProducts",
+        "summary": "Products of this key",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Product"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "addProduct",
+        "summary": "Create a product",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/products/{id}": {
+      "get": {
+        "operationId": "getProduct",
+        "summary": "What a buyer sees of a product",
+        "description": "Needs no key. The full product, with what it delivers, is in GET /api/v1/products.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      },
+      "patch": {
+        "operationId": "changeProduct",
+        "summary": "Change or archive a product",
+        "description": "Send only what changes. The kind cannot change. archived: true takes it off sale; people who bought it keep it.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "description": "once: paid for good. subscription: lasts `months` for each payment. credits: a pack of `credits` that gets used up.",
+                    "enum": [
+                      "once",
+                      "subscription",
+                      "credits"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "At most 80 characters."
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "image": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "https address of a picture."
+                  },
+                  "price": {
+                    "type": "string",
+                    "description": "US dollars, such as \"9.00\"."
+                  },
+                  "months": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": "Subscriptions: how long each payment lasts. 1 is monthly."
+                  },
+                  "credits": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": "Credits: how many one pack has."
+                  },
+                  "accept": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "network": {
+                          "type": "string"
+                        },
+                        "coin": {
+                          "type": "string"
+                        },
+                        "address": {
+                          "type": "string",
+                          "description": "Yours. Left out: a stored address, or one from your master public key."
+                        }
+                      },
+                      "required": [
+                        "network",
+                        "coin"
+                      ]
+                    }
+                  },
+                  "card": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "seller, customer or off. Needs a live key and USDC on Polygon in accept."
+                  },
+                  "delivers": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Shown only after paying: a download link, a code, an invitation. At most 2,000 characters, stored encrypted."
+                  },
+                  "returnUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "archived": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/products/{id}/buy": {
+      "post": {
+        "operationId": "buyProduct",
+        "summary": "Start a sale",
+        "description": "Works from any page without a key, because the product fixes the price and who is paid. With the shop's key you may also say which customer it is for. Asking again while a payment is open returns the same one.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "customer": {
+                    "type": "string",
+                    "description": "Your id for the customer, such as a user id. Only with your key. Stored encrypted."
+                  },
+                  "pass": {
+                    "type": "string",
+                    "description": "From an earlier sale, to renew or to buy more."
+                  },
+                  "returnUrl": {
+                    "type": "string"
+                  },
+                  "language": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sale"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/pass": {
+      "get": {
+        "operationId": "getPass",
+        "summary": "What the holder of a pass has",
+        "description": "Send the pass as Authorization: Bearer pass_...",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pass"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/pass/spend": {
+      "post": {
+        "operationId": "spendPass",
+        "summary": "Use up credits with a pass",
+        "description": "402 not_enough_credits when too few are left. The same Idempotency-Key never charges twice.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "credits": {
+                    "type": "integer",
+                    "description": "How many this use costs. 1 when left out."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "spent": {
+                      "type": "integer"
+                    },
+                    "credits": {
+                      "type": "integer",
+                      "description": "How many are left."
+                    }
+                  },
+                  "required": [
+                    "spent",
+                    "credits"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/pass/telegram": {
+      "post": {
+        "operationId": "passTelegram",
+        "summary": "Tell the buyer in Telegram",
+        "description": "Send the pass as the bearer token. The bot then tells that chat when the purchase is ready, and three days before a subscription ends. The pass is not in the link. 503 telegram_unavailable when no bot is running.",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "Opens the bot. Works once, within ten minutes."
+                    },
+                    "expiresAt": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "expiresAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/paid": {
+      "get": {
+        "operationId": "hasPaid",
+        "summary": "Has this customer paid?",
+        "parameters": [
+          {
+            "name": "customer",
+            "in": "query",
+            "required": true,
+            "description": "Your id for the customer.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "product",
+            "in": "query",
+            "required": false,
+            "description": "Only this product.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "paid": {
+                      "type": "boolean",
+                      "description": "true if any of it is open now."
+                    },
+                    "access": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Access"
+                      }
+                    }
+                  },
+                  "required": [
+                    "paid",
+                    "access"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/access": {
+      "get": {
+        "operationId": "listAccess",
+        "summary": "Who has what",
+        "parameters": [
+          {
+            "name": "product",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Access"
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "setAccess",
+        "summary": "Give a customer access by hand",
+        "description": "For presents, and for what somebody paid elsewhere. Returns a pass for them.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "product": {
+                    "type": "string"
+                  },
+                  "customer": {
+                    "type": "string"
+                  },
+                  "until": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "credits": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": "What they should have now, not what to add."
+                  },
+                  "revoked": {
+                    "type": "boolean",
+                    "description": "true closes it."
+                  }
+                },
+                "required": [
+                  "product",
+                  "customer"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenedAccess"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/access/{id}": {
+      "patch": {
+        "operationId": "changeAccess",
+        "summary": "Correct or close one access",
+        "description": "Works for customers with only a pass too. Send only what changes.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "until": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "credits": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": "What they should have now, not what to add."
+                  },
+                  "revoked": {
+                    "type": "boolean",
+                    "description": "true closes it."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Access"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/access/{id}/spend": {
+      "post": {
+        "operationId": "spendAccess",
+        "summary": "Use up a customer's credits",
+        "description": "402 not_enough_credits when too few are left.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "credits": {
+                    "type": "integer",
+                    "description": "How many this use costs. 1 when left out."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "spent": {
+                      "type": "integer"
+                    },
+                    "credits": {
+                      "type": "integer",
+                      "description": "How many are left."
+                    }
+                  },
+                  "required": [
+                    "spent",
+                    "credits"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/events": {
+      "get": {
+        "operationId": "listEvents",
+        "summary": "Status changes in order; poll with after",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Event"
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "description": "Last event id seen",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1 to 100",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/telegram": {
+      "post": {
+        "operationId": "linkTelegram",
+        "summary": "Get a one-time link that adds this key's payment alerts to a Telegram chat",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "url",
+                    "expiresAt",
+                    "note"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Open it in the Telegram account that should get the alerts. Works once"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "mcp",
+        "summary": "Model Context Protocol over Streamable HTTP (JSON-RPC). The tools cover payments, events, swaps, card purchases, Telegram alerts and the plan: call tools/list.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mcp/server-card": {
+      "get": {
+        "operationId": "mcpServerCard",
+        "summary": "What the MCP server is and where it answers, for registries",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/mcp-server-card+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/support/challenge": {
+      "get": {
+        "operationId": "getSupportChallenge",
+        "summary": "Get a proof-of-work challenge for a new support ticket",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Challenge"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/support/tickets": {
+      "post": {
+        "operationId": "openTicket",
+        "summary": "Open a support ticket; the token in the answer is the only way back to it",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "topic",
+                  "message",
+                  "challenge",
+                  "nonce"
+                ],
+                "properties": {
+                  "topic": {
+                    "enum": [
+                      "payment",
+                      "card",
+                      "conversion",
+                      "buy",
+                      "api",
+                      "other"
+                    ]
+                  },
+                  "reference": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9._:-]{4,128}$",
+                    "description": "Order reference (CRT-...), conversion or card payment ID, or transaction hash. Required for payment, card, conversion and buy."
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 4000
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 260,
+                    "description": "Optional. Stored encrypted; replies always appear on the ticket."
+                  },
+                  "challenge": {
+                    "type": "string"
+                  },
+                  "nonce": {
+                    "type": "string",
+                    "pattern": "^[0-9A-Za-z]{1,32}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewTicket"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/support/tickets/{id}": {
+      "get": {
+        "operationId": "getTicket",
+        "summary": "Read a ticket and its messages",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^tk_[0-9a-f]{16}$"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "Bearer followed by the ticket token returned when the ticket was opened.",
+            "schema": {
+              "type": "string",
+              "pattern": "^Bearer [0-9a-f]{48}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/support/tickets/{id}/messages": {
+      "post": {
+        "operationId": "replyTicket",
+        "summary": "Add a reply to your ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^tk_[0-9a-f]{16}$"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "Bearer followed by the ticket token returned when the ticket was opened.",
+            "schema": {
+              "type": "string",
+              "pattern": "^Bearer [0-9a-f]{48}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "message"
+                ],
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 4000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/support/tickets/{id}/close": {
+      "post": {
+        "operationId": "closeTicket",
+        "summary": "Mark your ticket as solved",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^tk_[0-9a-f]{16}$"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "Bearer followed by the ticket token returned when the ticket was opened.",
+            "schema": {
+              "type": "string",
+              "pattern": "^Bearer [0-9a-f]{48}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/license": {
+      "get": {
+        "operationId": "getLicense",
+        "summary": "Limits, licenses and their prices",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseView"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "With a key, also whether that key has a license, until when, and its recent orders. Works without a key.",
+        "security": [
+          {},
+          {
+            "apiKey": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "buyLicense",
+        "summary": "Start buying a license for this live key",
+        "description": "One payment for a number of months; nothing renews. Creates a payment to Critorino through the same checkout as any other payment. The license starts, or is extended from its current end, about a minute after the payment arrives. Needs an Idempotency-Key header. 503 license_unavailable while licenses are not on sale; 400 live_key_required for test keys.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "months": {
+                    "type": "integer",
+                    "description": "One of the lengths listed in sale.terms."
+                  }
+                },
+                "required": [
+                  "months"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseOrder"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/services": {
+      "get": {
+        "operationId": "getServices",
+        "summary": "What can be offered right now, and Critorino's fee on each",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Services"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/swaps/coins": {
+      "get": {
+        "operationId": "listSwapCoins",
+        "summary": "Coins that can be swapped",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Ticker, name or network.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoinList"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/swaps/quote": {
+      "get": {
+        "operationId": "quoteSwap",
+        "summary": "Estimate a swap",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "Coin id written ticker:network, as in btc:btc, usdt:trx or sol:sol.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "Coin id written ticker:network, as in btc:btc, usdt:trx or sol:sol.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "amount",
+            "in": "query",
+            "required": true,
+            "description": "Amount of from to send.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SwapQuote"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/swaps": {
+      "post": {
+        "operationId": "createSwap",
+        "summary": "Start a swap",
+        "description": "Live keys only. The customer sends the exact amount to deposit.address, with the memo if there is one.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Reuse the same value when retrying the same request; a different body with the same key returns 409.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwapInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Swap"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "get": {
+        "operationId": "listSwaps",
+        "summary": "List swaps started with this key, newest first",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1 to 100",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "next from the previous page",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "next"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Swap"
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/swaps/{id}": {
+      "get": {
+        "operationId": "getSwap",
+        "summary": "Read a swap",
+        "description": "Only with the key that started it. Webhooks and the events feed report every change, so there is no need to poll.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Swap"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/purchases/options": {
+      "get": {
+        "operationId": "listPurchaseOptions",
+        "summary": "Coins and currencies for card purchases",
+        "parameters": [
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "description": "The buyer's currency, USD by default.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Ticker, name or network.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoinList"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/purchases/quote": {
+      "get": {
+        "operationId": "quotePurchase",
+        "summary": "Estimate a card purchase",
+        "parameters": [
+          {
+            "name": "coin",
+            "in": "query",
+            "required": true,
+            "description": "Coin id written ticker:network, as in btc:btc, usdt:trx or sol:sol.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "amount",
+            "in": "query",
+            "required": true,
+            "description": "Money to pay.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "description": "USD by default.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseQuote"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/purchases": {
+      "post": {
+        "operationId": "createPurchase",
+        "summary": "Start a card purchase",
+        "description": "Live keys only. Send the buyer to checkoutUrl.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Reuse the same value when retrying the same request; a different body with the same key returns 409.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Purchase"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "get": {
+        "operationId": "listPurchases",
+        "summary": "List card purchases started with this key, newest first",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1 to 100",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "next from the previous page",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "next"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Purchase"
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/purchases/{id}": {
+      "get": {
+        "operationId": "getPurchase",
+        "summary": "Read a card purchase",
+        "description": "Only with the key that started it. Webhooks and the events feed report every change, so there is no need to poll.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Purchase"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/merchant/test-webhook": {
+      "post": {
+        "operationId": "testWebhook",
+        "summary": "Send a signed webhook.test event now and see what your server answered",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookTest"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks": {
+      "get": {
+        "operationId": "listWebhooks",
+        "summary": "Addresses that get this key's notices",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Webhook"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "addWebhook",
+        "summary": "Add an address that gets notices",
+        "description": "Up to five for each key, the main one included. Each has its own secret and hears only the events you list. 409 webhook_limit, webhook_exists.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "https, on a public domain."
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "At most 60 characters."
+                  },
+                  "events": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Kinds of event, such as payment.paid, or a whole group, such as payment.*. null or left out: every event."
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewWebhook"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/{id}": {
+      "patch": {
+        "operationId": "changeWebhook",
+        "summary": "Change the name or the events of an address",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "At most 60 characters."
+                  },
+                  "events": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Kinds of event, such as payment.paid, or a whole group, such as payment.*. null or left out: every event."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Webhook"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removeWebhook",
+        "summary": "Stop sending notices to an address",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deleted": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/{id}/test": {
+      "post": {
+        "operationId": "testOneWebhook",
+        "summary": "Send a signed webhook.test to one address",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookTest"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/brand": {
+      "get": {
+        "operationId": "getCheckoutBrand",
+        "summary": "The seller's look for one checkout link",
+        "description": "Used by the checkout page. 404 no_brand when the link carries none, or the mark was made for another link.",
+        "parameters": [
+          {
+            "name": "mark",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "link",
+            "in": "query",
+            "required": true,
+            "description": "SHA-256 of what the link pays.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "color": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "logo": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "A picture as a data URL."
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "color",
+                    "logo"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authorization: Bearer crt_test_... or crt_live_..."
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Error with a hint for the next step",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "hint",
+              "docsUrl"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "hint": {
+                "type": "string"
+              },
+              "docsUrl": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "Challenge": {
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "integer"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "algorithm": {
+            "type": "string"
+          }
+        }
+      },
+      "NewKey": {
+        "type": "object",
+        "properties": {
+          "apiKey": {
+            "type": "string"
+          },
+          "merchantId": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "test",
+              "live"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "Merchant": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "test",
+              "live"
+            ]
+          },
+          "networks": {
+            "enum": [
+              "testnet",
+              "mainnet"
+            ]
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "webhookUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "usage": {
+            "type": "object"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "license": {
+            "$ref": "#/components/schemas/License"
+          },
+          "webhook": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "How delivery is going. null without a webhook.",
+            "properties": {
+              "waiting": {
+                "type": "integer",
+                "description": "Notices not delivered yet."
+              },
+              "lastError": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Why the latest failed attempt failed."
+              }
+            }
+          },
+          "brand": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "color": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "hasLogo": {
+                "type": "boolean"
+              },
+              "halted": {
+                "type": "boolean",
+                "description": "Switched off by support, because it looked like somebody else's."
+              }
+            },
+            "description": "Your look on the checkout."
+          },
+          "reportCurrency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "domain": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where this key's links open, when it has its own address."
+          }
+        }
+      },
+      "RailInput": {
+        "type": "object",
+        "required": [
+          "network",
+          "coin"
+        ],
+        "properties": {
+          "network": {
+            "enum": [
+              "BITCOIN",
+              "ETHEREUM",
+              "BASE",
+              "ARBITRUM",
+              "POLYGON",
+              "TRON",
+              "BNB",
+              "SOLANA"
+            ]
+          },
+          "coin": {
+            "enum": [
+              "BTC",
+              "ETH",
+              "BNB",
+              "SOL",
+              "USDC",
+              "USDT"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "description": "Leave out to use an uploaded address or a watch key"
+          }
+        }
+      },
+      "PaymentInput": {
+        "type": "object",
+        "required": [
+          "reference",
+          "amount",
+          "accept"
+        ],
+        "properties": {
+          "reference": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,39}$"
+          },
+          "amount": {
+            "type": "string",
+            "description": "Decimal string. Dollars: at most 2 decimals."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "BTC",
+              "ETH",
+              "BNB",
+              "SOL",
+              "USDC",
+              "USDT"
+            ],
+            "default": "USD"
+          },
+          "accept": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RailInput"
+            },
+            "minItems": 1,
+            "maxItems": 12
+          },
+          "expiresInMinutes": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 1440,
+            "default": 60
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Your own fields, up to 2 KB, returned as sent"
+          },
+          "returnUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 500,
+            "description": "Where the checkout page offers to send the customer after paying. A visit there does not prove a payment"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ],
+            "description": "Language of the checkout page. Default: the customer's browser"
+          },
+          "conversions": {
+            "type": "boolean",
+            "default": true,
+            "description": "Let customers pay the checkout link with other coins (Bitcoin, Monero and more), converted into the USDT rail at no cost to you. Applies to USDT on TRON or Ethereum"
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "Quote and choose addresses without saving or reserving anything"
+          },
+          "card": {
+            "enum": [
+              "off",
+              "seller",
+              "customer"
+            ],
+            "default": "off",
+            "description": "Also accept debit and credit cards on checkoutUrl. Live keys, amounts in USD or USDC. Pays out USDC on Polygon to your own address, so accept needs {network: POLYGON, coin: USDC} with an address, unless you uploaded one or connected a watch key. seller: you cover the service fee. customer: it is added to the card total."
+          },
+          "notify": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids from GET /api/v1/webhooks. Only these addresses, and the main one, hear about this payment. Left out: every address that asked for the event."
+          },
+          "askOwner": {
+            "type": "string",
+            "description": "For a payment the key's owner has to make: why, in at most 200 characters. They hear at once, with the link."
+          }
+        }
+      },
+      "Rail": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "enum": [
+              "BITCOIN",
+              "ETHEREUM",
+              "BASE",
+              "ARBITRUM",
+              "POLYGON",
+              "TRON",
+              "BNB",
+              "SOLANA"
+            ]
+          },
+          "coin": {
+            "enum": [
+              "BTC",
+              "ETH",
+              "BNB",
+              "SOL",
+              "USDC",
+              "USDT"
+            ]
+          },
+          "address": {
+            "type": "string"
+          },
+          "addressSource": {
+            "enum": [
+              "given",
+              "key",
+              "pool"
+            ]
+          },
+          "amountDue": {
+            "type": "string"
+          },
+          "amountDueAtomic": {
+            "type": "string"
+          },
+          "received": {
+            "type": "string"
+          },
+          "receivedAtomic": {
+            "type": "string"
+          },
+          "unconfirmedAtomic": {
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Solana Pay reference"
+          },
+          "paymentUri": {
+            "type": "string",
+            "description": "Put this in a QR code"
+          }
+        },
+        "required": [
+          "network",
+          "coin",
+          "address",
+          "addressSource",
+          "amountDue",
+          "amountDueAtomic",
+          "received",
+          "receivedAtomic",
+          "unconfirmedAtomic",
+          "reference",
+          "paymentUri"
+        ]
+      },
+      "Payment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "const": "payment"
+          },
+          "livemode": {
+            "type": "boolean"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "detected",
+              "paid",
+              "overpaid",
+              "underpaid",
+              "expired",
+              "late",
+              "cancelled"
+            ]
+          },
+          "amount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "metadata": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "returnUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "watchedUntil": {
+            "type": "string"
+          },
+          "settledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paidWith": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "conversions": {
+            "type": "boolean"
+          },
+          "rails": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Rail"
+            }
+          },
+          "checkoutUrls": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "One hosted checkout link per coin"
+          },
+          "card": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Set when cards are accepted. The amounts are what the card service quoted when the payment was created.",
+            "properties": {
+              "feePaidBy": {
+                "enum": [
+                  "seller",
+                  "customer"
+                ]
+              },
+              "customerPays": {
+                "type": "string"
+              },
+              "merchantReceives": {
+                "type": "string"
+              },
+              "payout": {
+                "type": "object",
+                "properties": {
+                  "network": {
+                    "type": "string"
+                  },
+                  "coin": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "checkoutUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The page to send a customer to. It offers every coin of this payment, each at the exact amount the API waits for, and cards when they are on"
+          },
+          "skipped": {
+            "type": "array",
+            "description": "Only in the answer that creates the payment: pairs you asked for that this payment does not have.",
+            "items": {
+              "type": "object",
+              "required": [
+                "network",
+                "coin",
+                "reason"
+              ],
+              "properties": {
+                "network": {
+                  "type": "string"
+                },
+                "coin": {
+                  "type": "string"
+                },
+                "reason": {
+                  "enum": [
+                    "network_unavailable",
+                    "amount_too_small",
+                    "price_unavailable"
+                  ]
+                }
+              }
+            }
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "notify": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The addresses named for this payment, besides the main one."
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "livemode",
+          "reference",
+          "status",
+          "amount",
+          "currency",
+          "label",
+          "createdAt",
+          "expiresAt",
+          "watchedUntil",
+          "settledAt",
+          "paidWith",
+          "conversions",
+          "card",
+          "rails",
+          "checkoutUrl",
+          "checkoutUrls"
+        ]
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "payment.requested",
+              "payment.pending",
+              "payment.detected",
+              "payment.paid",
+              "payment.overpaid",
+              "payment.underpaid",
+              "payment.expired",
+              "payment.late",
+              "payment.cancelled",
+              "swap.converting",
+              "swap.done",
+              "swap.refunded",
+              "swap.failed",
+              "swap.expired",
+              "purchase.buying",
+              "purchase.done",
+              "purchase.refunded",
+              "purchase.failed",
+              "purchase.expired",
+              "access.granted",
+              "access.ending",
+              "access.ended",
+              "payout.needs_funds",
+              "payout.paid",
+              "payout.partly_paid",
+              "payout.missed",
+              "license.started",
+              "license.ending",
+              "license.ended",
+              "limit.near",
+              "limit.customers",
+              "webhook.test"
+            ],
+            "description": "payment.pending: money that was seen but not confirmed was taken back. license.ending: 14 days before the end, because nothing renews by itself. limit.near: this key made 80% of the payments it can make today. limit.customers: a new customer was turned away because the free ones are full, told once a day. access.granted: a customer paid for a product. access.ending: three days before a subscription ends. payout.needs_funds: the address that pays does not hold enough, two days ahead or on the day. payout.partly_paid: some were paid and the time ran out for the rest. payout.missed: nobody was paid in time. payment.requested: created with askOwner, for the owner to pay."
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "payment": {
+                "$ref": "#/components/schemas/Payment"
+              },
+              "swap": {
+                "$ref": "#/components/schemas/Swap"
+              },
+              "purchase": {
+                "$ref": "#/components/schemas/Purchase"
+              },
+              "license": {
+                "$ref": "#/components/schemas/License"
+              },
+              "limit": {
+                "type": "object",
+                "properties": {
+                  "used": {
+                    "type": "integer"
+                  },
+                  "paymentsPerDay": {
+                    "type": "integer"
+                  },
+                  "resetsAt": {
+                    "type": "string"
+                  },
+                  "customers": {
+                    "type": "integer",
+                    "description": "With limit.customers: how many customers with subscriptions or credits are free."
+                  }
+                }
+              },
+              "access": {
+                "$ref": "#/components/schemas/Access"
+              },
+              "why": {
+                "type": "string",
+                "description": "With payment.requested."
+              },
+              "payout": {
+                "$ref": "#/components/schemas/Payout"
+              }
+            },
+            "description": "One of payment, access, swap, purchase, license or limit, as it stood at that moment."
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ]
+      },
+      "NewTicket": {
+        "type": "object",
+        "required": [
+          "id",
+          "token",
+          "status",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string",
+            "description": "Shown once. Keep it: it is the only way to read and answer the ticket."
+          },
+          "status": {
+            "enum": [
+              "open"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Ticket": {
+        "type": "object",
+        "required": [
+          "id",
+          "topic",
+          "status",
+          "messages"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "open",
+              "answered",
+              "closed"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hasEmail": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "enum": [
+                    "customer",
+                    "support"
+                  ]
+                },
+                "body": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Limits": {
+        "type": "object",
+        "properties": {
+          "paymentsPerDay": {
+            "type": "integer",
+            "description": "New payments per UTC day."
+          },
+          "openPayments": {
+            "type": "integer",
+            "description": "Pending or detected payments at once."
+          },
+          "keepDays": {
+            "type": "integer",
+            "description": "Days a finished payment and its events are kept before they are deleted."
+          },
+          "webhooks": {
+            "type": "integer",
+            "description": "Addresses that can get notices."
+          }
+        }
+      },
+      "LicenseView": {
+        "type": "object",
+        "description": "Without a key: keepDays, sale and historyGraceDays only.",
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "description": "Whether the licensed limits apply now."
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When the license ends or ended, ISO 8601. null if there never was one."
+          },
+          "historyKeptUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Until this moment finished payments keep the licensed keep time, so there is time to renew or to copy them. After it the free keep time applies."
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "keepDays": {
+            "type": "object",
+            "description": "Days that finished payments are kept.",
+            "properties": {
+              "free": {
+                "type": "integer"
+              },
+              "licensed": {
+                "type": "integer"
+              }
+            }
+          },
+          "includes": {
+            "type": "object",
+            "description": "Extras that depend on how this service is hosted, and whether they are on.",
+            "properties": {
+              "payouts": {
+                "type": "boolean",
+                "description": "Payouts signed now and sent on a later day."
+              },
+              "ownAddress": {
+                "type": "boolean",
+                "description": "The checkout on the shop's own web address."
+              }
+            },
+            "required": [
+              "payouts",
+              "ownAddress"
+            ]
+          },
+          "sale": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "null while licenses are not on sale.",
+            "properties": {
+              "terms": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "months": {
+                      "type": "integer"
+                    },
+                    "priceUsd": {
+                      "type": "string",
+                      "description": "The whole price of that length in US dollars, paid once. A decimal string with two decimals."
+                    }
+                  }
+                }
+              },
+              "accepts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "network": {
+                      "type": "string"
+                    },
+                    "coin": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "historyGraceDays": {
+            "type": "integer",
+            "description": "How long older history is still kept after a license ends."
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "paymentId": {
+                  "type": "string"
+                },
+                "months": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "appliedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "customers": {
+            "type": "object",
+            "properties": {
+              "serving": {
+                "type": "integer",
+                "description": "Customers with a running subscription or credits."
+              },
+              "free": {
+                "type": "integer",
+                "description": "How many of them need no license."
+              }
+            }
+          }
+        },
+        "required": [
+          "keepDays",
+          "includes",
+          "sale",
+          "historyGraceDays"
+        ]
+      },
+      "LicenseOrder": {
+        "type": "object",
+        "properties": {
+          "months": {
+            "type": "integer"
+          },
+          "amountUsd": {
+            "type": "string"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/Payment",
+            "description": "The payment to Critorino. Send a person to its checkoutUrl; the license starts when it is paid."
+          }
+        }
+      },
+      "Services": {
+        "type": "object",
+        "properties": {
+          "crypto": {
+            "type": "object",
+            "properties": {
+              "available": {
+                "type": "boolean"
+              },
+              "serviceFeePercent": {
+                "type": "string",
+                "description": "Always 0: a payment in a coin you accept has no Critorino fee."
+              }
+            }
+          },
+          "card": {
+            "type": "object",
+            "properties": {
+              "available": {
+                "type": "boolean"
+              },
+              "serviceFeePercent": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Of the card total, before the card provider's own fee."
+              },
+              "minimumUsd": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "purchases": {
+            "type": "object",
+            "properties": {
+              "available": {
+                "type": "boolean"
+              },
+              "serviceFeePercent": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Taken after the card provider's fee, inside the estimate."
+              }
+            }
+          },
+          "swaps": {
+            "type": "object",
+            "properties": {
+              "available": {
+                "type": "boolean"
+              },
+              "serviceFeePercent": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Of the amount swapped, inside the estimate."
+              }
+            }
+          }
+        }
+      },
+      "Coin": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Coin id written ticker:network, as in btc:btc, usdt:trx or sol:sol."
+          },
+          "ticker": {
+            "type": "string"
+          },
+          "network": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "needsMemo": {
+            "type": "boolean",
+            "description": "Send memo along with the address."
+          }
+        }
+      },
+      "CoinList": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Coin"
+            }
+          },
+          "currencies": {
+            "type": "array",
+            "description": "Purchases only: currencies a buyer can pay in.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "SwapQuote": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "const": "swap_quote"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "send": {
+            "type": "string"
+          },
+          "receiveEstimate": {
+            "type": "string",
+            "description": "An estimate with every fee already taken out. The price is set when the money arrives."
+          },
+          "serviceFeePercent": {
+            "type": "string",
+            "description": "Critorino's fee in percent, already taken out of the estimate."
+          },
+          "minimum": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "maximum": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notice": {
+            "type": "string",
+            "description": "What to tell the customer first, including possible identity checks."
+          }
+        }
+      },
+      "SwapInput": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "amount",
+          "address",
+          "refund"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "Coin id written ticker:network, as in btc:btc, usdt:trx or sol:sol."
+          },
+          "to": {
+            "type": "string",
+            "description": "Coin id written ticker:network, as in btc:btc, usdt:trx or sol:sol."
+          },
+          "amount": {
+            "type": "string",
+            "description": "Amount of from to send."
+          },
+          "address": {
+            "type": "string",
+            "description": "Wallet that receives the coins."
+          },
+          "refund": {
+            "type": "string",
+            "description": "An address the customer controls, for the coin they send."
+          },
+          "memo": {
+            "type": "string",
+            "description": "For coins with needsMemo."
+          },
+          "reference": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,39}$",
+            "description": "Your own id for it, returned in every answer and event."
+          },
+          "customer": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Optional. What the connection of the person says, never your server's. The exchange asks for it to check each order. It is passed on and not kept.",
+            "properties": {
+              "ip": {
+                "type": "string",
+                "description": "Their IP address."
+              },
+              "userAgent": {
+                "type": "string",
+                "description": "The User-Agent header of their browser."
+              },
+              "language": {
+                "type": "string",
+                "description": "As in es or es-CO."
+              },
+              "timeZone": {
+                "type": "string",
+                "description": "As in America/Lima."
+              }
+            }
+          }
+        }
+      },
+      "Swap": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "const": "swap"
+          },
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "converting",
+              "done",
+              "refunded",
+              "failed",
+              "expired"
+            ]
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "send": {
+            "type": "string"
+          },
+          "receiveEstimate": {
+            "type": "string",
+            "description": "An estimate with every fee already taken out. The price is set when the money arrives."
+          },
+          "deposit": {
+            "type": "object",
+            "properties": {
+              "address": {
+                "type": "string"
+              },
+              "memo": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "payoutTxid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notice": {
+            "type": "string",
+            "description": "What to tell the customer first, including possible identity checks."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        }
+      },
+      "PurchaseQuote": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "const": "purchase_quote"
+          },
+          "pay": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "coin": {
+            "type": "string"
+          },
+          "receiveEstimate": {
+            "type": "string",
+            "description": "An estimate with every fee already taken out. The price is set when the money arrives."
+          },
+          "serviceFeePercent": {
+            "type": "string",
+            "description": "Critorino's fee in percent, already taken out of the estimate."
+          },
+          "minimum": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "maximum": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notice": {
+            "type": "string",
+            "description": "What to tell the customer first, including possible identity checks."
+          }
+        }
+      },
+      "PurchaseInput": {
+        "type": "object",
+        "required": [
+          "coin",
+          "amount",
+          "address"
+        ],
+        "properties": {
+          "coin": {
+            "type": "string",
+            "description": "Coin id written ticker:network, as in btc:btc, usdt:trx or sol:sol."
+          },
+          "amount": {
+            "type": "string",
+            "description": "Money to pay, in currency."
+          },
+          "currency": {
+            "type": "string",
+            "default": "USD"
+          },
+          "address": {
+            "type": "string",
+            "description": "The buyer's own wallet."
+          },
+          "memo": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,39}$",
+            "description": "Your own id for it, returned in every answer and event."
+          },
+          "customer": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Optional. What the connection of the person says, never your server's. The exchange asks for it to check each order. It is passed on and not kept.",
+            "properties": {
+              "ip": {
+                "type": "string",
+                "description": "Their IP address."
+              },
+              "userAgent": {
+                "type": "string",
+                "description": "The User-Agent header of their browser."
+              },
+              "language": {
+                "type": "string",
+                "description": "As in es or es-CO."
+              },
+              "timeZone": {
+                "type": "string",
+                "description": "As in America/Lima."
+              }
+            }
+          }
+        }
+      },
+      "Purchase": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "const": "purchase"
+          },
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "paying",
+              "buying",
+              "done",
+              "refunded",
+              "failed",
+              "expired"
+            ]
+          },
+          "checkoutUrl": {
+            "type": "string",
+            "description": "The page where the buyer pays. Open it in a new tab; card pages refuse to load in frames."
+          },
+          "receiveEstimate": {
+            "type": "string",
+            "description": "An estimate with every fee already taken out. The price is set when the money arrives."
+          },
+          "payoutTxid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notice": {
+            "type": "string",
+            "description": "What to tell the customer first, including possible identity checks."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        }
+      },
+      "MerchantUpdate": {
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "webhookUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "webhookSecret": {
+            "type": "string",
+            "description": "Shown once, whenever webhookUrl is set."
+          },
+          "note": {
+            "type": "string"
+          },
+          "brand": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "color": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "hasLogo": {
+                "type": "boolean"
+              },
+              "halted": {
+                "type": "boolean",
+                "description": "Switched off by support, because it looked like somebody else's."
+              }
+            }
+          },
+          "reportCurrency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "WebhookTest": {
+        "type": "object",
+        "required": [
+          "delivered",
+          "error",
+          "event"
+        ],
+        "properties": {
+          "delivered": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "event": {
+            "$ref": "#/components/schemas/Event"
+          }
+        }
+      },
+      "License": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "description": "Whether the license is running."
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When the license ends or ended, ISO 8601. null if there never was one."
+          },
+          "historyKeptUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Until this moment finished payments keep the licensed keep time, so there is time to renew or to copy them. After it the free keep time applies."
+          }
+        },
+        "required": [
+          "active",
+          "until",
+          "historyKeptUntil"
+        ]
+      },
+      "Webhook": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "main": {
+            "type": "boolean",
+            "description": "The main address gets every event. Set it with PATCH /api/v1/merchant."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Yours, to tell addresses apart."
+          },
+          "url": {
+            "type": "string"
+          },
+          "events": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "What this address hears about. null is every event."
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "waiting": {
+            "type": "integer",
+            "description": "Notices not delivered yet."
+          },
+          "lastError": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "main",
+          "name",
+          "url",
+          "events",
+          "createdAt",
+          "waiting",
+          "lastError"
+        ]
+      },
+      "NewWebhook": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "main": {
+            "type": "boolean",
+            "description": "The main address gets every event. Set it with PATCH /api/v1/merchant."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Yours, to tell addresses apart."
+          },
+          "url": {
+            "type": "string"
+          },
+          "events": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "What this address hears about. null is every event."
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "secret": {
+            "type": "string",
+            "description": "Shown once. Signs the notices sent to this address."
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "secret"
+        ]
+      },
+      "Brand": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hasLogo": {
+            "type": "boolean"
+          },
+          "halted": {
+            "type": "boolean",
+            "description": "Support switched off the pages of this shop."
+          }
+        },
+        "required": [
+          "name",
+          "color",
+          "hasLogo",
+          "halted"
+        ]
+      },
+      "ProductInput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "once: paid for good. subscription: lasts `months` for each payment. credits: a pack of `credits` that gets used up.",
+            "enum": [
+              "once",
+              "subscription",
+              "credits"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "At most 80 characters."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "https address of a picture."
+          },
+          "price": {
+            "type": "string",
+            "description": "US dollars, such as \"9.00\"."
+          },
+          "months": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Subscriptions: how long each payment lasts. 1 is monthly."
+          },
+          "credits": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Credits: how many one pack has."
+          },
+          "accept": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "network": {
+                  "type": "string"
+                },
+                "coin": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": "string",
+                  "description": "Yours. Left out: a stored address, or one from your master public key."
+                }
+              },
+              "required": [
+                "network",
+                "coin"
+              ]
+            }
+          },
+          "card": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "seller, customer or off. Needs a live key and USDC on Polygon in accept."
+          },
+          "delivers": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Shown only after paying: a download link, a code, an invitation. At most 2,000 characters, stored encrypted."
+          },
+          "returnUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "price",
+          "accept"
+        ]
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "description": "Public. It can only sell this product, at this price, to your addresses."
+          },
+          "kind": {
+            "type": "string",
+            "description": "once: paid for good. subscription: lasts `months` for each payment. credits: a pack of `credits` that gets used up.",
+            "enum": [
+              "once",
+              "subscription",
+              "credits"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "At most 80 characters."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "https address of a picture."
+          },
+          "price": {
+            "type": "string",
+            "description": "US dollars, such as \"9.00\"."
+          },
+          "months": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Subscriptions: how long each payment lasts. 1 is monthly."
+          },
+          "credits": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Credits: how many one pack has."
+          },
+          "accept": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "network": {
+                  "type": "string"
+                },
+                "coin": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": "string",
+                  "description": "Yours. Left out: a stored address, or one from your master public key."
+                }
+              },
+              "required": [
+                "network",
+                "coin"
+              ]
+            }
+          },
+          "card": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "delivers": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "returnUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "page": {
+            "type": "string",
+            "description": "A page that sells it. Share it as it is."
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "price",
+          "accept"
+        ]
+      },
+      "Offer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "once: paid for good. subscription: lasts `months` for each payment. credits: a pack of `credits` that gets used up.",
+            "enum": [
+              "once",
+              "subscription",
+              "credits"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "At most 80 characters."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "https address of a picture."
+          },
+          "price": {
+            "type": "string",
+            "description": "US dollars, such as \"9.00\"."
+          },
+          "months": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Subscriptions: how long each payment lasts. 1 is monthly."
+          },
+          "credits": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Credits: how many one pack has."
+          },
+          "coins": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "card": {
+            "type": "boolean",
+            "description": "Whether cards are accepted."
+          },
+          "delivers": {
+            "type": "boolean",
+            "description": "Whether something is shown after paying."
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "price"
+        ]
+      },
+      "SaleOrder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "checkoutUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "checkoutUrl"
+        ]
+      },
+      "Sale": {
+        "type": "object",
+        "properties": {
+          "payment": {
+            "$ref": "#/components/schemas/SaleOrder"
+          },
+          "pass": {
+            "type": "string",
+            "description": "Opens what this customer bought. Keep it for them; whoever holds it has their access."
+          },
+          "product": {
+            "$ref": "#/components/schemas/Offer"
+          }
+        },
+        "required": [
+          "payment",
+          "pass",
+          "product"
+        ]
+      },
+      "Access": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "product": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              }
+            }
+          },
+          "customer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Your id for them. null when they only hold a pass."
+          },
+          "paid": {
+            "type": "boolean",
+            "description": "Whether they have access now."
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "credits": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "revoked": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "product",
+          "paid",
+          "until",
+          "credits"
+        ]
+      },
+      "Pass": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string"
+          },
+          "paid": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "waiting",
+              "ended",
+              "used_up",
+              "unpaid",
+              "revoked"
+            ]
+          },
+          "product": {
+            "$ref": "#/components/schemas/Offer"
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "credits": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "delivers": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What was bought, while paid is true."
+          },
+          "payment": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "checkoutUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "expiresAt": {
+                "type": "string"
+              }
+            },
+            "description": "The payment they still have to make."
+          },
+          "lastPayment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "renewUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where they buy more time or credits."
+          }
+        },
+        "required": [
+          "paid",
+          "status",
+          "product"
+        ]
+      },
+      "Finding": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Stable name of the finding, for programs."
+          },
+          "about": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "advice",
+              "problem"
+            ]
+          },
+          "found": {
+            "type": "string"
+          },
+          "fix": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The exact change, or null when there is nothing to do."
+          }
+        },
+        "required": [
+          "code",
+          "about",
+          "level",
+          "found",
+          "fix"
+        ]
+      },
+      "OpenedAccess": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "product": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              }
+            }
+          },
+          "customer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Your id for them. null when they only hold a pass."
+          },
+          "paid": {
+            "type": "boolean",
+            "description": "Whether they have access now."
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "credits": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "revoked": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "pass": {
+            "type": "string",
+            "description": "Give it to the customer, or keep asking GET /api/v1/paid."
+          }
+        },
+        "required": [
+          "id",
+          "pass"
+        ]
+      },
+      "OfferPage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "once: paid for good. subscription: lasts `months` for each payment. credits: a pack of `credits` that gets used up.",
+            "enum": [
+              "once",
+              "subscription",
+              "credits"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "At most 80 characters."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "https address of a picture."
+          },
+          "price": {
+            "type": "string",
+            "description": "US dollars, such as \"9.00\"."
+          },
+          "months": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Subscriptions: how long each payment lasts. 1 is monthly."
+          },
+          "credits": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Credits: how many one pack has."
+          },
+          "coins": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "card": {
+            "type": "boolean",
+            "description": "Whether cards are accepted."
+          },
+          "delivers": {
+            "type": "boolean",
+            "description": "Whether something is shown after paying."
+          },
+          "forSale": {
+            "type": "boolean"
+          },
+          "seller": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "color": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "logo": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "test": {
+                "type": "boolean",
+                "description": "true when no real money is involved."
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "forSale",
+          "seller"
+        ]
+      },
+      "Report": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payments": {
+            "type": "integer"
+          },
+          "value": {
+            "type": "string"
+          },
+          "withoutValue": {
+            "type": "integer",
+            "description": "Payments that arrived while no price could be read, or before a currency was set."
+          },
+          "coins": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "network": {
+                  "type": "string"
+                },
+                "coin": {
+                  "type": "string"
+                },
+                "received": {
+                  "type": "string"
+                },
+                "payments": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "string",
+                  "description": "In the currency of the report, two decimals."
+                }
+              }
+            }
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string"
+                },
+                "payments": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "string",
+                  "description": "In the currency of the report, two decimals."
+                }
+              }
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "currency",
+          "payments",
+          "value",
+          "coins",
+          "days"
+        ]
+      },
+      "Domain": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "working": {
+            "type": "boolean",
+            "description": "true once the record was found. Links use the address from then on."
+          },
+          "since": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "record": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "description": "The DNS record to add where the domain is managed."
+          }
+        },
+        "required": [
+          "domain",
+          "working",
+          "record"
+        ]
+      },
+      "Payout": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "payout"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "scheduled: before its day. needs_funds: its day came and the address does not hold enough; it is tried again every ten minutes until the end. sending: on its way. partly_paid and missed: the time ran out.",
+            "enum": [
+              "scheduled",
+              "needs_funds",
+              "sending",
+              "paid",
+              "partly_paid",
+              "missed",
+              "cancelled"
+            ]
+          },
+          "network": {
+            "type": "string",
+            "enum": [
+              "BASE",
+              "ARBITRUM",
+              "POLYGON"
+            ]
+          },
+          "coin": {
+            "type": "string",
+            "const": "USDC"
+          },
+          "from": {
+            "type": "string",
+            "description": "The address that pays."
+          },
+          "at": {
+            "type": "string",
+            "description": "USDC refuses the payments before this moment."
+          },
+          "until": {
+            "type": "string",
+            "description": "And after this one."
+          },
+          "people": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "string",
+            "description": "In USDC."
+          },
+          "stillToPay": {
+            "type": "string",
+            "description": "In USDC."
+          },
+          "notPaid": {
+            "type": "string",
+            "description": "In USDC: refused by the token, or left when the time ran out."
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "to": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "amount": {
+                  "type": "string",
+                  "description": "In USDC."
+                },
+                "status": {
+                  "type": "string",
+                  "description": "refused: USDC will not pay that address. not_paid: the time ran out.",
+                  "enum": [
+                    "scheduled",
+                    "paid",
+                    "refused",
+                    "not_paid",
+                    "cancelled"
+                  ]
+                },
+                "txHash": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "explorerUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "to",
+                "name",
+                "amount",
+                "status",
+                "txHash",
+                "explorerUrl"
+              ]
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "object",
+          "id",
+          "name",
+          "status",
+          "network",
+          "coin",
+          "from",
+          "at",
+          "until",
+          "people",
+          "total",
+          "stillToPay",
+          "notPaid",
+          "payments",
+          "createdAt"
+        ]
+      }
+    }
+  },
+  "webhooks": {
+    "paymentEvent": {
+      "post": {
+        "summary": "Sent on every status change. Verify Critorino-Signature: t=<unix>,v1=<hex HMAC-SHA256 of t + '.' + body, keyed with your webhook secret>.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges; others are retried for 24 hours."
+          }
+        }
+      }
+    }
+  }
+}

@@ -32,6 +32,6 @@
     "apps/android/*.ts",
     "examples/*.ts",
     "scripts/*.ts",
-    "tests/**/*.ts"
+    "tests/conformance/**/*.ts"
   ]
 }

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "check": "tsc -p tsconfig.json",
     "browsers": "playwright install chromium firefox webkit",
     "test": "playwright test"
   },

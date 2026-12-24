@@ -101,7 +101,7 @@ A service that other agents pay per use needs no account on either side. Sell pa
 
 Check that it is available (`GET https://ramp.critorino.com/v1/ramp/status`), and hide it if not. The exchange decides which countries and
 people it accepts, and can hold an order while it checks. Then say, before they pay: the amount is an estimate with every fee already taken out, Critorino's included (`serviceFeePercent` in the quote:
-4% to buy with a card and 1% to swap, today), and they may be asked for ID. For a swap, get a refund
+2% to buy with a card and 1% to swap, today), and they may be asked for ID. For a swap, get a refund
 address they control. Never type card details or send funds yourself.
 
 ## Give your assistant the skill

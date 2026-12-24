@@ -33,7 +33,7 @@ The Android app does the same, except hosting a checkout, and signs on the phone
 
 Crypto payments are free: no Critorino fee, ever. Card payments to a merchant carry one service fee,
 6% today and always between 5% and 10%, plus the card provider's own 2-5%. Buying crypto with a card
-carries 4% and swapping 1%, already taken out of the amount you see, like the card provider's, the
+carries 2% and swapping 1%, already taken out of the amount you see, like the card provider's, the
 exchange's and the network's fees. When a customer pays with another coin it costs you nothing:
 their price includes the exchange's cost, and 0.5% to 1% of the payment for Critorino. Fees are there
 to read before anyone pays.

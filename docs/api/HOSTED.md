@@ -12,7 +12,7 @@ arrives, and let your users buy or swap coins. The money goes straight to your o
 | Crypto payments | Paid straight to your own addresses, confirmed on the blockchain | Free, within fair-use limits |
 | Card payments | Customers pay by card, you receive USDC on Polygon | 6% per card payment, plus the card provider's own fee |
 | Products, subscriptions, credits | A fixed price, a page that sells it, and an answer to "has this person paid?" | Free, [up to 10 customers](#limits-and-licenses) with subscriptions or credits |
-| Card purchases | Your users buy crypto with a card, delivered to their own wallet | 4%, already inside the amount the buyer sees |
+| Card purchases | Your users buy crypto with a card, delivered to their own wallet | 2%, already inside the amount the buyer sees |
 | Swaps | Your users change one coin for another | 1%, already inside the amount the user sees |
 
 The API never holds your money and never asks for a private key or recovery phrase. It reports by
@@ -30,7 +30,7 @@ No monthly fee, no setup fee and no charge for a key. This is every fee there is
 | Crypto payment, in a coin you accept | **0%** | Nobody | The customer's own network fee |
 | Crypto payment, in [another coin](#create-a-payment) | **0.5% to 1%** of the payment | The customer, inside the amount they see | The exchange's cost, inside the same amount. You receive your full price |
 | Card payment | **6%** of the card total, card processing included. It is always between 5% and 10% | You with `"card": "seller"`, the customer with `"card": "customer"` | The card provider's own fee, usually 2% to 5%. Some providers add it to what the customer pays, others take it out, and then less reaches you |
-| Your user buys crypto with a card | **4%**, taken after the card provider's fee | The buyer, inside the estimate | The card provider's, the exchange's and the network's fees, inside the estimate |
+| Your user buys crypto with a card | **2%**, taken after the card provider's fee | The buyer, inside the estimate | The card provider's, the exchange's and the network's fees, inside the estimate |
 | Your user swaps coins | **1%** of the amount swapped | Your user, inside the estimate | The exchange's and the network's fees, inside the estimate |
 | Products, subscriptions, credits | **0%** | Nobody | Only the fee of the way your customer pays, from the rows above |
 | A refund you send | **0%** | Nobody | Your network's fee |
@@ -261,7 +261,7 @@ and never your server's. Every field is optional. We pass it on and keep none of
 | `POST /api/v1/swaps` | `{ from, to, amount, address, refund, customer }`. Show the user `deposit.address`, `deposit.memo` and the exact `send` amount |
 | `GET /api/v1/swaps/{id}` | `waiting`, `converting`, `done`, `refunded`, `failed`, `expired`, and `payoutTxid` |
 
-Amounts to receive are estimates, not promises, with every fee already taken out: 4% on purchases and 1% on swaps for
+Amounts to receive are estimates, not promises, with every fee already taken out: 2% on purchases and 1% on swaps for
 Critorino, and the card provider's, the exchange's and the network's. `notice` says what to tell the user before they pay,
 including when an ID may be asked for: show it, or say it in your own words. `refund` must be an
 address the user controls. Add your own `reference` to find it again. Every change of status arrives

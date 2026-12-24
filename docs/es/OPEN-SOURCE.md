@@ -34,7 +34,7 @@ La app de Android hace lo mismo, salvo alojar un checkout, y firma en el teléfo
 
 Los pagos en cripto son gratis: Critorino no cobra comisión, nunca. Los pagos con tarjeta a quien vende
 llevan una comisión de servicio, 6% hoy y siempre entre el 5% y el 10%, más el 2-5% del proveedor de
-tarjetas. Comprar cripto con tarjeta lleva un 4% y cambiar monedas un 1%, ya descontados del monto que
+tarjetas. Comprar cripto con tarjeta lleva un 2% y cambiar monedas un 1%, ya descontados del monto que
 ves, igual que las comisiones del proveedor de tarjetas, del cambio y de la red. Que un cliente pague con
 otra moneda no te cuesta nada: su precio incluye el costo del cambio, y de 0.5% a 1% del pago para
 Critorino. Las comisiones se pueden leer antes de pagar.

@@ -279,7 +279,7 @@ export class World {
     const path = url.pathname;
     if (path === "/v1/ramp/status") return { json: this.away ? { buy: false, sell: false, swap: false, reason: "country" } : { buy: this.services.buy, sell: false, swap: this.services.swap } };
     if (path === "/v1/ramp/options") return { json: { fiats: [{ code: "USD", name: "US Dollar" }, { code: "EUR", name: "Euro" }], coins: forCards } };
-    if (path === "/v1/ramp/quote") return Number(url.searchParams.get("amount")) < 10 ? { status: 400, json: { error: "Card purchases start at about 10 USD." } } : { json: { pay: url.searchParams.get("amount"), fiat: "USD", coin: coin(url.searchParams.get("to") ?? "sol:sol"), receive: "0.47", serviceFeePercent: this.cardPays === "exchange" ? "4" : "0", cardPageDiffers: this.cardPays === "exchange", min: "10", max: "15000" } };
+    if (path === "/v1/ramp/quote") return Number(url.searchParams.get("amount")) < 10 ? { status: 400, json: { error: "Card purchases start at about 10 USD." } } : { json: { pay: url.searchParams.get("amount"), fiat: "USD", coin: coin(url.searchParams.get("to") ?? "sol:sol"), receive: "0.47", serviceFeePercent: this.cardPays === "exchange" ? "2" : "0", cardPageDiffers: this.cardPays === "exchange", min: "10", max: "15000" } };
     if (path === "/v1/ramp/purchases" && method === "POST") this.bought.push(JSON.parse(body) as { to: string; address: string });
     if (path === "/v1/ramp/purchases" && method === "POST") return { status: 201, json: { id: "pu_test1", checkoutUrl: "https://card-page.example/pay/1", receive: "0.47", status: "paying" } };
     if (this.forgotten && /^\/v1\/ramp\/(?:purchases|swaps)\/./.test(path)) return { status: 404, json: { error: "No purchase has that reference." } };

@@ -22,7 +22,7 @@ for (const [place, base] of [["the app", CONSOLE], ["the site", SITE]] as const)
     await fits(page);
     await expect(page.locator("main")).toContainText(/photo ID or passport/);
     await expect(page.locator("#buy-route")).toContainText("another coin and the exchange service's address there, which is normal");
-    await feeBehindDetails(page, "#buy-lines", "4%");
+    await feeBehindDetails(page, "#buy-lines", "2%");
     await page.locator("#buy-address").fill("9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin");
     await page.locator("#buy-address").press("Enter");
     await page.waitForURL(/card-page\.example/);

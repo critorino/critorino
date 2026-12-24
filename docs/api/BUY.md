@@ -12,7 +12,7 @@ If the service is switched off, the page says so and creates nothing.
 - **The price.** The amount they pay and an estimate of what they receive, rounded down, before
   they continue. It is not a promise: the price is set when the card payment completes, so they may
   receive a little more or less.
-- **Fees.** Every fee is already taken out of the estimate: Critorino's, 4% today, the card
+- **Fees.** Every fee is already taken out of the estimate: Critorino's, 2% today, the card
   provider's, the exchange's and the network's. The page lists them under Details, and nothing is
   added after the price is shown. Every fee of every service is in
   [What Critorino charges](./HOSTED.md#what-critorino-charges).
@@ -85,5 +85,5 @@ address they gave. Confirm delivery from the blockchain, not from the status alo
 If someone asks how to buy a coin with a card and keep it in their own wallet, send them to
 `/buy` pre-filled with the coin, `btc:btc` and `xmr:xmr` included, and, if you know it, their address.
 Tell them before they go: the card provider may ask for ID, the amount shown is an estimate with
-every fee already taken out, Critorino's 4% included, and the coins go straight to their wallet. Do
+every fee already taken out, Critorino's 2% included, and the coins go straight to their wallet. Do
 not suggest it when `status` says `buy: false`.

@@ -51,6 +51,11 @@ const contentSecurityPolicy = (): Plugin => ({
 /* A copy on another server repeats these pages word for word, so only the public site asks to be found. */
 const hidden = (html: string): string => (html.includes('name="robots"') ? html : html.replace("</title>", '</title>\n  <meta name="robots" content="noindex" />'));
 
+/** Pages that open somebody's order are never counted. */
+const UNCOUNTED = ["/pay", "/item", "/404"];
+const withCounter = (html: string, path: string): string => (!API || UNCOUNTED.includes(path) ? html
+  : html.replace("</title>", `</title>\n  <meta name="critorino-visits" content="${API_URL}/visit" />`).replace("</body>", '  <script type="module" src="/src/site/visit.ts"></script>\n</body>'));
+
 const siteOnly = (mode: string): Plugin => ({
   name: "critorino-site-only",
   transformIndexHtml: {
@@ -111,7 +116,7 @@ const DOC_PAGES: DocPage[] = [
   ...GUIDE_PAGES,
   { path: "/terms", source: "docs/legal/TERMS.md", title: "Terms of service", description: "The rules for payment links, card payments, swaps, the API, licenses, shops and apps: what we do, what we never do, refunds and your rights.", share: "Critorino: terms of service" },
   { path: "/acceptable-use", source: "docs/legal/ACCEPTABLE-USE.md", title: "Acceptable use", description: "What nobody may use Critorino for, what is allowed with its permits, how to report a link or a shop, and what happens then.", share: "Critorino: acceptable use" },
-  { path: "/privacy", source: "docs/legal/PRIVACY.md", title: "Privacy policy", description: "What Critorino keeps about you, why, for how long, who else receives it and how to have it deleted. No accounts, cookies or analytics.", share: "Critorino: privacy policy" },
+  { path: "/privacy", source: "docs/legal/PRIVACY.md", title: "Privacy policy", description: "What Critorino keeps about you, why, for how long, who else receives it and how to have it deleted. No accounts and no cookies.", share: "Critorino: privacy policy" },
   { path: "/data-processing", source: "docs/legal/DATA-PROCESSING.md", title: "Data processing terms", description: "What Critorino does with your customers' data on your behalf when you use the payments API or a shop.", share: "Critorino: data processing terms" },
 ];
 
@@ -123,7 +128,7 @@ const OWN_DOCS: DocPage[] = [
   ...GUIDE_OWN_PAGES,
   { path: "/terms", source: "docs/es/TERMS.md", language: "es", title: "Términos del servicio", description: "Las reglas de los enlaces de pago, las tarjetas, los cambios, la API, las licencias, las tiendas y las apps: qué hacemos, qué no, reembolsos y tus derechos.", share: "Critorino: términos del servicio" },
   { path: "/acceptable-use", source: "docs/es/ACCEPTABLE-USE.md", language: "es", title: "Uso aceptable", description: "Para qué nadie puede usar Critorino, qué se permite con sus permisos, cómo denunciar un enlace o una tienda y qué pasa después.", share: "Critorino: uso aceptable" },
-  { path: "/privacy", source: "docs/es/PRIVACY.md", language: "es", title: "Política de privacidad", description: "Qué guarda Critorino sobre ti, para qué, por cuánto tiempo, quién más lo recibe y cómo borrarlo. Sin cuentas, cookies ni analítica.", share: "Critorino: política de privacidad" },
+  { path: "/privacy", source: "docs/es/PRIVACY.md", language: "es", title: "Política de privacidad", description: "Qué guarda Critorino sobre ti, para qué, por cuánto tiempo, quién más lo recibe y cómo borrarlo. Sin cuentas ni cookies.", share: "Critorino: política de privacidad" },
   { path: "/data-processing", source: "docs/es/DATA-PROCESSING.md", language: "es", title: "Términos de tratamiento de datos", description: "Qué hace Critorino con los datos de tus clientes por encargo tuyo cuando usas la API de pagos o una tienda.", share: "Critorino: tratamiento de datos" },
 ];
 const OWN_FOLDER = "own";
@@ -565,7 +570,7 @@ const publicSite = (): Plugin => ({
       const source = html.match(/<!--DOCS:([\w/.-]+)-->/)?.[1];
       const rendered = source ? withToc(markup(source), own ? anchorsOf(DOC_PAGES.find((page) => page.path === own.path)?.source ?? "") : []) : { body: "", toc: "" };
       const { stage, body } = docStage(rendered.body, path, own);
-      return sharePreview(html).replace("</title>", () => `</title>${agentTags(SITE_URL)}${path === MISSING || path === "/item" || path === "/pay" ? "" : `\n  ${jsonLd(html, path, own)}`}`)
+      return withCounter(sharePreview(html), path).replace("</title>", () => `</title>${agentTags(SITE_URL)}${path === MISSING || path === "/item" || path === "/pay" ? "" : `\n  ${jsonLd(html, path, own)}`}`)
         .replace("<!--SITE-NAV-->", () => siteNav(path))
         .replace("<!--SITE-LINKS-->", () => navLinks(path))
         .replace("<!--SITE-MENU-->", () => siteMenu(path))

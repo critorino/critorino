@@ -1,7 +1,7 @@
 # Política de privacidad
 
 Qué sabemos de ti, por qué, por cuánto tiempo y cómo pedir que se borre. Guardamos lo mínimo que el servicio necesita. No hay cuentas,
-cookies, analítica ni publicidad. Esta política rige desde el %UPDATED%.
+cookies ni publicidad. Contamos las visitas sin saber quién vino. Esta política rige desde el %UPDATED%.
 
 ## 1. Quién es responsable
 
@@ -21,6 +21,7 @@ manejamos por ella según los [términos de tratamiento de datos](/data-processi
 | Compras cripto o cambias | La moneda, los montos, el estado, la dirección de depósito de un cambio y la transacción | Para seguirlo y ayudarte si falla | 14 días |
 | Abres un caso de soporte | El tema, la referencia, tus mensajes y, si lo escribes, tu correo | Para responderte | 90 días después del último mensaje |
 | Usas la API, una tienda o el bot | Lo que dicen las secciones 4 y 5 | Para darte el servicio | Lo que dicen las secciones 4 y 5 |
+| Visitas una página de este sitio | Una más en la cuenta de esa página ese día, y del sitio del que vienes. Sin dirección IP, sin identificador y sin nada de tu dispositivo. Las páginas de pago y de productos no se cuentan | Para saber qué páginas sirven | 400 días, solo como totales |
 | Visitas cualquier página | Un registro de la conexión: dirección IP, hora, página y resultado | Para cuidar el servicio y encontrar fallas | Hasta 7 días en servidores propios. Nuestro proveedor de alojamiento lleva su propio registro según su política |
 
 Si una compra o un cambio falla, la referencia que le dio el servicio de cambio se queda hasta que soporte cierre el caso.

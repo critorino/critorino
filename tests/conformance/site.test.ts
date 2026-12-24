@@ -157,6 +157,13 @@ test("an address that does not exist answers 404 with a page of its own, never w
   }
 });
 
+test("the public site counts visits, and never on a page that opens somebody's order or in other people's copies", { skip }, () => {
+  const counts = (file: string): boolean => /critorino-visits/.test(readFileSync(file, "utf8"));
+  for (const page of ["index", "buy", "guides/accept-usdt", "es/swap"]) assert.ok(counts(`${DIST}${page}.html`), page);
+  for (const page of ["pay", "item", "404"]) assert.ok(!counts(`${DIST}${page}.html`), page);
+  for (const copy of ["dist", "dist-app"]) for (const page of ["index", "buy", "request"]) if (existsSync(`${ROOT}apps/web/${copy}/${page}.html`)) assert.ok(!counts(`${ROOT}apps/web/${copy}/${page}.html`), `${copy} ${page}`);
+});
+
 test("every page fits in a search result and says what it is", { skip }, () => {
   const text = (html: string, pattern: RegExp): string => (pattern.exec(html)?.[1] ?? "").replace(/&\w+;/g, "&");
   for (const [, url] of readFileSync(`${DIST}sitemap.xml`, "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)) {

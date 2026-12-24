@@ -1,7 +1,7 @@
 # Privacy policy
 
 What we know about you, why, for how long, and how to have it deleted. We keep as little as the service needs. There are no
-accounts, no cookies, no analytics and no ads. This policy is in force from %UPDATED%.
+accounts, no cookies and no ads. We count visits without knowing who came. This policy is in force from %UPDATED%.
 
 ## 1. Who is responsible
 
@@ -21,6 +21,7 @@ and we handle it for the shop under the [data processing terms](/data-processing
 | Buy crypto or swap | The coin, the amounts, the status, the deposit address of a swap and the transaction | To follow it and to help you if it fails | 14 days |
 | Open a support ticket | The topic, the reference, your messages and, if you write it, your email | To answer you | 90 days after the last message |
 | Use the API, a shop or the bot | What sections 4 and 5 say | To give you the service | What sections 4 and 5 say |
+| Visit a page of this site | One more in the count of that page for the day, and of the site you came from. No IP address, no identifier and nothing about your device. Payment and product pages are not counted | To know which pages are useful | 400 days, only as totals |
 | Visit any page | A connection log: IP address, time, page and result | To keep the service safe and find faults | Up to 7 days on servers of our own. Our hosting provider keeps its own log under its policy |
 
 If a purchase or a swap fails, the reference that the exchange service gave it stays until support has closed the case.

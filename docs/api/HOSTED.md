@@ -333,7 +333,8 @@ hour, or until another payment uses it, and money that comes is reported as `lat
 - **Telegram**: `POST /api/v1/telegram` returns `url`, a link that works once within ten minutes.
   Opened in Telegram, it adds this key's payment alerts to that chat. It gives no control over the
   key. The chat can remove them in the bot's settings.<!--telegram--> See the [Telegram guide](../TELEGRAM.md).<!--/telegram--> `telegram_unavailable` means no bot is running.
-- **MCP**: `POST /mcp` speaks the Model Context Protocol (Streamable HTTP) with the same key.
+- **MCP**: `POST /mcp` speaks the Model Context Protocol (Streamable HTTP) with the same key. Listing the tools needs no key. It is in
+  the [official registry](https://registry.modelcontextprotocol.io/v0/servers?search=com.critorino) and [on Glama](https://glama.ai/mcp/connectors/com.critorino/payments), where you can read each tool.
   Tools: `create_payment`, `get_payment`, `list_payments`, `cancel_payment`, `list_events`, `check_setup`,
   `simulate_payment`, `create_product`, `list_products`, `sell_product`, `has_paid`, `spend_credits`, `get_report`,
   `get_services`, `find_coins`, `quote_purchase`, `create_purchase`, `get_purchase`, `quote_swap`,

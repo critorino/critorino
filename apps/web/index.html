@@ -249,12 +249,20 @@
           <div class="toolbar">
             <label class="field"><span class="label">Network</span><select id="treasury-network"></select></label>
             <label class="field filter-grow"><span class="label">Search</span><input id="treasury-search" type="search" placeholder="Address or number" autocomplete="off" /></label>
-            <label class="check"><input type="checkbox" id="treasury-funded" checked /> Funded only</label>
+            <label class="field"><span class="label">List</span><select id="treasury-count">
+              <option value="100">First 100</option>
+              <option value="500">First 500</option>
+              <option value="1000">First 1,000</option>
+              <option value="5000">First 5,000</option>
+              <option value="10000">First 10,000</option>
+            </select></label>
+            <label class="check"><input type="checkbox" id="treasury-funded" /> Funded only</label>
             <div class="toolbar-end">
               <button class="button" type="button" id="export-balances" data-icon="download">Export CSV</button>
               <button class="button" type="button" data-move data-icon="move">Move funds</button>
             </div>
           </div>
+          <p class="hint" id="treasury-more" hidden>Solana addresses are worked out from your recovery phrase, not from a public key. <button class="button button-quiet button-small summary-link" type="button" data-view-link="keys">List more</button></p>
           <div class="table-wrap"><table class="table" id="treasury-table"></table></div>
           <div class="pager" id="treasury-pager"></div>
         </div>
@@ -320,7 +328,7 @@
               </div>
               <div class="qr-code result-qr frame" id="result-qr" role="img" aria-label="Payment link QR code"></div>
             </div>
-            <div class="copy-row"><code id="result-url"></code><button class="button" type="button" id="result-copy" data-icon="copy">Copy</button></div>
+            <div class="copy-row"><code id="result-url"></code><button class="copy" type="button" id="result-copy" aria-label="Copy the link"></button></div>
             <div class="result-actions">
               <a class="button" id="result-open" target="_blank" rel="noopener noreferrer" data-icon="external">Open checkout</a>
               <details class="menu">
@@ -399,7 +407,7 @@
             <div class="stack" id="cswap-deposit" hidden>
               <p class="figure" id="cswap-pay"></p>
               <div class="qr-code result-qr frame" id="cswap-qr" role="img" aria-label="Deposit address QR code"></div>
-              <div class="copy-row"><code id="cswap-deposit-address"></code><button class="button" type="button" id="cswap-copy" data-icon="copy">Copy</button></div>
+              <div class="copy-row"><code id="cswap-deposit-address"></code><button class="copy" type="button" id="cswap-copy" aria-label="Copy the address"></button></div>
               <p class="hint" id="cswap-expiry"></p>
               <p class="hint" id="cswap-status" aria-live="polite"></p>
               <button class="button button-quiet" type="button" id="cswap-new">Start another swap</button>
@@ -593,13 +601,37 @@
           <fieldset class="choice-group">
             <legend class="label">Where customers open your links</legend>
             <div class="choice-grid choice-grid-wide">
-              <label class="choice"><input type="radio" name="link-home" value="auto" /><span class="choice-title">Automatic</span><span class="choice-hint">This server's public address or tunnel if it has one. Otherwise critorino.com.</span></label>
+              <label class="choice"><input type="radio" name="link-home" value="auto" /><span class="choice-title">Automatic</span><span class="choice-hint" id="link-auto-hint">The temporary address below while it is open. Otherwise critorino.com.</span></label>
               <label class="choice"><input type="radio" name="link-home" value="own" /><span class="choice-title">My own address</span><span class="choice-hint">Your domain, pointed at your checkout.</span></label>
               <label class="choice"><input type="radio" name="link-home" value="critorino" /><span class="choice-title">critorino.com</span><span class="choice-hint">Works from any computer or phone, with nothing to set up.</span></label>
             </div>
             <p class="hint" id="link-home-now" aria-live="polite"></p>
           </fieldset>
-          <label class="field"><span class="label">Your checkout address</span><input id="set-checkout" type="url" placeholder="https://pay.your-store.com" autocomplete="off" /></label>
+          <div class="stack" id="own-address" hidden>
+            <label class="field"><span class="label">Your checkout address</span><input id="set-checkout" type="url" placeholder="https://pay.your-store.com" autocomplete="off" /></label>
+            <details class="more">
+              <summary>How do I get one?</summary>
+              <ol class="steps-list">
+                <li>Publish the payment page on Cloudflare. It is free: sign in, and it makes your own copy. <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/critorino/critorino" target="_blank" rel="noopener noreferrer">Publish it on Cloudflare</a></li>
+                <li>You get an address that ends in <code>workers.dev</code>. To use your own domain, add it there under Settings, Domains &amp; Routes.</li>
+                <li>Paste that address above, save, and open one of your links to see it.</li>
+              </ol>
+              <p class="hint">Payments go to your wallet the same way. <a href="https://github.com/critorino/critorino/blob/main/docs/LINK-ADDRESS.md" target="_blank" rel="noopener noreferrer">Other hosts, and your own server</a></p>
+            </details>
+          </div>
+          <div class="stack tunnel" id="tunnel" hidden>
+            <div>
+              <h3 class="label">A temporary address from this computer</h3>
+              <p class="hint" id="tunnel-note" aria-live="polite"></p>
+            </div>
+            <div id="tunnel-missing" class="stack" hidden>
+              <p class="hint">It uses cloudflared, a free program from Cloudflare. Install it, then press the button again.</p>
+              <div class="copy-row" id="tunnel-windows"><code id="tunnel-command">winget install --id Cloudflare.cloudflared</code><button class="copy" type="button" id="tunnel-copy" aria-label="Copy the command"></button></div>
+              <a class="hint" href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/" target="_blank" rel="noopener noreferrer">Download it from Cloudflare</a>
+            </div>
+            <button class="button" type="button" id="tunnel-toggle">Open a temporary address</button>
+            <p class="field-error" id="tunnel-error" role="alert"></p>
+          </div>
           <fieldset class="choice-group">
             <legend class="label">Which address each request uses</legend>
             <div class="choice-grid choice-grid-wide">
@@ -636,37 +668,99 @@
       </section>
 
       <section class="view" data-view="help" hidden>
-        <article class="card prose">
-          <h2 class="card-title">What this console does</h2>
-          <p>It watches your receiving addresses with keys that cannot spend, reads their balances straight from the blockchains, and signs transfers in this tab when you ask. Nothing about them is sent to a server of ours: the vault, your payment requests and the last balances stay here, encrypted.</p>
-          <p>One public key covers Ethereum, Base, Arbitrum, Polygon and BNB, which share addresses. TRON and Bitcoin have one each, Solana is a list of addresses, and Monero uses a view key.</p>
+        <div class="help">
+          <nav class="help-nav card" aria-label="Help topics">
+            <a href="#help-paid">Getting paid</a>
+            <a href="#help-links">Where links open</a>
+            <a href="#help-addresses">Your addresses</a>
+            <a href="#help-send">Sending money</a>
+            <a href="#help-buy">Buying and swapping</a>
+            <a href="#help-keys">Words, keys and backups</a>
+            <a href="#help-device">This device</a>
+            <a href="#help-wrong">When something is wrong</a>
+            <a href="#help-store">Connecting a store</a>
+          </nav>
+          <div class="help-topics">
+            <article class="card prose" id="help-paid">
+              <h2 class="card-title">Getting paid</h2>
+              <details class="more" open><summary>How do I ask for a payment?</summary>
+                <ol><li>Open Payment links, write the amount and the name your customer will see, and press Create link.</li><li>Send the link, or show its QR code.</li><li>Your customer picks a coin and pays. Activity shows it when it arrives.</li></ol></details>
+              <details class="more"><summary>What can my customer pay with?</summary>
+                <p>With any coin you leave on, on Bitcoin, Ethereum, Base, Arbitrum, Polygon, BNB, TRON and Solana. Choose one coin if you want only that one. People who hold another coin can pay too: it is converted, and you receive USDT at your TRON or Ethereum address.</p></details>
+              <details class="more"><summary>Can they pay by card?</summary>
+                <p>Yes. Tick "Also accept cards" on the request. You receive USDC on Polygon at your own address, less the service fee shown there. You need no account. The card company may ask your customer for ID.</p></details>
+              <details class="more"><summary>What do the states in Activity mean?</summary>
+                <ul><li><strong>Awaiting payment:</strong> nothing has arrived.</li><li><strong>Payment seen:</strong> the blockchain has it and is still confirming it. Wait before you hand anything over.</li><li><strong>Paid:</strong> all of it arrived.</li><li><strong>Underpaid:</strong> less arrived than you asked for.</li><li><strong>Expired:</strong> the time ran out. Money that comes later is still found.</li><li><strong>Check by hand:</strong> money arrived that the console could not match with the request.</li></ul></details>
+              <details class="more"><summary>And Monero?</summary>
+                <p>Monero hides every payment from everyone but the receiver, so your customer's page cannot see it. This console can, with a view key that stays on this device. Tell your customer that you will confirm it. The console shows no Monero balance and does not send it: use a Monero wallet with the 25 words under Keys, Monero.</p></details>
+            </article>
 
-          <h2 class="card-title">Your recovery phrase</h2>
-          <p>The phrase is asked for only when you move funds, used to sign in this tab, and cleared when the send ends or the dialog closes. It is never stored. Under Keys you can save a separate spending key on your own device instead, with a daily limit. Keep every phrase you have used: funds on its addresses can only be moved with it.</p>
-          <p class="notice notice-warn">A browser is not a hardware wallet. For large balances, move funds out to a hardware wallet regularly.</p>
+            <article class="card prose" id="help-links">
+              <h2 class="card-title">Where your links open</h2>
+              <p>Every link is a page plus the order. You choose the page under Settings. The money goes to your wallet with all three.</p>
+              <details class="more"><summary>critorino.com</summary><p>Nothing to set up, and it works from any computer or phone. The order stays in a part of the link that browsers never send, so our server does not receive it.</p></details>
+              <details class="more"><summary>Your own address</summary><p>Publish the payment page under your own name, free on Cloudflare. Settings, "My own address" has the steps and the button.</p></details>
+              <details class="more"><summary>A temporary address</summary><p>On a computer, Settings can open one for a few hours, for a stall or a demo. This computer serves the page, so its links stop working when you close Critorino. Phones cannot do it: they use critorino.com or your own address.</p></details>
+            </article>
 
-          <h2 class="card-title">Reserved addresses</h2>
-          <p>In a wallet created here, address 0 pays network fees when tokens are moved and payment links start at address 2. A card payment arrives as USDC on Polygon at the same address number as its link. For a wallet you connect, you choose where payment links start.</p>
+            <article class="card prose" id="help-addresses">
+              <h2 class="card-title">Your addresses</h2>
+              <details class="more"><summary>Why do I have so many?</summary><p>Your 12 words make as many as you want, all yours. Each request gets a new one, so that two payments are never confused and customers cannot see what others paid you.</p></details>
+              <details class="more"><summary>How do I see and export them?</summary><p>Treasury lists the first 100 on each network, and up to 10,000 if you ask for more. Write a number to go straight to that address, or paste an address to see if it is yours. Export CSV saves the list. "Read these balances" checks the ones on the screen.</p></details>
+              <details class="more"><summary>Which one gets each payment?</summary><p>In a wallet made here, address 0 pays the network fees when tokens are moved, and requests start at address 2. For a wallet you connected, you chose where they start. Under Settings you can use a new address every time, or a fixed set that skips the ones in use.</p></details>
+              <details class="more"><summary>What are ETH, POL, BNB, TRX and SOL doing there?</summary><p>They are each network's own coin. They are money like the rest, and they pay the network fee when you send USDC or USDT. Treasury and Overview count them.</p></details>
+            </article>
 
-          <h2 class="card-title">Payment links</h2>
-          <p>Each link names one address. Under Settings you choose a new address for every request, or a fixed set that skips addresses holding funds or with an open request. Two open requests never share an address: payments to one address cannot be told apart afterwards.</p>
+            <article class="card prose" id="help-send">
+              <h2 class="card-title">Sending money</h2>
+              <details class="more"><summary>How do I move money out?</summary><p>Open Treasury, Move funds. Choose the network and the coin, write the address twice, and press Check first: it shows the amount and the fee, and sends nothing. Then type your words and send. Leave the amount empty to move everything.</p></details>
+              <details class="more"><summary>What does it cost?</summary><p>Only the network's fee, paid in that network's own coin. Critorino adds nothing. To move USDC or USDT you need a little of that coin.</p></details>
+              <details class="more"><summary>Do I have to type the 12 words every time?</summary><p>No. Under Keys you can save a separate key on this device, locked with a password or your fingerprint, with a daily limit.</p></details>
+              <details class="more"><summary>Can I pay several people?</summary><p>Yes, in Payouts: paste a list, check every line and approve it once. A line marked "Unsure" may have gone out. Look at that address on the blockchain before you pay it again.</p></details>
+              <details class="more"><summary>Can I cancel a transfer?</summary><p>No. Nobody can, on any blockchain. Send a small amount first when the address is new.</p></details>
+            </article>
 
-          <h2 class="card-title">Monero</h2>
-          <p>Monero hides every payment from everyone but the receiver. This console finds the payments of your own links with a view key, on this device. It shows no Monero balance and does not send it: open the wallet in a Monero app with the 25 words under Keys, Monero. The customer's page cannot see a Monero payment, so tell them you will confirm it.</p>
+            <article class="card prose" id="help-buy">
+              <h2 class="card-title">Buying and swapping</h2>
+              <details class="more"><summary>How does it work?</summary><p>You choose what you want, and it arrives at one of your own addresses. A licensed card company or an exchange service does the work, reached through critorino.com. The amount you see already has every fee taken out, and "Details" lists them.</p></details>
+              <details class="more"><summary>Will they ask me for ID?</summary><p>For cards, probably: a photo ID, a selfie or proof of address, on the card company's own page. Most swaps need none, but the service checks every one and can ask.</p></details>
+              <details class="more"><summary>It is taking too long</summary><p>Keep the reference. Come back to the same screen to see its state, or open a ticket with it at <a href="https://critorino.com/support" target="_blank" rel="noopener noreferrer">critorino.com/support</a>.</p></details>
+            </article>
 
-          <h2 class="card-title">Paying several people</h2>
-          <p>Payouts pays a list from one address. Each line is written down before it is sent. A line marked "Unsure" may have gone out: look at the address on the blockchain before you pay it again.</p>
+            <article class="card prose" id="help-keys">
+              <h2 class="card-title">Words, keys and backups</h2>
+              <details class="more"><summary>What must I never lose?</summary><p>Your 12 words, on paper. They are the only way to move your money. Critorino never stores them and nobody can recover them. Keep the words of every wallet you have used.</p></details>
+              <details class="more"><summary>What is kept here?</summary><p>Keys that can only watch, your requests, your settings and the last balances, encrypted in this browser or app. The passphrase that opens the console is not your 12 words, and it cannot be recovered either.</p></details>
+              <details class="more"><summary>How do I move to another computer?</summary><p>Keys, Backup saves an encrypted file with your requests and settings. Open it on the other one with "Restore a backup file". It never holds your 12 words.</p></details>
+              <p class="notice notice-warn">A computer or a phone is not a hardware wallet. Move large amounts to one regularly.</p>
+            </article>
 
-          <h2 class="card-title">Connecting a store</h2>
-          <p>A store that creates its own orders can derive the same addresses from the public keys:</p>
-          <pre class="code" tabindex="0">EVM      m/44'/60'/0'/0/i
+            <article class="card prose" id="help-device">
+              <h2 class="card-title">This device</h2>
+              <details class="more"><summary>Windows and Linux</summary><p>The program is one file, with nothing to install. If you close it while a payment is on its way, the Windows app waits beside the clock and tells you when the money arrives. On Linux it opens in your browser, and closing the program stops it.</p></details>
+              <details class="more"><summary>Android</summary><p>The app tells you when a payment arrives, even in the background, while the request is open. Android asks once for permission to show notifications.</p></details>
+              <details class="more"><summary>New versions</summary><p>The apps ask critorino.com once a day which version is the newest and tell you. They never download anything by themselves. You can turn that off in Settings.</p></details>
+            </article>
+
+            <article class="card prose" id="help-wrong">
+              <h2 class="card-title">When something is wrong</h2>
+              <details class="more"><summary>My customer paid and I do not see it</summary><ol><li>Press Refresh. Bitcoin can take an hour; the others, a few minutes.</li><li>Ask for the transaction number and look for it on the blockchain, to see which address and network it went to.</li><li>Search that address in Treasury. If it is there, the money is yours.</li></ol></details>
+              <details class="more"><summary>They used the wrong network</summary><p>Ethereum, Base, Arbitrum, Polygon and BNB share your addresses, so a payment on the wrong one still reached you. Refresh reads all of them, and Move funds can send it on.</p></details>
+              <details class="more"><summary>"Could not be read"</summary><p>The public service for that network did not answer. Your money is not affected. Wait a minute and press Refresh.</p></details>
+              <details class="more"><summary>"Not available right now" on Buy or Swap</summary><p>The service is paused or your connection cannot reach critorino.com. Payment links in crypto keep working.</p></details>
+              <details class="more"><summary>I need a person</summary><p>Open a ticket at <a href="https://critorino.com/support" target="_blank" rel="noopener noreferrer">critorino.com/support</a>. Nobody from Critorino will ever ask for your 12 words.</p></details>
+            </article>
+
+            <article class="card prose" id="help-store">
+              <h2 class="card-title">Connecting a store</h2>
+              <p>For WooCommerce, Shopify and websites, see <a href="https://critorino.com/integrations" target="_blank" rel="noopener noreferrer">critorino.com/integrations</a>. A store that creates its own orders can work out the same addresses from your public keys:</p>
+              <pre class="code" tabindex="0">EVM      m/44'/60'/0'/0/i
 TRON     m/44'/195'/0'/0/i
 Bitcoin  m/84'/0'/0'/0/i   (testnet: m/84'/1'/0'/0/i)</pre>
-          <p>Allocate the index atomically: insert with <code>UNIQUE (key_version_id, derivation_index)</code> and let the database refuse a collision. Reading the next free index and writing it back races.</p>
-
-          <h2 class="card-title">If money arrives in the wrong place</h2>
-          <p>A customer who pays on Base instead of Ethereum has still paid you, at the same address. Refresh reads every supported network, including ones you do not sell, and Move funds can collect from any of them.</p>
-        </article>
+              <p>Give out each number once: insert it with <code>UNIQUE (key_version_id, derivation_index)</code> and let the database refuse a repeat. Reading the next free number and writing it back can give the same one twice.</p>
+            </article>
+          </div>
+        </div>
       </section>
     </div>
   </div>

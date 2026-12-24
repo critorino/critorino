@@ -11,8 +11,8 @@ import { networksFor, type ChainEnv, type Network } from "@critorino/core/networ
 import { toast } from "../lib/dom.ts";
 import { EnvironmentMismatch, loadNetworks, loadPrices, type Prices } from "../lib/site.ts";
 import { readMonero } from "./monero.ts";
-import { isFunded, isUnread, scanBalances } from "./scan.ts";
-import { saveVault, uiPrefs, type OpenVault, type UiPrefs } from "./storage.ts";
+import { isFunded, isUnread, scanBalances, watches } from "./scan.ts";
+import { type AddressBalance, saveVault, uiPrefs, type OpenVault, type UiPrefs } from "./storage.ts";
 
 const WATCH_MS = 24 * 3_600_000;
 /** Addresses per network whose movements are listed, besides those of open requests: the ones handed out last. */
@@ -25,6 +25,7 @@ export interface Context {
   served: boolean;
   publicUrl: string | null;
   tunnel: boolean;
+  canTunnel: boolean;
   cardApi: string | null;
   swapApi: string | null;
   rampApi: string | null;
@@ -33,6 +34,8 @@ export interface Context {
   history: HistoryResult | null;
   notes: string[];
   refreshing: boolean;
+  /** What a refresh has read so far, only to be shown. Nothing is decided with it until every network is in. */
+  arrived: Map<string, AddressBalance[]>;
   ui: UiPrefs;
 }
 
@@ -77,6 +80,7 @@ export async function startContext(vault: OpenVault): Promise<Context> {
   let served = false;
   let publicUrl: string | null = null;
   let tunnel = false;
+  let canTunnel = false;
   let cardApi: string | null = null;
   let swapApi: string | null = null;
   let rampApi: string | null = null;
@@ -87,6 +91,7 @@ export async function startContext(vault: OpenVault): Promise<Context> {
     served = site.served;
     publicUrl = site.publicUrl;
     tunnel = site.tunnel;
+    canTunnel = site.canTunnel;
     cardApi = site.cardApi;
     swapApi = site.swapApi;
     rampApi = site.rampApi;
@@ -96,7 +101,7 @@ export async function startContext(vault: OpenVault): Promise<Context> {
       ? `The server in front of this page serves the other network. Your keys are for ${env}, so this console reads ${env} directly and the server's links and prices are not used.`
       : null;
   }
-  current = { vault, env, networks, served, publicUrl, tunnel, cardApi, swapApi, rampApi, warning, prices: null, history: null, notes: [], refreshing: false, ui: uiPrefs() };
+  current = { vault, env, networks, served, publicUrl, tunnel, canTunnel, cardApi, swapApi, rampApi, warning, prices: null, history: null, notes: [], refreshing: false, arrived: new Map(), ui: uiPrefs() };
   return current;
 }
 
@@ -242,15 +247,23 @@ export async function refresh(progress: RefreshProgress = () => {}): Promise<voi
   try {
     progress("Reading prices");
     context.prices = await loadPrices().catch(() => null);
+    const requested = invoiceIndices(context.vault.data.invoices);
+    let left = context.networks.filter((network) => !network.receiveOnly && watches(keys, network)).length;
+    progress(`Reading balances on ${left} networks`);
     const scan = await scanBalances({
       keys,
       networks: context.networks,
       settings: context.vault.data.settings,
-      alwaysInclude: invoiceIndices(context.vault.data.invoices),
-      onProgress: (network, scanned) => progress(`Reading ${network.label}, ${scanned} addresses`),
+      alwaysInclude: (network) => [...new Set([...requested, ...(context.vault.data.seen[network.id] ?? []).map(({ index }) => index)])],
+      onProgress: (network, rows) => {
+        progress(`${network.label} read, ${(left -= 1)} to go`);
+        context.arrived.set(network.id, rows);
+        changed();
+      },
     });
     if (current !== context) return;
     context.vault.data.scan = scan;
+    context.arrived.clear();
     for (const row of scan.rows) {
       if (!isFunded(row)) continue;
       const list = (context.vault.data.seen[row.network] ??= []);
@@ -276,6 +289,7 @@ export async function refresh(progress: RefreshProgress = () => {}): Promise<voi
     keepPaid();
     save();
   } finally {
+    context.arrived.clear();
     context.refreshing = false;
     changed();
   }

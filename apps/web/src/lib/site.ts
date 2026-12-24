@@ -28,6 +28,8 @@ export interface ServedConfig {
   chainEnv: ChainEnv;
   publicUrl?: string | null;
   tunnel?: boolean;
+  /** Whether this server can open a temporary public address by itself. */
+  canTunnel?: boolean;
   /** True where the person's own console lives: their server, their computer. */
   console?: boolean;
   cardApi?: string | null;
@@ -44,6 +46,7 @@ export interface SiteConfig {
   served: boolean;
   publicUrl: string | null;
   tunnel: boolean;
+  canTunnel: boolean;
   cardApi: string | null;
   swapApi: string | null;
   rampApi: string | null;
@@ -81,7 +84,7 @@ export async function loadNetworks(env: ChainEnv, preloaded?: ServedConfig | nul
   const served = preloaded === undefined ? await servedConfig() : preloaded;
   if (served && served.chainEnv !== env) {
     // The hosted site also opens practice payments, marked as such: whoever learns here has no second site to run.
-    if (HOSTED_API && env === "testnet") return { env, networks: networksFor(env), served: false, publicUrl: null, tunnel: false, cardApi: null, swapApi: null, rampApi: null };
+    if (HOSTED_API && env === "testnet") return { env, networks: networksFor(env), served: false, publicUrl: null, tunnel: false, canTunnel: false, cardApi: null, swapApi: null, rampApi: null };
     throw new EnvironmentMismatch("environment");
   }
   const rpcUrls: Record<string, string[]> = {};
@@ -92,7 +95,7 @@ export async function loadNetworks(env: ChainEnv, preloaded?: ServedConfig | nul
     if (configured.length) tokens[id] = Object.fromEntries(configured);
   }
   const publicUrl = typeof served?.publicUrl === "string" && /^https?:\/\//.test(served.publicUrl) ? served.publicUrl.replace(/\/+$/, "") : null;
-  return { env, networks: networksFor(env, { rpcUrls, tokens }), served: served !== null, publicUrl, tunnel: served?.tunnel === true, cardApi: cardApiFrom(served ?? null), swapApi: swapApiFrom(served ?? null), rampApi: rampApiFrom(served ?? null) };
+  return { env, networks: networksFor(env, { rpcUrls, tokens }), served: served !== null, publicUrl, tunnel: served?.tunnel === true, canTunnel: served?.canTunnel === true, cardApi: cardApiFrom(served ?? null), swapApi: swapApiFrom(served ?? null), rampApi: rampApiFrom(served ?? null) };
 }
 
 export interface Prices {

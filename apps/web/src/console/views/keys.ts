@@ -1,8 +1,8 @@
-import { byId, copyText, download, showWords, toast } from "../../lib/dom.ts";
+import { copyButton } from "../../lib/copy.ts";
+import { byId, download, showWords, toast } from "../../lib/dom.ts";
 import { moneroAddressAt, moneroFromPhrase, moneroSeed } from "@critorino/chains/monero";
 import { publicKeysFromMnemonic } from "@critorino/chains/keys";
 import { native, nativeMoneroSeed, nativeWallet, NotApproved } from "../../lib/native.ts";
-import { setIcon } from "../../lib/icons.ts";
 import { el } from "../../lib/table.ts";
 import { deriveSolanaAddresses, SOLANA_MAX_COUNT } from "@critorino/chains/solana";
 
@@ -22,12 +22,7 @@ function fact(list: HTMLElement, term: string, value: string, copy = false): voi
   const dd = el("dd", copy ? "fact-key" : "");
   dd.append(el(copy && value ? "code" : "span", "", value || "Not watched"));
   if (copy && value) {
-    const button = el("button", "button button-quiet button-icon");
-    button.type = "button";
-    button.setAttribute("aria-label", `Copy the ${term} key`);
-    setIcon(button, "copy");
-    button.addEventListener("click", async () => toast((await copyText(value)) ? "Copied." : "Copying failed."));
-    dd.append(button);
+    dd.append(copyButton(value, `Copy the ${term} key`));
   }
   row.append(dt, dd);
   list.append(row);

@@ -62,7 +62,7 @@ const DEFINITIONS: Record<string, Definition> = {
     nativeAssets: ["BTC"],
     assets: ["BTC"],
     tokens: [{}, {}],
-    rpcUrls: [["https://mempool.space"], ["https://mempool.space/testnet4"]],
+    rpcUrls: [["https://mempool.space", "https://blockstream.info"], ["https://mempool.space/testnet4"]],
     historyApi: [null, null],
     explorer: [
       { name: "Blockchain.com", address: "https://www.blockchain.com/explorer/addresses/btc/{a}", tx: "https://www.blockchain.com/explorer/transactions/btc/{t}" },

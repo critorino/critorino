@@ -1,4 +1,4 @@
-import { copyText, toast } from "../lib/dom.ts";
+import { copyButton } from "../lib/copy.ts";
 import { ApiFailure } from "../lib/hosted-api.ts";
 import { icon, type IconName } from "../lib/icons.ts";
 import { explain, t } from "../lib/page-language.ts";
@@ -44,9 +44,8 @@ export function choice<T extends string>(label: string, options: readonly (reado
   return { root, value: () => inputs.find((input) => input.checked)!.value as T };
 }
 
-export function copyRow(value: string, label = t("Copy")): HTMLDivElement {
-  return h("div", { class: "copy-row" }, h("code", {}, value), button(label, () => void copyText(value).then((copied) => toast(copied ? t("Copied.") : t("Select the text and copy it."))), "button-small", "copy"));
-}
+export const copyIcon = (value: string): HTMLButtonElement => copyButton(value, t("Copy"), { done: t("Copied."), failed: t("Select the text and copy it.") });
+export const copyRow = (value: string): HTMLDivElement => h("div", { class: "copy-row" }, h("code", {}, value), copyIcon(value));
 
 export const problem = (): HTMLParagraphElement => h("p", { class: "field-error", role: "alert" });
 

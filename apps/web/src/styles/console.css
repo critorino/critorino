@@ -646,6 +646,7 @@
 
 .pager {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
@@ -780,8 +781,105 @@
   color: var(--text-2);
 }
 
-.prose .card-title:not(:first-child) {
-  margin-top: var(--space-4);
+.prose ol,
+.prose ul,
+.steps-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: 1.3em;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+
+.prose li::marker,
+.steps-list li::marker {
+  color: var(--accent-text);
+  font-weight: 650;
+}
+
+/* Every question on the page is one line until somebody asks it. */
+.prose .card-title + .more,
+.prose p + .more {
+  margin-top: var(--space-3);
+}
+
+.prose .more {
+  padding-bottom: 0;
+}
+
+.prose .more[open] {
+  padding-bottom: var(--space-4);
+}
+
+.prose .more > summary {
+  color: var(--text);
+  font-size: var(--text-body);
+}
+
+.help {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.help-topics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.help-topics .card {
+  scroll-margin-top: calc(64px + var(--space-4));
+}
+
+.help-nav {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  overflow-x: auto;
+}
+
+.help-nav a {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.help-nav a:hover {
+  background: var(--accent-wash);
+  color: var(--text);
+}
+
+.tunnel {
+  padding: var(--space-4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--shape-ticket-sm);
+}
+
+.tunnel .button {
+  justify-self: start;
+}
+
+@media (min-width: 1100px) {
+  .help {
+    grid-template-columns: 220px minmax(0, 72ch);
+  }
+
+  .help-nav {
+    position: sticky;
+    top: calc(64px + var(--space-4));
+    flex-direction: column;
+  }
 }
 
 .code {

@@ -2,6 +2,7 @@
    Shop = tienda, key = clave, pass = pase, notices = avisos, look = apariencia. */
 
 export const SHOP: Readonly<Record<string, string>> = {
+  "Copy": "Copiar",
   // Sections
   "Products": "Productos",
   "Customers": "Clientes",
@@ -110,7 +111,6 @@ export const SHOP: Readonly<Record<string, string>> = {
   "Its page, ready to share": "Su página, lista para compartir",
   "Put it in an app built with AI": "Ponerlo en una app hecha con IA",
   "Paste this into Lovable, Cursor, Claude or the assistant you use.": "Pega esto en Lovable, Cursor, Claude o el asistente que uses.",
-  "Copy the text": "Copiar el texto",
   "Select the text and copy it.": "Selecciona el texto y cópialo.",
   "See it": "Verlo",
   "{price} for {count} credits": "{price} por {count} créditos",

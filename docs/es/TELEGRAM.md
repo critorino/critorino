@@ -14,8 +14,8 @@ use nuestro nombre no somos nosotros.
 3. Recibes un mensaje con el monto, un número de pedido, un código QR y un botón por moneda. Reenvíalo, o
    toca Compartir para ponerlo en cualquier chat.
 
-No tienes que salir de la conversación. Escribe el nombre del bot y un monto en cualquier chat, `@nombre 25`,
-y envía el mensaje: el cobro aparece ahí, aunque el bot no sea miembro. En un grupo donde sí lo sea, `/charge 25` hace lo
+No tienes que salir de la conversación. En cualquier chat, escribe el nombre del bot y un monto, `@nombre 25`, y toca el cobro
+que aparece encima del teclado: queda en ese chat, aunque el bot no sea miembro. En un grupo donde sí lo sea, `/charge 25` hace lo
 mismo. En ambos casos el dinero va a la billetera de quien lo pidió.
 
 Un cobro queda abierto tres horas. Una dirección tiene un solo cobro abierto a la vez, porque dos pagos a

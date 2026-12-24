@@ -1,4 +1,4 @@
-import { bindMenus, byId, toast } from "../lib/dom.ts";
+import { bindMenus, byId, glideTo, toast } from "../lib/dom.ts";
 import { mountIcons, setIcon } from "../lib/icons.ts";
 import { changed, ctx, isOpenConsole, isSending, onChange, refresh, relativeTime, saveNow, startContext, stopContext } from "./context.ts";
 import { connectInto, openElsewhere, openGate, protectInto, startGate } from "./gate.ts";
@@ -46,7 +46,8 @@ let view: View = "overview";
 let idleTimer: number | undefined;
 
 function viewFromHash(): View {
-  const name = window.location.hash.replace(/^#/, "");
+  const name = window.location.hash.slice(1);
+  if (name.startsWith("help-")) return "help";
   return name in TITLES ? (name as View) : "overview";
 }
 
@@ -61,6 +62,8 @@ function showView(next: View): void {
   document.title = `${TITLES[next]} | Critorino console`;
   closeMenu();
   if (isOpenConsole()) RENDER[next]();
+  const topic = next === "help" ? document.getElementById(window.location.hash.slice(1)) : null;
+  if (topic) glideTo(topic, "start");
 }
 
 function setMenu(open: boolean): void {

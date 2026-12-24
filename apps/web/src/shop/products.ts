@@ -2,11 +2,11 @@ import { plainAmount } from "@critorino/core/amounts";
 import { formatMoney } from "@critorino/core/summary";
 
 import { productPrompt } from "../lib/ai-prompt.ts";
-import { copyText, toast } from "../lib/dom.ts";
+import { toast } from "../lib/dom.ts";
 import { f, moneyLocale, pageLocale, t } from "../lib/page-language.ts";
 import { HOSTED_API } from "../lib/site.ts";
 import { railKey, type Desk, type Kind, type Product, type Rail } from "./desk.ts";
-import { button, choice, copyRow, field, form, h, panel, problem, Say, tag, work } from "./ui.ts";
+import { button, choice, copyIcon, copyRow, field, form, h, panel, problem, Say, tag, work } from "./ui.ts";
 
 const number = (value: number): string => new Intl.NumberFormat(pageLocale).format(value);
 
@@ -102,8 +102,7 @@ function productCard(desk: Desk, product: Product, edit: () => void, redraw: () 
       copyRow(product.page),
       h("details", { class: "shop-prompt" }, h("summary", {}, t("Put it in an app built with AI")),
         h("p", { class: "hint" }, t("Paste this into Lovable, Cursor, Claude or the assistant you use.")),
-        h("pre", { class: "shop-code" }, prompt),
-        button(t("Copy the text"), () => void copyText(prompt).then((copied) => toast(copied ? t("Copied.") : t("Select the text and copy it."))), "button-small", "copy"))),
+        h("div", { class: "shop-code" }, h("pre", {}, prompt), copyIcon(prompt)))),
     h("div", { class: "shop-actions" },
       !product.archived ? h("a", { class: "button button-small", href: product.page, target: "_blank", rel: "noopener" }, t("See it")) : null,
       button(t("Change"), edit, "button-small"), toggle), note);

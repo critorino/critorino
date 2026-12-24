@@ -1,7 +1,8 @@
 import { formatMoney } from "@critorino/core/summary";
 
 import { wearBrand } from "../lib/brand.ts";
-import { byId, copyText } from "../lib/dom.ts";
+import { bindCopy } from "../lib/copy.ts";
+import { byId } from "../lib/dom.ts";
 import { ApiFailure, ask } from "../lib/hosted-api.ts";
 import { applyStaticText, language } from "../lib/i18n.ts";
 import { mountIcons } from "../lib/icons.ts";
@@ -220,11 +221,7 @@ byId<HTMLFormElement>("pass-form").addEventListener("submit", async (event) => {
     problem.textContent = explain(error);
   }
 });
-byId("pass-copy").addEventListener("click", async () => {
-  const button = byId("pass-copy");
-  button.lastChild!.textContent = (await copyText(pass ?? "")) ? t("Copied") : t("Select and copy");
-  window.setTimeout(() => { button.lastChild!.textContent = t("Copy"); }, 1600);
-});
+bindCopy(byId<HTMLButtonElement>("pass-copy"), () => pass ?? "");
 document.getElementById("remind")?.addEventListener("click", async () => {
   const button = byId<HTMLButtonElement>("remind");
   byId("remind-error").textContent = "";

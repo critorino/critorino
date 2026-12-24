@@ -348,6 +348,8 @@ pub fn run() -> ! {
                     }
                 }
             },
+            // Its links die with this program, and Cloudflare's must not be left running alone.
+            Event::LoopDestroyed => desktop.runtime.block_on(desktop.app.tunnel.close()),
             _ => {}
         }
     })

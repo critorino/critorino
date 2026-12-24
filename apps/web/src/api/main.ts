@@ -1,4 +1,5 @@
-import { byId, copyText, typedAmount } from "../lib/dom.ts";
+import { bindCopy } from "../lib/copy.ts";
+import { byId, typedAmount } from "../lib/dom.ts";
 import { mountIcons } from "../lib/icons.ts";
 import { ApiFailure, ask, newKey } from "../lib/hosted-api.ts";
 
@@ -114,18 +115,10 @@ function bindTabs(): void {
   });
 }
 
-function bindCopy(id: string, text: () => string): void {
-  const button = byId<HTMLButtonElement>(id);
-  button.addEventListener("click", async () => {
-    button.lastChild!.textContent = (await copyText(text())) ? "Copied" : "Select and copy";
-    window.setTimeout(() => { button.lastChild!.textContent = "Copy"; }, 1600);
-  });
-}
-
 mountIcons();
 bindTabs();
-bindCopy("key-copy", () => key);
-bindCopy("code-copy", () => document.querySelector('.api-code pre:not([hidden])')?.textContent?.trim() ?? "");
+bindCopy(byId<HTMLButtonElement>("key-copy"), () => key);
+bindCopy(byId<HTMLButtonElement>("code-copy"), () => document.querySelector('.api-code pre:not([hidden])')?.textContent?.trim() ?? "");
 byId<HTMLFormElement>("key-form").addEventListener("submit", (event) => void getKey(event));
 byId<HTMLFormElement>("pay-form").addEventListener("submit", (event) => void pay(event));
 input("pay-address").addEventListener("input", () => {

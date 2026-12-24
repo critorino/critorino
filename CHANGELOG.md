@@ -11,7 +11,9 @@ First public version.
   and Solana, in BTC, ETH, BNB, SOL, USDC and USDT, and for Monero, seen by the seller alone.
 - Checkout with QR codes, browser wallets, receipts, card payments and payment with other coins. English and Spanish.
 - Request page: a link, QR code, PDF or email from an address and an amount.
-- Console: watch wallets from public keys, track requests, send, collect, refund, buy and swap.
+- Console: watch wallets from public keys, list and export up to 10,000 addresses per network, track requests, send, collect,
+  refund, buy and swap.
+- Links that open at critorino.com, at your own address, or at a temporary one opened from Settings.
 - Payouts: pay a list of people with one approval, now or every week or month.
 - A spending key can be saved on your own phone or computer, with a fingerprint or a password and a daily limit.
 - WooCommerce plugin, for shops that use the payments API.

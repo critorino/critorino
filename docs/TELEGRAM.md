@@ -14,8 +14,8 @@ using our name is not us.
 3. You get a message with the amount, an order number, a QR code and one button per coin. Forward it,
    or tap Share to drop it into any chat.
 
-You don't have to leave a conversation. Type the bot's name and an amount in any chat, `@name 25`, and send
-the message: the request appears there, even where the bot is not a member. In a group where it is, `/charge 25` does the same. Either way the
+You don't have to leave a conversation. In any chat, type the bot's name and an amount, `@name 25`, and tap the request that
+appears above the keyboard: it goes into that chat, even where the bot is not a member. In a group where it is, `/charge 25` does the same. Either way the
 money goes to the wallet of whoever asked.
 
 A request stays open for three hours. One wallet address holds one open request at a time, because two

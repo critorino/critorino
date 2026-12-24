@@ -7,12 +7,13 @@ use hyper::body::Body as Incoming;
 use hyper::header::{ACCEPT, ACCESS_CONTROL_ALLOW_ORIGIN, CACHE_CONTROL, CONTENT_TYPE, HeaderMap, HeaderValue, LINK, ORIGIN, VARY};
 use hyper::{Method, Request, Response, StatusCode};
 use serde_json::{Value, json};
-use tokio::sync::{Mutex, RwLock};
+use tokio::sync::Mutex;
 
 use crate::agents::{Agents, asked_for, wants_markdown};
 use crate::orders::{Registry, is_order_reference, now_ms};
 use crate::prices::Prices;
 use crate::settings::{ChainEnv, Settings};
+use crate::tunnel::{Trouble, Tunnel};
 use crate::updates;
 
 pub type Body = Full<Bytes>;
@@ -24,7 +25,7 @@ pub struct App {
     pub client: reqwest::Client,
     pub prices: Prices,
     pub orders: Mutex<Registry>,
-    pub tunnel_url: RwLock<Option<String>>,
+    pub tunnel: Tunnel,
     /// Only on the public site.
     pub agents: Option<Agents>,
 }
@@ -320,6 +321,7 @@ fn config(settings: &Settings, tunnel_url: Option<&str>, console: bool) -> Value
         "basePath": settings.base_path,
         "publicUrl": tunnel_url.or(settings.public_url.as_deref()),
         "tunnel": tunnel_url.is_some(),
+        "canTunnel": console && settings.public_url.is_none(),
         "console": console,
         "cardApi": settings.card_api,
         "swapApi": settings.swap_api,
@@ -357,7 +359,7 @@ where
 
     match (method.clone(), path.as_str()) {
         (Method::GET, "/api/health") => json_response(StatusCode::OK, &json!({ "ok": true, "chainEnv": app.settings.chain_env, "role": "treasury-console" })),
-        (Method::GET, "/api/config") => json_response(StatusCode::OK, &config(&app.settings, app.tunnel_url.read().await.as_deref(), !checkout_only)),
+        (Method::GET, "/api/config") => json_response(StatusCode::OK, &config(&app.settings, app.tunnel.url().await.as_deref(), !checkout_only)),
         (Method::GET, "/api/prices") => {
             let snapshot = app.prices.snapshot().await;
             json_response(StatusCode::OK, &json!({
@@ -401,6 +403,22 @@ where
                     StatusCode::NOT_FOUND,
                     "This payment link is no longer available. It may have expired, or been replaced on the seller's server.",
                 ),
+            }
+        }
+        (Method::POST, "/api/tunnel") if from_another_site(request.headers()) => error(StatusCode::UNSUPPORTED_MEDIA_TYPE, "Send it as application/json."),
+        (Method::POST, "/api/tunnel") if app.settings.public_url.is_none() => {
+            let open = read_json(request).await.ok().and_then(|body| body.get("open").and_then(Value::as_bool));
+            match open {
+                Some(true) => match Tunnel::open(&app).await {
+                    Ok(url) => json_response(StatusCode::OK, &json!({ "url": url })),
+                    Err(Trouble::Missing) => json_response(StatusCode::OK, &json!({ "url": null, "missing": true })),
+                    Err(Trouble::Failed(message)) => error(StatusCode::BAD_GATEWAY, &message),
+                },
+                Some(false) => {
+                    app.tunnel.close().await;
+                    json_response(StatusCode::OK, &json!({ "url": null }))
+                }
+                None => error(StatusCode::BAD_REQUEST, "Say whether to open it: {\"open\": true}."),
             }
         }
         (Method::GET, "/api/latest") if app.settings.updates.is_some() => {

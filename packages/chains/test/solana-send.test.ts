@@ -67,7 +67,7 @@ test("the phone's approval sends the same transaction as the key itself, for SOL
         getLatestBlockhash: () => ({ value: { blockhash: BLOCKHASH } }),
         getBalance: () => ({ value: 1_000_000_000 }),
         getFeeForMessage: () => ({ value: 5_000 }),
-        getTokenAccountsByOwner: () => ({ value: [{ pubkey: associatedTokenAddress(owner.address, USDC), account: { owner: TOKEN_PROGRAM, data: { parsed: { info: { tokenAmount: { amount: "45000000" } } } } } }] }),
+        getMultipleAccounts: ([places]) => ({ value: (places as string[]).map((place) => (place === associatedTokenAddress(owner.address, USDC) ? { lamports: 2_039_280, owner: TOKEN_PROGRAM, data: { parsed: { info: { tokenAmount: { amount: "45000000" } } } } } : null)) }),
         simulateTransaction: () => ({ value: { err: null } }),
         sendTransaction: (params) => { sent.push(String(params[0])); return "5".repeat(87); },
         getSignatureStatuses: () => ({ value: [{ err: null, confirmationStatus: "confirmed" }] }),

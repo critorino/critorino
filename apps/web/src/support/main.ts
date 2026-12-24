@@ -1,5 +1,6 @@
 import { mountIcons } from "../lib/icons.ts";
-import { bindMenus, byId, copyText, toast } from "../lib/dom.ts";
+import { bindCopy } from "../lib/copy.ts";
+import { bindMenus, byId, toast } from "../lib/dom.ts";
 import { explain, f, pageLocale, t } from "../lib/page-language.ts";
 import { solveChallenge } from "../lib/pow.ts";
 import { keep, recall } from "../lib/store.ts";
@@ -225,6 +226,6 @@ byId<HTMLFormElement>("ticket-form").addEventListener("submit", (event) => void 
 byId("ticket-message").addEventListener("input", () => {
   byId("message-count").textContent = `${byId<HTMLTextAreaElement>("ticket-message").value.length} / 4000`;
 });
-byId("opened-copy").addEventListener("click", async () => toast((await copyText(byId("opened-link").textContent ?? "")) ? t("Link copied.") : t("Copy failed. Select the link and copy it.")));
+bindCopy(byId<HTMLButtonElement>("opened-copy"), byId("opened-link"), { done: t("Link copied."), failed: t("Copy failed. Select the link and copy it.") });
 addEventListener("hashchange", route);
 route();

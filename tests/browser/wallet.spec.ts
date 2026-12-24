@@ -220,7 +220,7 @@ test("USDT on TRON with no TRX for its fee is offered the exact TRX it lacks, no
     await page.locator("[data-view=treasury] [data-move]").click();
     await page.locator("#move-network").selectOption("TRON");
     await page.locator("#move-asset").selectOption("USDT");
-    for (const id of ["#move-to", "#move-to-2"]) await page.locator(id).fill("TUEZSdKsoDHQMeZwihtdoBiN46zxhGWYdH");
+    for (const id of ["#move-to", "#move-to-2"]) await page.locator(id).fill("TWer2Ygk5TEheHp3TPuYeqxmB6SsGZmaL6");
     await page.locator("#move-phrase").fill(PHRASE);
     await page.locator("#move-check").click();
   };
@@ -236,4 +236,94 @@ test("USDT on TRON with no TRX for its fee is offered the exact TRX it lacks, no
   await check();
   await expect(page.locator("#move-plan")).toContainText("Ready", { timeout: 40_000 });
   await expect(page.locator("#move-error")).toBeEmpty();
+});
+
+test("every address shows at once, thousands of them, each with its network's own coin beside its tokens", async ({ page, world }) => {
+  const TRON = "TWer2Ygk5TEheHp3TPuYeqxmB6SsGZmaL6", SOLANA = "oeYf6KAJkLYhBuR8CiGc6L4D4Xtfepr85fuDgA9kq96";
+  world.give("POLYGON", FIRST, 25n * 10n ** 17n);
+  world.give("POLYGON", FIRST, 40_000_000n, "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359");
+  world.give("TRON", TRON, 7_000_000n);
+  world.give("TRON", TRON, 12_000_000n, "USDT");
+  world.give("SOLANA", SOLANA, 3_000_000_000n);
+  world.down.add("mempool.space").add("blockstream.info");
+  await watchWallet(page);
+  await openView(page, "treasury");
+  const rows = page.locator("#treasury-table tbody tr");
+  await expect(rows).toHaveCount(25, { timeout: 3_000 });
+  await expect(rows.first()).toContainText("bc1");
+
+  const first = async (network: string): Promise<import("@playwright/test").Locator> => { await page.locator("#treasury-network").selectOption(network); return rows.first(); };
+  await expect(await first("POLYGON")).toContainText("2.5 POL", { timeout: 30_000 });
+  await expect(await first("POLYGON")).toContainText("40 USDC");
+  await expect(await first("TRON")).toContainText("7 TRX");
+  await expect(await first("TRON")).toContainText("12 USDT");
+  await expect(await first("SOLANA")).toContainText("3 SOL");
+
+  await page.locator("#treasury-network").selectOption("BASE");
+  await page.locator("#treasury-count").selectOption("10000");
+  await expect(page.locator("#treasury-pager")).toContainText("Page 1 of 400");
+  await page.locator("#treasury-search").fill("9999");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("9999");
+  const deep = (await rows.first().locator(".address-cell a").textContent())!;
+  world.give("BASE", deep, 5_000_000n, USDC_BASE);
+  await page.getByRole("button", { name: "Read these balances" }).click();
+  await expect(rows.first()).toContainText("5 USDC", { timeout: 15_000 });
+
+  // Found once, it is read again with the rest from then on.
+  await page.locator("#treasury-search").fill("");
+  await page.locator("#refresh").click();
+  await page.locator("#treasury-funded").check({ force: true });
+  await expect(page.locator("#treasury-table")).toContainText("9999", { timeout: 40_000 });
+  await fits(page);
+});
+
+test("a copy button is an icon that turns into a tick", async ({ page, context, browserName }) => {
+  if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await watchWallet(page);
+  await openView(page, "treasury");
+  const copy = page.locator("#treasury-table .copy").first();
+  await expect(copy).toHaveAccessibleName("Copy address 0");
+  await copy.click();
+  if (browserName !== "chromium") return;
+  await expect(copy).toHaveClass(/is-copied/);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await page.locator("#treasury-table .address-cell a").first().textContent());
+  await expect(copy).not.toHaveClass(/is-copied/, { timeout: 4_000 });
+});
+
+test("a temporary address is opened from Settings, says what is missing, and new links use it", async ({ page }) => {
+  let installed = false;
+  await page.route("**/api/tunnel", (route) => route.fulfill({ json: (route.request().postDataJSON() as { open: boolean }).open ? (installed ? { url: "https://quiet-river.trycloudflare.com" } : { url: null, missing: true }) : { url: null } }));
+  await watchWallet(page);
+  await openView(page, "settings");
+  await page.locator("#tunnel-toggle").click();
+  await expect(page.locator("#tunnel-missing")).toContainText("cloudflared");
+  installed = true;
+  await page.locator("#tunnel-toggle").click();
+  await expect(page.locator("#link-home-now")).toContainText("https://quiet-river.trycloudflare.com");
+  await expect(page.locator("#tunnel-missing")).toBeHidden();
+  await openView(page, "payments");
+  await page.locator("#link-amount").fill("5");
+  await page.locator("#link-label").fill("Ana");
+  await page.locator("#link-form button[type=submit]").click();
+  await expect(page.locator("#result-url")).toContainText("quiet-river.trycloudflare.com", { timeout: 30_000 });
+  await openView(page, "settings");
+  await page.locator("#tunnel-toggle").click();
+  await expect(page.locator("#link-home-now")).toContainText("critorino.com");
+
+  await page.locator("label.choice", { hasText: "My own address" }).click();
+  await page.locator("#own-address summary").click();
+  await expect(page.locator("#own-address")).toContainText("Publish it on Cloudflare");
+  await fits(page);
+});
+
+test("Help answers by topic, and its links stay on Help", async ({ page }) => {
+  await watchWallet(page);
+  await openView(page, "help");
+  await page.locator(".help-nav").getByText("Sending money").click();
+  await expect(page.locator("#view-title")).toHaveText("Help");
+  await expect(page.locator("#help-send")).toBeInViewport();
+  await page.locator("#help-send summary").first().click();
+  await expect(page.locator("#help-send")).toContainText("Check first");
+  await fits(page);
 });

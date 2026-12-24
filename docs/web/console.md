@@ -12,7 +12,7 @@ checkout alone (`npm run build:checkout`), so the console is never published the
 | `home.ts` | The first screen without a wallet: Request, Buy and Swap, and what was done on this device with its status |
 | `gate.ts` | The optional wallet and unlocking: create, connect keys or a phrase, restore a backup, choose protection |
 | `context.ts` | The open console's state, debounced saving, price and balance refresh, shared formatting |
-| `scan.ts` | Balance reading per chain with a gap limit, retries and a per-network deadline |
+| `scan.ts` | Addresses from the public keys, and balance reading per chain with a gap limit, retries and a per-network deadline |
 | `move.ts` | Move funds: check (dry run), confirm, send; the phrase or key is cleared afterwards |
 | `signing.ts` | How a form signs: the phone's screen, the saved key or the 12 words. Shared by moving funds and paying a list |
 | `saved-keys.ts` | A spending key kept on this device: on a computer sealed with its own password (`packages/core/src/spending.ts`), on the phone shown only |
@@ -70,10 +70,19 @@ Settings choose between two strategies (`packages/core/src/allocation.ts`):
 Both refuse to put two open requests on one address. A manual address number under "More options"
 is checked the same way.
 
+## The address list
+
+Treasury (`views/treasury.ts`) works its addresses out from the public keys, a page at a time, so it needs no connection and shows
+them at once: the first 100, up to 10,000, or any single number. Balances fill in as each network answers. The automatic reading
+covers the first 25 and goes on while it finds money. "Read these balances" reads the addresses on the screen beyond that; one that
+holds money is read on every refresh from then on. Solana lists only what the recovery phrase gave, and Monero shows no balance.
+
 ## Balance reading
 
-Refresh reads prices, then every watched network, then transaction history. Per network it walks
-addresses from 0 and stops after the configured run of empty addresses (default 20) or at the
+Refresh reads prices, then every watched network at the same time, then transaction history. Most networks are asked about many
+addresses in one question: a multicall contract on the EVM networks and TRON, and ten accounts per call on Solana, where a token is
+read at the owner's associated address because free services no longer look accounts up by owner. Bitcoin is one question per
+address, and is given up after three failures. Per network it walks addresses from 0 and stops after the configured run of empty addresses (default 20) or at the
 configured maximum (default 1000). Addresses with open requests are always read. Each read is
 retried three times; one that still fails is shown as unknown and listed, never counted as zero.
 A network that takes longer than 90 seconds stops and reports how far it got.

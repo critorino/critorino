@@ -1,4 +1,5 @@
 import { t } from "../lib/page-language.ts";
+import { bindCopy } from "../lib/copy.ts";
 
 export function followSections(): void {
   const links = new Map<string, HTMLAnchorElement>();
@@ -30,19 +31,9 @@ export function followSections(): void {
 }
 
 export function copyButtons(): void {
-  document.querySelectorAll<HTMLButtonElement>(".code-copy").forEach((button) => {
-    button.addEventListener("click", async () => {
-      const code = button.closest(".code-card")?.querySelector("code")?.textContent ?? "";
-      try {
-        await navigator.clipboard.writeText(code.trim());
-        button.textContent = t("Copied");
-      } catch {
-        button.textContent = t("Select and copy");
-      }
-      setTimeout(() => {
-        button.textContent = t("Copy");
-      }, 1600);
-    });
+  document.querySelectorAll<HTMLElement>(".code-card, .shelf-steps .copy-row").forEach((card) => {
+    const [button, code] = [card.querySelector<HTMLButtonElement>(".copy"), card.querySelector<HTMLElement>("code")];
+    if (button && code) bindCopy(button, code);
   });
 }
 

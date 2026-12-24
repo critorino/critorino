@@ -431,7 +431,7 @@ const tables = (body: string): string => body.replace(/<table>[\s\S]*?<\/table>/
 
 const dressed = (body: string): string => tables(body)
   .replace(/<pre><code(?: class="language-([\w-]+)")?>/g, (_match, language?: string) =>
-    `<figure class="code-card"><figcaption><span class="code-dots" aria-hidden="true"></span><span>${escapeHtml(language ?? "Example")}</span><button class="code-copy" type="button">Copy</button></figcaption><pre tabindex="0"><code>`)
+    `<figure class="code-card"><figcaption><span class="code-dots" aria-hidden="true"></span><span>${escapeHtml(language ?? "Example")}</span><button class="copy" type="button" aria-label="Copy the code"></button></figcaption><pre tabindex="0"><code>`)
   .replace(/<\/code><\/pre>/g, "</code></pre></figure>")
   .replace(/<table>/g, '<div class="table-card"><table>')
   .replace(/<\/table>/g, "</table></div>");

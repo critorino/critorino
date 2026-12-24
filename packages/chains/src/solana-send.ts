@@ -3,7 +3,7 @@ import { ed25519 } from "@noble/curves/ed25519.js";
 import { base58Decode, base58Encode } from "@critorino/core/base58";
 
 import type { SpendingKey } from "./keys.ts";
-import { ASSOCIATED_TOKEN_PROGRAM, associatedTokenAddress, solanaRpc, TOKEN_PROGRAM } from "./solana.ts";
+import { ASSOCIATED_TOKEN_PROGRAM, associatedTokenAddress, solanaRpc, TOKEN_PROGRAM, tokenAccountsOf } from "./solana.ts";
 import type { Fetch, SweepEntry } from "./types.ts";
 
 export const SYSTEM_PROGRAM = "11111111111111111111111111111111";
@@ -156,11 +156,6 @@ function base64(bytes: Uint8Array): string {
   return btoa(text);
 }
 
-interface TokenAccount {
-  pubkey: string;
-  account: { owner: string; data: { parsed: { info: { tokenAmount: { amount: string } } } } };
-}
-
 export interface SolanaSweepOptions {
   urls: readonly string[];
   keys: readonly SpendingKey[];
@@ -224,11 +219,11 @@ export async function sweepSolana(options: SolanaSweepOptions): Promise<SweepEnt
         }
         transfers.push({ instructions: [systemTransfer(key.address, destination, amount)], amount, payer: key.address, partial: amount < requested });
       } else {
-        const accounts = await solanaRpc<{ value: TokenAccount[] }>(urls, "getTokenAccountsByOwner", [key.address, { mint }, { encoding: "jsonParsed", commitment: "confirmed" }], fetcher);
+        const accounts = await tokenAccountsOf(urls, key.address, mint, fetcher);
         let wanted = amounts?.get(key.address) ?? null;
         const payer = feeWallet?.address ?? key.address;
         // One payment is one transfer, so an exact amount has to come out of a single token account.
-        const whole = options.exact && wanted !== null ? accounts.value.filter((account) => BigInt(account.account.data.parsed.info.tokenAmount.amount) >= wanted!).slice(0, 1) : accounts.value;
+        const whole = options.exact && wanted !== null ? accounts.filter((account) => BigInt(account.account.data.parsed.info.tokenAmount.amount) >= wanted!).slice(0, 1) : accounts;
         for (const account of whole) {
           const held = BigInt(account.account.data.parsed.info.tokenAmount.amount);
           const amount = wanted === null ? held : (wanted < held ? wanted : held);
@@ -244,7 +239,7 @@ export async function sweepSolana(options: SolanaSweepOptions): Promise<SweepEnt
           });
           if (wanted !== null) wanted -= amount;
         }
-        if (options.exact && wanted !== null && wanted > 0n) throw new Error(accounts.value.length > 1 ? `The ${asset} is spread over several token accounts and none holds this amount. Move all of it to one address first.` : `Not enough ${asset}.`);
+        if (options.exact && wanted !== null && wanted > 0n) throw new Error(accounts.length > 1 ? `The ${asset} is spread over several token accounts and none holds this amount. Move all of it to one address first.` : `Not enough ${asset}.`);
         if (!transfers.length) {
           entries.push({ ...base, status: "skipped", reason: `No ${asset} to move.` });
           continue;

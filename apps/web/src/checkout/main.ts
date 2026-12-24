@@ -21,7 +21,8 @@ import { qrToSvg, receiptHtml, receiptPdf, safeFileName, type QrMatrix, type Rec
 import { orderSummary, type OrderSummary } from "@critorino/core/summary";
 
 import { coinIcon, icon, mountIcons, networkIcon } from "../lib/icons.ts";
-import { bindMenus, byId, closeMenus, copyText, download, framed, glideTo, toast } from "../lib/dom.ts";
+import { bindCopy } from "../lib/copy.ts";
+import { bindMenus, byId, closeMenus, download, framed, glideTo, toast } from "../lib/dom.ts";
 import { applyStaticText, language, type Language } from "../lib/i18n.ts";
 import { qrMatrix, qrPng } from "../lib/qr.ts";
 import { apiUrl, BASE, EnvironmentMismatch, fetchJson, loadNetworks, loadPrices, type Prices, type SiteConfig } from "../lib/site.ts";
@@ -1042,10 +1043,7 @@ function bindStatic(): void {
   bindCard(() => state.card);
   bindSwap();
   document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((button) => {
-    button.addEventListener("click", async () => {
-      const text = button.dataset["copy"] === "amount" ? state.quote?.amount ?? "" : currentAddress();
-      toast((await copyText(text)) ? t("Copied.") : t("Copying failed. Select the text instead."));
-    });
+    bindCopy(button, () => (button.dataset["copy"] === "amount" ? state.quote?.amount ?? "" : currentAddress()), { done: t("Copied."), failed: t("Copying failed. Select the text instead.") });
   });
   document.querySelectorAll<HTMLButtonElement>("[data-method]").forEach((tab) => {
     tab.addEventListener("click", () => {

@@ -4,6 +4,7 @@ import { availableCoins, type PaymentPayload } from "@critorino/core/paylink";
 import { emailSnippet, mailtoUrl, qrToSvg, receiptHtml, receiptPdf, safeFileName, type ReceiptData, type ReceiptOptions } from "@critorino/core/receipt";
 import { orderSummary } from "@critorino/core/summary";
 
+import { bindCopy } from "./copy.ts";
 import { byId, closeMenus, copyText, download, toast } from "./dom.ts";
 import { f, t } from "./page-language.ts";
 import { qrMatrix, qrPng } from "./qr.ts";
@@ -77,7 +78,7 @@ export function bindShare(current: () => ShareResult | null): void {
       if (result) action(result);
     });
   };
-  byId("result-copy").addEventListener("click", async () => toast((await copyText(current()?.url ?? "")) ? t("Link copied.") : t("Copying failed.")));
+  bindCopy(byId<HTMLButtonElement>("result-copy"), () => current()?.url ?? "", { done: t("Link copied."), failed: t("Copying failed.") });
   act("share-snippet", (result) => void copyText(emailSnippet(result.data, result.words)).then((ok) => toast(ok ? t("Email HTML copied.") : t("Copying failed."))));
   act("share-button", (result) => void copyText(buttonSnippet(result.url, f("Pay {amount}", { amount: result.data.requested }))).then((ok) => toast(ok ? t("Button code copied. Paste it into your page's HTML.") : t("Copying failed."))));
   act("share-embed", (result) => void copyText(embedSnippet(result.url, f("Payment to {name}", { name: result.payload.l }))).then((ok) => toast(ok ? t("Embed code copied. Paste it where the checkout should appear.") : t("Copying failed."))));

@@ -3,13 +3,16 @@ import { openEvm, readEvmBalances } from "@critorino/chains/evm";
 import { deriveAddresses, type DerivedAddress } from "@critorino/chains/keys";
 import { moneroAddressAt } from "@critorino/chains/monero";
 import { readSolanaBalances } from "@critorino/chains/solana";
-import { accountStatus, tokenBalance, tronClient } from "@critorino/chains/tron";
+import { readTronBalances, tronClient } from "@critorino/chains/tron";
 import { decimalsFor, type Network } from "@critorino/core/networks";
 import { mapWithLimit } from "@critorino/core/scan";
 
 import type { AddressBalance, ScanResult, VaultSettings, WatchKeys } from "./storage.ts";
 
 const NETWORK_DEADLINE_MS = 90_000;
+const FAILURES_ALLOWED = 3;
+/** As many as the first page of the list shows, so that none of them is left unread. */
+export const PAGE_SIZE = 25;
 
 export function watches(keys: WatchKeys, network: Network): boolean {
   if (network.kind === "SOLANA") return Boolean(keys.solAddresses?.length);
@@ -40,7 +43,7 @@ async function retry<T>(work: () => Promise<T>, attempts = 3): Promise<T | null>
   return null;
 }
 
-async function readWindow(network: Network, entries: DerivedAddress[]): Promise<AddressBalance[]> {
+export async function readBalances(network: Network, entries: DerivedAddress[]): Promise<AddressBalance[]> {
   const blank = (entry: DerivedAddress): AddressBalance => ({ network: network.id, index: entry.index, address: entry.address, assets: {} });
   const rows = entries.map(blank);
 
@@ -60,29 +63,20 @@ async function readWindow(network: Network, entries: DerivedAddress[]): Promise<
 
   if (network.kind === "BITCOIN") {
     const client = esploraClient(network.rpcUrls);
+    let failed = 0;
     await mapWithLimit(rows, 3, async (row) => {
-      const utxos = await retry(() => fetchUtxos(client, row.address));
+      // A service that is down would be asked again for each address, and everybody would wait for it.
+      const utxos = failed < FAILURES_ALLOWED ? await retry(() => fetchUtxos(client, row.address)) : null;
+      if (!utxos) failed += 1;
       row.assets["BTC"] = utxos ? utxos.reduce((sum, utxo) => sum + utxo.value, 0n).toString() : null;
     });
     return rows;
   }
 
-  if (network.kind === "SOLANA") {
-    await mapWithLimit(rows, 2, async (row) => {
-      const read = await retry(() => readSolanaBalances(network.rpcUrls, row.address, network.tokens));
-      for (const asset of [...network.nativeAssets, ...Object.keys(network.tokens)]) row.assets[asset] = read?.[asset]?.toString() ?? null;
-    });
-    return rows;
-  }
-
-  const client = tronClient(network.rpcUrls);
-  await mapWithLimit(rows, 4, async (row) => {
-    const status = await retry(() => accountStatus(client, row.address));
-    row.assets["TRX"] = status ? status.balanceSun.toString() : null;
-    for (const [asset, contract] of Object.entries(network.tokens)) {
-      const held = status && !status.activated ? 0n : await retry(() => tokenBalance(client, contract, row.address));
-      row.assets[asset] = held === null ? null : held.toString();
-    }
+  const addresses = entries.map((entry) => entry.address);
+  const read = await retry(() => network.kind === "SOLANA" ? readSolanaBalances(network.rpcUrls, addresses, network.tokens) : readTronBalances(tronClient(network.rpcUrls), addresses, network.tokens));
+  rows.forEach((row, position) => {
+    for (const asset of [...network.nativeAssets, ...Object.keys(network.tokens)]) row.assets[asset] = read?.[position]?.[asset]?.toString() ?? null;
   });
   return rows;
 }
@@ -99,20 +93,19 @@ export interface ScanOptions {
   keys: WatchKeys;
   networks: readonly Network[];
   settings: VaultSettings;
-  alwaysInclude: readonly number[];
-  onProgress?: (network: Network, scanned: number) => void;
+  /** Addresses read even when they come after a long empty stretch. */
+  alwaysInclude: (network: Network) => readonly number[];
+  /** Each network as soon as it is read. */
+  onProgress?: (network: Network, rows: AddressBalance[]) => void;
 }
 
+/** Every network at the same time, because each one is a different service. */
 export async function scanBalances({ keys, networks, settings, alwaysInclude, onProgress = () => {} }: ScanOptions): Promise<ScanResult> {
-  const rows: AddressBalance[] = [];
-  const depth: Record<string, number> = {};
-  const failures: string[] = [];
   const window = Math.max(1, settings.gapLimit);
-
-  for (const network of networks) {
-    if (network.receiveOnly || !watches(keys, network)) continue;
+  const read = await Promise.all(networks.filter((network) => !network.receiveOnly && watches(keys, network)).map(async (network) => {
+    const rows: AddressBalance[] = [];
+    const failures: string[] = [];
     const deadline = Date.now() + NETWORK_DEADLINE_MS;
-    const seen = new Set<number>();
     let cursor = 0;
     let gap = 0;
     try {
@@ -121,31 +114,26 @@ export async function scanBalances({ keys, networks, settings, alwaysInclude, on
           failures.push(`${network.label}: stopped after 90 s at ${cursor} addresses. The endpoints are slow or limiting requests.`);
           break;
         }
-        const count = Math.min(window, settings.maxDepth - cursor);
+        const count = Math.min(cursor ? window : Math.max(window, PAGE_SIZE), settings.maxDepth - cursor);
         const batch = addressesFor(keys, network, cursor, count);
         if (!batch.length) break;
-        const found = await readWindow(network, batch);
-        for (const row of found) {
+        for (const row of await readBalances(network, batch)) {
           rows.push(row);
-          seen.add(row.index);
           gap = isFunded(row) ? 0 : gap + 1;
         }
         cursor += count;
-        onProgress(network, cursor);
       }
-      const missing = alwaysInclude.filter((index) => !seen.has(index));
-      if (missing.length) {
-        const extra = missing.flatMap((index) => addressesFor(keys, network, index, 1));
-        rows.push(...(await readWindow(network, extra)));
-      }
+      const missing = alwaysInclude(network).filter((index) => index >= cursor);
+      if (missing.length) rows.push(...(await readBalances(network, missing.flatMap((index) => addressesFor(keys, network, index, 1)))));
     } catch (error) {
       failures.push(`${network.label}: ${error instanceof Error ? error.message : String(error)}`);
     }
-    depth[network.id] = cursor;
-    const unread = rows.filter((row) => row.network === network.id && isUnread(row)).length;
+    const unread = rows.filter(isUnread).length;
     if (unread) failures.push(`${network.label}: ${unread} address${unread === 1 ? "" : "es"} could not be read. Their balances show as unknown.`);
-  }
-  return { at: Date.now(), rows, depth, failures };
+    onProgress(network, rows);
+    return { network, rows, cursor, failures };
+  }));
+  return { at: Date.now(), rows: read.flatMap(({ rows }) => rows), depth: Object.fromEntries(read.map(({ network, cursor }) => [network.id, cursor])), failures: read.flatMap(({ failures }) => failures) };
 }
 
 export interface Holding {

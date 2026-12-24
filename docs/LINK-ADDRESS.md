@@ -11,7 +11,7 @@ the address new links will use.
 |---|---|---|---|
 | **critorino.com** | Our checkout with your name on the order | Nothing | Until their deadline |
 | **My own address** | Your domain | A domain, and the checkout hosted on it | Until their deadline (short links: see below) |
-| **A temporary tunnel** | A random `trycloudflare.com` address | `cloudflared` installed, your computer left on | Until you stop the server |
+| **A temporary address** | A random `trycloudflare.com` address | `cloudflared` installed, your computer left on | Until you close it or stop the program |
 
 ## What Automatic does
 
@@ -40,7 +40,7 @@ remove that trust, use your own address.
 1. Press the button and sign in to Cloudflare. It copies the code to your GitHub or GitLab and publishes the checkout.
 2. You get an address such as `https://critorino-pay.your-name.workers.dev`. Your own domain is optional: add it in the
    Worker's **Settings, Domains & Routes**.
-3. In the console, choose **My own address** and enter that address.
+3. In the console, choose **My own address** and enter that address. Settings has these steps and the button too.
 
 It holds the pages your customers need and `/request`. It has no console, no keys and no list of your orders.
 
@@ -66,17 +66,22 @@ Short links are kept in the server's memory, so **restarting the server ends the
 unless you give it a folder to keep them in: add `CRITORINO_DATA=/var/lib/critorino`. The downloaded
 program for Windows and Linux does this by itself. Full links never depend on the server.
 
-## Use a temporary tunnel
+## Use a temporary address
 
 For a market stall, a demo or a home computer with no domain.
 
-1. Install `cloudflared` from Cloudflare's official releases.
-2. Start the server with `CRITORINO_TUNNEL=on`.
+**In the program for Windows or Linux, or on your own server:** Settings, "Open a temporary address". It uses `cloudflared`, a free
+program from Cloudflare. If this computer does not have it, the console says how to install it: `winget install --id Cloudflare.cloudflared`
+on Windows, or [Cloudflare's downloads](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/).
+"Close it" ends it at any time.
 
-The server opens a tunnel to a checkout-only port, prints the address and uses it for new links. The
-console is never reachable through it. When the server stops, the tunnel closes and **its links stop
-opening**, even unpaid ones. A new start gets a new address. So give every tunnel link a short deadline,
-and use your own domain or critorino.com for invoices.
+**When a server starts:** set `CRITORINO_TUNNEL=on`.
+
+Phones cannot do it, because a phone is not reachable from outside. There, use critorino.com or your own domain.
+
+Only the payment page is reachable through that address, never the console. When you close it or the program stops, **its links stop
+opening**, even unpaid ones, and the next one has another address. So give every link a short deadline, and use your own domain or
+critorino.com for invoices.
 
 Cloudflare offers these tunnels for testing, without a guarantee that they stay up. It also carries the
 page unencrypted through its own servers, as any relay does.

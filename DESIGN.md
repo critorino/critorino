@@ -183,6 +183,8 @@ can be checked character by character.
   and copy rows. Headline amounts (the total, the checkout amount, "send exactly") use the display
   font with `tabular-nums`. Long values wrap with `overflow-wrap: anywhere`; they are never truncated without
   a way to see and copy the whole value.
+- One copy button everywhere (`lib/copy.ts`): an icon beside the value, with no words, that turns into a tick. Its name for people
+  who hear the page says what it copies. Actions that copy something the page does not show, such as a link in a list, keep their words.
 
 ## Layout
 

@@ -1,11 +1,15 @@
 import type { LinkHome, LinkOrigin } from "@critorino/core/link-home";
 import { poolSizeProblem } from "@critorino/core/scan";
 
+import { bindCopy } from "../../lib/copy.ts";
 import { byId, toast } from "../../lib/dom.ts";
-import { linkHomeFor } from "../../lib/site.ts";
+import { apiUrl, fetchJson, linkHomeFor } from "../../lib/site.ts";
 import { changed, ctx, save } from "../context.ts";
 import { saveUiPrefs, type UiPrefs } from "../storage.ts";
 import { lookForUpdates } from "../updates.ts";
+
+/** Longer than the server waits for Cloudflare. */
+const TUNNEL_WAIT_MS = 50_000;
 
 export function applyTheme(theme: UiPrefs["theme"]): void {
   if (theme === "system") delete document.documentElement.dataset["theme"];
@@ -33,12 +37,53 @@ function chosenHome(): LinkHome {
 function showHome(): void {
   const choice = chosenHome();
   const field = byId<HTMLInputElement>("set-checkout");
-  field.closest<HTMLElement>(".field")!.hidden = choice !== "own";
+  byId("own-address").hidden = choice !== "own";
   const typed = field.value.trim();
   const own = choice === "own" && URL.canParse(typed) ? typed : null;
   const now = linkHomeFor({ linkHome: choice, checkoutUrl: own }, ctx());
-  const note = now.kind === "server" && ctx().tunnel ? "A temporary tunnel. Its links stop working when this server stops." : NOW[now.kind];
+  const note = now.kind === "server" && ctx().tunnel ? "It stops working when you close it or close Critorino." : NOW[now.kind];
   byId("link-home-now").textContent = choice === "own" && !own ? "Enter the address below." : `New links open at ${now.origin}. ${note}`;
+}
+
+const ON_WINDOWS = /Windows/.test(navigator.userAgent);
+
+function showTunnel(): void {
+  const { canTunnel, tunnel, publicUrl } = ctx();
+  byId("tunnel").hidden = !canTunnel;
+  byId("link-auto-hint").textContent = canTunnel ? "The temporary address below while it is open. Otherwise critorino.com." : publicUrl ? "This server's public address." : "critorino.com, from this device.";
+  byId("tunnel-note").textContent = tunnel && publicUrl
+    ? `Open at ${publicUrl}. New links use it. Keep this computer on, and give each link a short deadline.`
+    : "For a stall, a demo or a day without a domain. This computer serves the payment page, and those links stop working when you close Critorino. The console stays private.";
+  byId("tunnel-toggle").textContent = tunnel ? "Close it" : "Open a temporary address";
+}
+
+/** The server does it, because a page cannot start a program. */
+async function toggleTunnel(): Promise<void> {
+  const context = ctx();
+  const button = byId<HTMLButtonElement>("tunnel-toggle");
+  const problem = byId("tunnel-error");
+  const open = !context.tunnel;
+  problem.textContent = "";
+  byId("tunnel-missing").hidden = true;
+  button.disabled = true;
+  button.textContent = open ? "Opening..." : "Closing...";
+  try {
+    const { url, missing } = await fetchJson<{ url: string | null; missing?: boolean }>(apiUrl("/api/tunnel"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ open }) }, TUNNEL_WAIT_MS);
+    byId("tunnel-missing").hidden = !missing;
+    byId("tunnel-windows").hidden = !ON_WINDOWS;
+    context.publicUrl = url;
+    context.tunnel = url !== null;
+    if (url) {
+      context.vault.data.settings.linkHome = "auto";
+      byId("settings-form").querySelector<HTMLInputElement>('input[name="link-home"][value="auto"]')!.checked = true;
+      save();
+    }
+  } catch (error) {
+    problem.textContent = error instanceof Error ? error.message : String(error);
+  }
+  button.disabled = false;
+  showTunnel();
+  showHome();
 }
 
 function checkoutUrl(): string | null {
@@ -81,6 +126,8 @@ export function bindSettings(): void {
   });
   byId("settings-form").querySelectorAll<HTMLInputElement>('input[name="link-home"]').forEach((radio) => radio.addEventListener("change", showHome));
   byId("set-checkout").addEventListener("input", showHome);
+  byId("tunnel-toggle").addEventListener("click", () => void toggleTunnel());
+  bindCopy(byId<HTMLButtonElement>("tunnel-copy"), byId("tunnel-command"));
   byId("settings-form").querySelectorAll<HTMLInputElement>('input[name="allocation"]').forEach((radio) => {
     radio.addEventListener("change", syncPoolField);
   });
@@ -97,6 +144,7 @@ export function renderSettings(): void {
   const homeRadio = byId("settings-form").querySelector<HTMLInputElement>(`input[name="link-home"][value="${settings.linkHome}"]`);
   if (homeRadio) homeRadio.checked = true;
   showHome();
+  showTunnel();
   const radio = byId("settings-form").querySelector<HTMLInputElement>(`input[name="allocation"][value="${settings.allocation}"]`);
   if (radio) radio.checked = true;
   byId<HTMLInputElement>("set-pool").value = String(settings.poolSize);

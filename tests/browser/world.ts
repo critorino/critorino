@@ -176,7 +176,7 @@ export class World {
       return { json: Array.isArray(calls) ? calls.map(one) : one(calls) };
     }
     if (url.hostname === "critorino.com" && url.pathname === "/downloads.json") return this.newest ? { json: this.newest } : { status: 404, text: "" };
-    if (url.hostname === "mempool.space") return this.#esplora(url.pathname.replace(/^\/(?:testnet4\/)?api/, ""), body);
+    if (url.hostname === "mempool.space" || url.hostname === "blockstream.info") return this.#esplora(url.pathname.replace(/^\/(?:testnet4\/)?api/, ""), body);
     if (MONERO_NODES.has(url.hostname)) return { json: this.#monero(url.pathname, body) };
     if (url.hostname === "api.trongrid.io") return this.#tron(url.pathname, body);
     if (url.hostname.includes("solana")) return this.#solana(body);
@@ -244,6 +244,14 @@ export class World {
     if (path === "/wallet/getaccountresource") return { json: { freeNetLimit: 600, freeNetUsed: 0 } };
     if (path === "/wallet/getchainparameters") return { json: { chainParameter: [{ key: "getEnergyFee", value: 100 }, { key: "getTransactionFee", value: 1000 }, { key: "getCreateNewAccountFeeInSystemContract", value: 1_000_000 }, { key: "getCreateAccountFee", value: 100_000 }] } };
     if (path === "/wallet/triggerconstantcontract") {
+      if (asked()["function_selector"]!.startsWith("aggregate3(")) {
+        const [calls] = CALLS.decodeFunctionData("aggregate3", `${CALLS.getFunction("aggregate3")!.selector}${asked()["parameter"]}`) as unknown as [{ callData: string }[]];
+        const held = calls.map(({ callData }) => {
+          const call = CALLS.parseTransaction({ data: callData })!;
+          return [true, zeroPadValue(toBeHex(this.#balance("TRON", tronAddressFromEvm(call.args[0] as string), call.name === "balanceOf" ? "USDT" : undefined)), 32)];
+        });
+        return { json: { result: { result: true }, constant_result: [CALLS.encodeFunctionResult("aggregate3", [held]).slice(2)] } };
+      }
       if (asked()["function_selector"] === "transfer(address,uint256)") return { json: { result: { result: true }, energy_used: 64_285, transaction: { ret: [{}] } } };
       const owner = tronAddressFromEvm(`0x${asked()["owner_address"]!.slice(2)}`);
       return { json: { result: { result: true }, constant_result: [this.#balance("TRON", owner, "USDT").toString(16).padStart(64, "0")] } };
@@ -253,8 +261,12 @@ export class World {
   }
 
   #solana(body: string): { json: unknown } {
-    const { id, method } = JSON.parse(body) as { id: number; method: string };
-    const results: Record<string, unknown> = { getBalance: { context: { slot: 1 }, value: 0 }, getTokenAccountsByOwner: { context: { slot: 1 }, value: [] }, getSignaturesForAddress: [], getLatestBlockhash: { context: { slot: 1 }, value: { blockhash: "1".repeat(32), lastValidBlockHeight: 1 } } };
+    const { id, method, params } = JSON.parse(body) as { id: number; method: string; params: unknown[] };
+    const accounts = (method === "getMultipleAccounts" ? params[0] as string[] : []).map((address) => {
+      const [held, token] = [this.#balance("SOLANA", address), this.#balance("SOLANA", address, "TOKEN")];
+      return held || token ? { lamports: Number(held), owner: "11111111111111111111111111111111", data: token ? { parsed: { info: { tokenAmount: { amount: String(token) } } } } : ["", "base64"] } : null;
+    });
+    const results: Record<string, unknown> = { getBalance: { context: { slot: 1 }, value: 0 }, getMultipleAccounts: { context: { slot: 1 }, value: accounts }, getSignaturesForAddress: [], getLatestBlockhash: { context: { slot: 1 }, value: { blockhash: "1".repeat(32), lastValidBlockHeight: 1 } } };
     if (!(method in results)) this.unknown.push(`solana ${method}`);
     return { json: { jsonrpc: "2.0", id, result: results[method] ?? null } };
   }

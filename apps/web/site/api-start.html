@@ -13,7 +13,7 @@
           <p class="hint" id="key-note" aria-live="polite">No email and no form. Your browser solves a small puzzle instead, which takes a few seconds.</p>
           <p class="hint">With a key you accept the <a href="/terms">terms</a> and the <a href="/data-processing">data processing terms</a>.</p>
           <div class="api-key" id="key-result" hidden>
-            <div class="copy-row"><code id="key-value"></code><button class="button" type="button" id="key-copy" data-icon="copy">Copy</button></div>
+            <div class="copy-row"><code id="key-value"></code><button class="copy" type="button" id="key-copy" aria-label="Copy the key"></button></div>
             <p class="notice notice-warn">Shown once. Whoever has it can create payments in your name, so keep it on your server, never in a page or an app.</p>
           </div>
         </form>
@@ -52,7 +52,7 @@
               <button type="button" role="tab" id="tab-py" aria-controls="code-py" aria-selected="false" tabindex="-1">Python</button>
               <button type="button" role="tab" id="tab-mcp" aria-controls="code-mcp" aria-selected="false" tabindex="-1">AI agent (MCP)</button>
             </div>
-            <button class="code-copy" type="button" id="code-copy">Copy</button>
+            <button class="copy" type="button" id="code-copy" aria-label="Copy the code"></button>
           </div>
           <pre class="code" id="code-curl" role="tabpanel" aria-labelledby="tab-curl" tabindex="0"><code>curl %API_URL%/api/v1/payments \
   -H "Authorization: Bearer <i data-key>YOUR_KEY</i>" \

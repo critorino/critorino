@@ -4,7 +4,8 @@ import { startSwap, swapCoins, swapQuote, swapState, type SwapQuote, type SwapSt
 
 import { createCoinPicker, type CoinPicker, type PickerCoin } from "../lib/coin-picker.ts";
 import { networkName } from "@critorino/core/network-names";
-import { bindMenus, byId, complain, copyText, glideTo, toast, typedAmount } from "../lib/dom.ts";
+import { bindCopy } from "../lib/copy.ts";
+import { bindMenus, byId, complain, glideTo, typedAmount } from "../lib/dom.ts";
 import { mountIcons } from "../lib/icons.ts";
 import { explain, f, t } from "../lib/page-language.ts";
 import { qrMatrix } from "../lib/qr.ts";
@@ -228,9 +229,7 @@ async function start(): Promise<void> {
   byId("swap-form").addEventListener("submit", (event) => void submit(event));
   byId("deposit-new").addEventListener("click", showForm);
   for (const button of Array.from(document.querySelectorAll<HTMLButtonElement>("[data-copy]"))) {
-    button.addEventListener("click", async () => {
-      if (await copyText(byId(button.dataset["copy"] ?? "").textContent ?? "")) toast(t("Copied."));
-    });
+    bindCopy(button, byId(button.dataset["copy"] ?? ""), { done: t("Copied."), failed: t("Copying failed.") });
   }
   render();
   void refreshQuote();

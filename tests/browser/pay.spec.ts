@@ -73,6 +73,7 @@ test("a payment that lands while the page is away is found when it loads again, 
 test("a Bitcoin payment on its way is still on its way after the page loads again", async ({ page, world }) => {
   await page.goto(link());
   await choose(page, "BTC");
+  await expect(page.locator("#due-amount")).toContainText("BTC");
   const amount = await page.locator("#due-amount").innerText();
   await page.waitForFunction(() => /"baseline":"0"/.test(localStorage.getItem("critorino.pay.v1") ?? ""));
   world.prices["bitcoin"] = 90_000;

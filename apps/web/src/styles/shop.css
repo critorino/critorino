@@ -237,12 +237,22 @@ details.shop-more.glass[open] {
 }
 
 .shop-code {
-  max-height: 320px;
-  margin: 0;
-  padding: var(--space-4);
+  position: relative;
   border: 1px solid var(--line);
   border-radius: var(--shape-ticket-sm);
   background: var(--sunken);
+}
+
+.shop-code .copy {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+}
+
+.shop-code pre {
+  max-height: 320px;
+  margin: 0;
+  padding: var(--space-4) calc(var(--space-4) + 32px) var(--space-4) var(--space-4);
   font: 400 var(--text-small) / 1.55 var(--font-figure);
   overflow: auto;
   overflow-wrap: anywhere;

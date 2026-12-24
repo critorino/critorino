@@ -977,6 +977,26 @@ main > .band,
   font-size: var(--text-small);
 }
 
+.shelf-steps {
+  display: grid;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  color: var(--stage-text-2);
+  font-size: var(--text-small);
+  line-height: 1.55;
+}
+
+.shelf-steps p {
+  padding: 0;
+}
+
+.shelf-steps ol {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: 1.3em;
+}
+
 .shelf-check code {
   overflow-wrap: anywhere;
   color: var(--stage-text-2);
@@ -1756,22 +1776,8 @@ main > .band,
   margin-right: 30px;
 }
 
-.code-copy {
-  margin-left: auto;
-  min-height: 32px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--text);
-  font: 600 var(--text-micro) / 1 var(--font-ui);
-  cursor: pointer;
-  transition: border-color var(--motion), background var(--motion);
-}
-
-.code-copy:hover {
-  border-color: var(--accent-text);
-  background: var(--accent-wash);
+.code-card .copy {
+  margin: -4px -6px -4px auto;
 }
 
 .code-card pre {

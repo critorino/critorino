@@ -6,7 +6,8 @@ import { startSwap, swapCoins, swapQuote, swapState, type SwapCoin, type SwapCoi
 import { knownNetwork } from "@critorino/core/network-names";
 import { helpLink, HOSTED_SWAP_API } from "@critorino/core/services";
 
-import { byId, copyText, toast } from "../lib/dom.ts";
+import { bindCopy } from "../lib/copy.ts";
+import { byId } from "../lib/dom.ts";
 import { poll, unhurried } from "../lib/poll.ts";
 import { qrMatrix } from "../lib/qr.ts";
 import { remember, remembered, type Memory } from "./memory.ts";
@@ -226,9 +227,9 @@ export function bindSwap(): void {
     setStatus(null);
   });
   document.querySelectorAll<HTMLButtonElement>("[data-swap-copy]").forEach((button) => {
-    button.addEventListener("click", async () => {
-      const text = button.dataset["swapCopy"] === "amount" ? (byId("swap-pay").textContent ?? "").split(" ")[0] ?? "" : byId("swap-address").textContent ?? "";
-      toast((await copyText(text)) ? current?.context.t("Copied.") ?? "Copied." : current?.context.t("Copying failed. Select the text instead.") ?? "");
+    bindCopy(button, () => (button.dataset["swapCopy"] === "amount" ? (byId("swap-pay").textContent ?? "").split(" ")[0] ?? "" : byId("swap-address").textContent ?? ""), {
+      get done() { return current?.context.t("Copied.") ?? "Copied."; },
+      get failed() { return current?.context.t("Copying failed. Select the text instead.") ?? "Copying failed."; },
     });
   });
 }

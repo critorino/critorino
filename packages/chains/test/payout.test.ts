@@ -5,7 +5,7 @@ import * as btc from "@scure/btc-signer";
 
 import { spendingKeyAt } from "../src/keys.ts";
 import { checkPayout, sendPayout, type PayoutNetwork, type PayoutOptions } from "../src/payout.ts";
-import { associatedTokenAddress, solanaKeyAt, TOKEN_PROGRAM } from "../src/solana.ts";
+import { solanaKeyAt, TOKEN_PROGRAM } from "../src/solana.ts";
 import type { SweepEntry } from "../src/types.ts";
 import { approvedBy } from "./approved.ts";
 
@@ -75,7 +75,7 @@ function solana(accounts: number[], answers: Record<string, (params: unknown[]) 
     getLatestBlockhash: () => ({ value: { blockhash: BLOCKHASH } }),
     getBalance: () => ({ value: 1_000_000_000 }),
     getFeeForMessage: () => ({ value: 5_000 }),
-    getTokenAccountsByOwner: () => ({ value: accounts.map((amount) => ({ pubkey: associatedTokenAddress(owner.address, USDC), account: { owner: TOKEN_PROGRAM, data: { parsed: { info: { tokenAmount: { amount: String(amount) } } } } } })) }),
+    getMultipleAccounts: ([places]) => ({ value: (places as string[]).map((_, at) => (accounts[at] === undefined ? null : { lamports: 2_039_280, owner: TOKEN_PROGRAM, data: { parsed: { info: { tokenAmount: { amount: String(accounts[at]) } } } } })) }),
     simulateTransaction: () => ({ value: { err: null } }),
     sendTransaction: (params) => { sent.push(String(params[0])); return "5".repeat(87); },
     getSignatureStatuses: () => ({ value: [{ err: null, confirmationStatus: "confirmed" }] }),

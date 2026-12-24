@@ -14,6 +14,7 @@ mod window;
 
 use std::convert::Infallible;
 use std::net::SocketAddr;
+use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -21,13 +22,14 @@ use hyper::server::conn::http1;
 use hyper::service::service_fn;
 use hyper_util::rt::{TokioIo, TokioTimer};
 use tokio::net::TcpListener;
-use tokio::sync::{Mutex, RwLock};
+use tokio::sync::Mutex;
 
 use crate::http::{App, handle};
 use crate::files::HAS_PAGES;
 use crate::orders::{Registry, now_ms};
 use crate::prices::Prices;
 use crate::settings::{ChainEnv, Settings};
+use crate::tunnel::Tunnel;
 
 /// Whoever opens a connection has this long to ask for something, so that idle ones cannot use them all up.
 const ASK_WITHIN: Duration = Duration::from_secs(20);
@@ -55,6 +57,11 @@ async fn listen(app: Arc<App>, host: &str, port: u16, checkout_only: bool) -> Re
     Ok(address)
 }
 
+/// A port for the checkout alone, that only this computer reaches. Boxed, because what answers there can ask for one too.
+fn checkout_only(app: Arc<App>) -> Pin<Box<dyn Future<Output = Result<u16, String>> + Send>> {
+    Box::pin(async move { listen(app, "127.0.0.1", 0, true).await.map(|address| address.port()) })
+}
+
 fn open(settings: Settings) -> Result<Arc<App>, String> {
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(8))
@@ -70,7 +77,7 @@ fn open(settings: Settings) -> Result<Arc<App>, String> {
         None => Registry::new(settings.max_orders),
     };
     let agents = if settings.site_enabled { agents::Agents::read(&settings.pages) } else { None };
-    Ok(Arc::new(App { client, orders: Mutex::new(orders), prices, tunnel_url: RwLock::new(None), agents, settings }))
+    Ok(Arc::new(App { client, orders: Mutex::new(orders), prices, tunnel: Tunnel::default(), agents, settings }))
 }
 
 async fn run() -> Result<(), String> {
@@ -106,10 +113,11 @@ async fn run() -> Result<(), String> {
     }
     if let Some(port) = settings.checkout_port {
         let checkout = listen(app.clone(), &settings.checkout_bind, port, true).await?;
+        app.tunnel.use_port(checkout.port());
         println!("  checkout-only endpoint: http://{checkout}{}/pay", settings.base_path);
         if settings.tunnel {
             println!("  opening a temporary tunnel to it");
-            tokio::spawn(tunnel::run(app.clone(), port));
+            tokio::spawn(tunnel::run(app.clone()));
         } else {
             println!("  point a tunnel or reverse proxy at THIS port, never the console's");
         }
@@ -118,6 +126,7 @@ async fn run() -> Result<(), String> {
         println!("  console locked: only requests carrying the console secret reach it");
     }
     tokio::signal::ctrl_c().await.map_err(|error| error.to_string())?;
+    app.tunnel.close().await;
     Ok(())
 }
 

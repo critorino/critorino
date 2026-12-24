@@ -6,7 +6,8 @@ import { qrToSvg } from "@critorino/core/receipt";
 import { ServiceError } from "@critorino/core/service-client";
 import { startSwap, swapCoins, swapQuote, swapState, type SwapCoins, type SwapSession, type SwapStatus } from "@critorino/core/swap";
 
-import { byId, copyText, toast, typedAmount } from "../../lib/dom.ts";
+import { bindCopy } from "../../lib/copy.ts";
+import { byId, typedAmount } from "../../lib/dom.ts";
 import { aMoment } from "../../lib/poll.ts";
 import { qrMatrix } from "../../lib/qr.ts";
 import { fillFees } from "../../lib/summary.ts";
@@ -312,7 +313,7 @@ export function bindExchange(): void {
   for (const id of ["cswap-amount", "cswap-index"]) input(id).addEventListener("input", refreshSwap);
   for (const id of ["cswap-from", "cswap-to"]) select(id).addEventListener("change", refreshSwap);
   byId("cswap-new").addEventListener("click", resetSwap);
-  byId("cswap-copy").addEventListener("click", async () => toast((await copyText(byId("cswap-deposit-address").textContent ?? "")) ? "Address copied." : "Copying failed."));
+  bindCopy(byId<HTMLButtonElement>("cswap-copy"), byId("cswap-deposit-address"));
 }
 
 export async function renderExchange(): Promise<void> {

@@ -106,15 +106,11 @@
 
 /* A finger needs more room than these show. */
 @media (pointer: coarse) {
-  .button-small,
-  .code-copy,
-  .copy-row .button {
+  .button-small {
     position: relative;
   }
 
-  .button-small::before,
-  .code-copy::before,
-  .copy-row .button::before {
+  .button-small::before {
     content: "";
     position: absolute;
     inset: -6px -2px;
@@ -448,8 +444,41 @@
   line-clamp: 3;
 }
 
-.copy-row .button {
-  min-height: 36px;
+/* The one copy button, beside what it copies. A finger gets 44 pixels, more than it shows. */
+.copy {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--motion), background var(--motion);
+}
+
+.copy::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.copy .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.copy:hover {
+  background: var(--accent-wash);
+  color: var(--text);
+}
+
+.copy.is-copied {
+  color: var(--accent-text);
 }
 
 .menu {

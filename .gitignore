@@ -31,6 +31,8 @@ dist-site/
 dist-vercel/
 release/
 apps/web/site/pages/
+# Written by the launch once the programs are really on GitHub.
+apps/web/site/downloads.json
 apps/android/build/
 .vercel/
 .wrangler/

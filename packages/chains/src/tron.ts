@@ -1,6 +1,7 @@
-import { SigningKey, getBytes, hexlify, sha256 } from "ethers";
+import { Interface, SigningKey, getBytes, hexlify, sha256 } from "ethers";
 
 import { formatAtomic } from "@critorino/core/amounts";
+import { mapWithLimit } from "@critorino/core/scan";
 
 import { isTronAddress, tronToHex, type SpendingKey } from "./keys.ts";
 import { ChainReadError, type Fetch, type SweepEntry } from "./types.ts";
@@ -103,6 +104,50 @@ export async function tokenBalance(client: TronClient, contract: string, owner: 
   const raw = (result["constant_result"] as unknown[] | undefined)?.[0];
   if (typeof raw !== "string" || !/^[0-9a-fA-F]*$/.test(raw)) throw new ChainReadError("TRON returned no token balance.");
   return raw ? BigInt(`0x${raw}`) : 0n;
+}
+
+/** A public contract that answers many reads in one call. Only on the main network. */
+const TRON_MULTICALL = "TEazPvZwDjDtFeJupyo7QunvnrnUjPH8ED";
+const ADDRESSES_PER_QUESTION = 40;
+const MANY = new Interface([
+  "function aggregate3((address target, bool allowFailure, bytes callData)[] calls) view returns ((bool success, bytes returnData)[] returnData)",
+  "function getEthBalance(address addr) view returns (uint256)",
+  "function balanceOf(address owner) view returns (uint256)",
+]);
+const asEvm = (address: string): string => `0x${tronToHex(address).slice(2)}`;
+
+async function readTogether(client: TronClient, addresses: readonly string[], tokens: Readonly<Record<string, string>>): Promise<Record<string, bigint>[]> {
+  const assets = Object.entries(tokens);
+  const calls = addresses.flatMap((address) => [
+    [asEvm(TRON_MULTICALL), true, MANY.encodeFunctionData("getEthBalance", [asEvm(address)])],
+    ...assets.map(([, contract]) => [asEvm(contract), true, MANY.encodeFunctionData("balanceOf", [asEvm(address)])]),
+  ]);
+  const answer = await client.post("/wallet/triggerconstantcontract", {
+    owner_address: tronToHex(addresses[0]!),
+    contract_address: tronToHex(TRON_MULTICALL),
+    function_selector: MANY.getFunction("aggregate3")!.format("sighash"),
+    parameter: MANY.encodeFunctionData("aggregate3", [calls]).slice(10),
+  });
+  const raw = (answer["constant_result"] as unknown[] | undefined)?.[0];
+  if (typeof raw !== "string" || !raw) throw new ChainReadError("TRON did not answer for these addresses together.");
+  const read = [...(MANY.decodeFunctionResult("aggregate3", `0x${raw}`)[0] as Iterable<[boolean, string]>)];
+  if (read.length !== calls.length || read.some(([fine, value]) => !fine || value.length < 66)) throw new ChainReadError("TRON left some of these addresses out.");
+  const width = assets.length + 1;
+  return addresses.map((_, position) => Object.fromEntries(["TRX", ...assets.map(([asset]) => asset)].map((asset, at) => [asset, BigInt(read[position * width + at]![1])])));
+}
+
+/** One by one only where there is no way to ask for many. */
+export async function readTronBalances(client: TronClient, addresses: readonly string[], tokens: Readonly<Record<string, string>>): Promise<Record<string, bigint>[]> {
+  const read: Record<string, bigint>[] = [];
+  for (let from = 0; from < addresses.length; from += ADDRESSES_PER_QUESTION) {
+    const part = addresses.slice(from, from + ADDRESSES_PER_QUESTION);
+    read.push(...(await readTogether(client, part, tokens).catch(() => mapWithLimit(part, 2, async (address) => {
+      const { activated, balanceSun } = await accountStatus(client, address);
+      const held = await Promise.all(Object.entries(tokens).map(async ([asset, contract]): Promise<[string, bigint]> => [asset, activated ? await tokenBalance(client, contract, address) : 0n]));
+      return { TRX: balanceSun, ...Object.fromEntries(held) };
+    }))));
+  }
+  return read;
 }
 
 export async function accountStatus(client: TronClient, address: string): Promise<{ activated: boolean; balanceSun: bigint }> {

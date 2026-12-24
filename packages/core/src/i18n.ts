@@ -52,6 +52,9 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "Open in my wallet app": "Abrir en mi billetera",
     "Or scan this from another device": "O escanéelo desde otro dispositivo",
     "Payment QR code": "Código QR de pago",
+    "Copy the amount": "Copiar el monto",
+    "Copy the address": "Copiar la dirección",
+    "Copy your pass": "Copiar tu pase",
 
     "Send payment": "Enviar pago",
     "Browser wallet": "Billetera del navegador",
@@ -315,8 +318,6 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "I already paid": "Ya pagué",
     "Your pass": "Su pase",
     "Open it": "Abrir",
-    "Copied": "Copiado",
-    "Select and copy": "Seleccione y copie",
     "Paid": "Pagado",
     "Closed": "Cerrado",
     "Finished": "Terminado",

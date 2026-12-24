@@ -1,6 +1,7 @@
 import { collapseInternal, type AddressesByNetwork, type HistoryRow, type WatchedAddress } from "@critorino/core/history-types";
 import { ASSET_DECIMALS } from "@critorino/core/networks";
 import { mapWithLimit } from "@critorino/core/scan";
+import { esploraClient } from "./bitcoin.ts";
 import { tronToHex } from "./keys.ts";
 import { readTransaction, receivedIn, signaturesFor } from "./solana.ts";
 import { ChainReadError, readJson, type Fetch, type NetworkConfig } from "./types.ts";
@@ -118,7 +119,7 @@ function sumOwnSats(entries: Json[], address: string, pick: (entry: Json) => Jso
 }
 
 const bitcoinHistory: Reader = async (network, address, fetcher) => {
-  const transactions = asList(await readJson(fetcher, `${network.rpcUrls?.[0] ?? ""}/api/address/${address}/txs`, "The Bitcoin explorer"));
+  const transactions = asList(await (await esploraClient(network.rpcUrls ?? [], fetcher).get(`/address/${address}/txs`)).json());
   return transactions.flatMap((tx) => {
     const spent = sumOwnSats(asList(tx["vin"]), address, (input) => asRecord(input["prevout"]));
     const received = sumOwnSats(asList(tx["vout"]), address, (output) => output);

@@ -25,7 +25,7 @@ export const LANGUAGES: readonly Language[] = [
 ];
 
 const NAMES = new Set("BTC ETH BNB SOL USDC USDT XMR LTC USD COP Bitcoin Ethereum Base Arbitrum Polygon TRON Solana Monero Smart Chain Windows Linux Android Shopify WooCommerce Critorino llms txt INV KB MB CRT https".split(" "));
-const FILE = /^\/?[\w./-]+\.(?:md|txt|exe|deb|json|tar\.gz)$/;
+const FILE = /^\/?[\w./-]+\.(?:md|txt|exe|apk|deb|json|tar\.gz)$/;
 
 export function isName(unit: string): boolean {
   const text = unit.replace(/<\/?\d+\/?>|&\w+;/g, " ").trim();

@@ -4,10 +4,10 @@ import { sha256, sha512 } from "@noble/hashes/sha2.js";
 import { Mnemonic, getBytes } from "ethers";
 
 import { base58Decode, base58Encode, isBase58Key } from "@critorino/core/base58";
+import { mapWithLimit } from "@critorino/core/scan";
 
 import { KeyError, type DerivedAddress, type SpendingKey } from "./keys.ts";
 import { ChainReadError, type Fetch } from "./types.ts";
-
 
 export const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 export const TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
@@ -187,32 +187,45 @@ export async function solanaRpc<T>(urls: readonly string[], method: string, para
   throw new ChainReadError(`Solana could not be read: ${last}`);
 }
 
-interface ParsedTokenAccount {
-  account: { data: { parsed: { info: { mint: string; tokenAmount: { amount: string } } } } };
+/** The free service answers up to this many accounts in one question. */
+const ACCOUNTS_PER_QUESTION = 10;
+
+export interface TokenAccount {
+  pubkey: string;
+  account: { owner: string; data: { parsed: { info: { mint?: string; tokenAmount: { amount: string } } } } };
 }
 
-export async function readSolanaBalances(
-  urls: readonly string[],
-  owner: string,
-  mints: Readonly<Record<string, string>>,
-  fetcher?: Fetch,
-): Promise<Record<string, bigint>> {
-  const lamports = await solanaRpc<{ value: number }>(urls, "getBalance", [owner, { commitment: "confirmed" }], fetcher);
-  const balances: Record<string, bigint> = { SOL: BigInt(lamports.value) };
+type Account = { lamports: number; owner: string; data: TokenAccount["account"]["data"] | unknown } | null;
+
+async function readAccounts(urls: readonly string[], addresses: readonly string[], fetcher?: Fetch): Promise<Account[]> {
+  const parts = Array.from({ length: Math.ceil(addresses.length / ACCOUNTS_PER_QUESTION) }, (_, part) => addresses.slice(part * ACCOUNTS_PER_QUESTION, (part + 1) * ACCOUNTS_PER_QUESTION));
+  const read = await mapWithLimit(parts, 3, (part) => solanaRpc<{ value: Account[] }>(urls, "getMultipleAccounts", [part, { encoding: "jsonParsed", commitment: "confirmed" }], fetcher));
+  return read.flatMap(({ value }, part) => {
+    if (value.length !== parts[part]!.length) throw new ChainReadError("Solana answered about other accounts.");
+    return value;
+  });
+}
+
+/**
+ * The accounts where an owner holds a token. Free services no longer look them up by owner, so they are read at the address
+ * where every wallet sends that token, under both token programs.
+ */
+export async function tokenAccountsOf(urls: readonly string[], owner: string, mint: string, fetcher?: Fetch): Promise<TokenAccount[]> {
+  const places = [TOKEN_PROGRAM, TOKEN_2022_PROGRAM].map((program) => associatedTokenAddress(owner, mint, program));
+  const read = await readAccounts(urls, places, fetcher);
+  return places.flatMap((pubkey, position) => {
+    const account = read[position] as TokenAccount["account"] | null | undefined;
+    return account?.data?.parsed?.info?.tokenAmount ? [{ pubkey, account }] : [];
+  });
+}
+
+export async function readSolanaBalances(urls: readonly string[], owners: readonly string[], mints: Readonly<Record<string, string>>, fetcher?: Fetch): Promise<Record<string, bigint>[]> {
   const wanted = Object.entries(mints);
-  if (!wanted.length) return balances;
-  for (const [asset] of wanted) balances[asset] = 0n;
-  for (const programId of [TOKEN_PROGRAM, TOKEN_2022_PROGRAM]) {
-    const accounts = await solanaRpc<{ value: ParsedTokenAccount[] }>(
-      urls, "getTokenAccountsByOwner", [owner, { programId }, { encoding: "jsonParsed", commitment: "confirmed" }], fetcher,
-    );
-    for (const entry of accounts.value) {
-      const info = entry.account.data.parsed.info;
-      const asset = wanted.find(([, mint]) => mint === info.mint)?.[0];
-      if (asset && /^\d+$/.test(info.tokenAmount.amount)) balances[asset] = (balances[asset] ?? 0n) + BigInt(info.tokenAmount.amount);
-    }
-  }
-  return balances;
+  const read = await readAccounts(urls, owners.flatMap((owner) => [owner, ...wanted.map(([, mint]) => associatedTokenAddress(owner, mint))]), fetcher);
+  return owners.map((_, position) => {
+    const [own, ...tokens] = read.slice(position * (wanted.length + 1), (position + 1) * (wanted.length + 1));
+    return { SOL: BigInt(own?.lamports ?? 0), ...Object.fromEntries(wanted.map(([asset], at) => [asset, BigInt((tokens[at] as TokenAccount["account"] | null)?.data?.parsed?.info?.tokenAmount?.amount ?? 0)])) };
+  });
 }
 
 interface TokenBalance {

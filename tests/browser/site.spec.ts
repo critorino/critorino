@@ -105,6 +105,6 @@ test("the prompt for an AI assistant is filled in with the reader's own address 
   }
   if (info.project.name !== "chrome") return;
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.locator(".prompt-maker + .code-card .code-copy").click();
+  await page.locator(".prompt-maker + .code-card .copy").click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain("TJRabPrwbZy45sbavfcjinPJC18kjpRTv8");
 });

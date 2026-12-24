@@ -41,7 +41,7 @@ npm run build:server       # target/release/critorino-server
 ## Option A: one VPS
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/critorino.git /opt/critorino
+git clone https://github.com/critorino/critorino.git /opt/critorino
 cd /opt/critorino
 npm ci && npm run build:web
 cargo build --release -p critorino-server
@@ -142,11 +142,11 @@ places that must agree: `apps/server/src/http.rs`, `apps/web/public/_headers` an
 
 ### One click, for the checkout alone
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/YOUR-USERNAME/critorino)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/critorino/critorino)
 
 The button publishes this repository as a Worker with the pages for customers and `/api/config` and `/api/prices`. The console
 stays on your own computer or phone, which is the safest place for it. Settings are in `wrangler.jsonc`, the code in
-`apps/web/worker.ts`. The repository has to be public. In your fork, change `YOUR-USERNAME` in the button's address.
+`apps/web/worker.ts`. The repository has to be public. In your fork, put your own user name in the button's address.
 
 Then tell your console to use the new address: `docs/LINK-ADDRESS.md`.
 

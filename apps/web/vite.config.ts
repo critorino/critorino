@@ -192,7 +192,7 @@ const RELEASE = REPO_URL ? readRelease() : null;
 const readDoc = (path: string): string => optional(readFileSync(resolve(REPOSITORY, path), "utf8")).replaceAll("%SITE_URL%", SITE_URL).replaceAll("%API_URL%", API_URL)
   .replaceAll("https://<checkout host>", SITE_URL)
   .replaceAll("<checkout host>", SITE_URL.replace(/^https?:\/\//, ""))
-  .replaceAll("<repository>", REPO_URL || "https://github.com/YOUR-USERNAME/critorino.git");
+  .replaceAll("<repository>", REPO_URL || "https://github.com/critorino/critorino.git");
 
 const SUMMARY = "Critorino makes crypto payment links. A link carries the whole order in its URL fragment, the customer's browser confirms the payment from the blockchain, and the funds go straight to the merchant's own wallet. Making a link needs no account or API key, and crypto payments carry no Critorino fee. Customers can also pay with other coins (converted to USDT for the merchant at no cost to them) or by card where offered. Links work as a URL, a pay button or a checkout embedded in any page. Open source (MIT) and self-hostable.";
 

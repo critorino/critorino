@@ -1,41 +1,101 @@
 <p align="center">
-<img src="./assets/brand/banner.svg" alt="Critorino" width="880" />
+<a href="https://critorino.com"><img src="./assets/readme/critorino.webp" alt="Critorino. Get paid in crypto with a link. From your customer's wallet straight to yours, with no account and no KYC for sellers." width="880" /></a>
 </p>
 
 <p align="center">
-  <b>Get paid in crypto, straight to your own wallet.</b><br />
-  No account, no KYC for sellers, no one holding the money.
+<a href="https://critorino.com"><img src="./assets/readme/button-site.png" alt="Open critorino.com" height="44" /></a>&nbsp;
+<a href="https://github.com/critorino/critorino/releases/latest"><img src="./assets/readme/button-download.png" alt="Download the app" height="44" /></a>
 </p>
 
 <p align="center">
-  <a href="#start">Start</a> &middot;
-  <a href="./docs/RELEASES.md">Downloads</a> &middot;
-  <a href="./docs/api/LINKS.md">Payment links</a> &middot;
-  <a href="./docs/DEPLOYMENT.md">Deploy</a> &middot;
-  <a href="./docs/SECURITY.md">Security</a> &middot;
-  <a href="./AGENTS.md">For AI assistants</a>
+<a href="./docs/api/HOSTED.md">Payments API</a> &nbsp;·&nbsp;
+<a href="./docs/api/INTEGRATIONS.md">Stores and websites</a> &nbsp;·&nbsp;
+<a href="./docs/api/AGENTS.md">AI assistants</a> &nbsp;·&nbsp;
+<a href="./docs/SECURITY.md">Security</a> &nbsp;·&nbsp;
+<a href="https://critorino.com/es/">Español</a>
 </p>
 
 ---
 
-A payment request in Critorino is a link. It carries the order, the customer opens it, picks a coin and pays
-your address directly. Their browser confirms the payment from the blockchain.
+Critorino turns an order into a payment link. Your customer opens it, picks a coin and pays your address. Nobody holds the
+money on the way, and crypto payments have no Critorino fee.
+
+This is a complete payment request:
 
 ```
 https://critorino.com/pay#to=base:0xYourAddress&amount=25.00&name=Your%20Shop
 ```
 
-You can write that link by hand, in any programming language, or with the form at `/request`. This repository
-adds everything around it, to run yourself:
+Write it by hand, make it in your own code, or fill in [a form](https://critorino.com/request). The customer's browser reads the
+blockchain and shows the receipt. The order goes after the `#`, a part of the address that browsers never send, so it
+stays out of server logs.
 
-| | What it does |
+## What is in here
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="./assets/readme/checkout-dark.webp" />
+<img src="./assets/readme/checkout-light.webp" alt="The payment page: a choice of coins, a QR code, the exact amount and the order beside it" />
+</picture>
+
+**The page your customer pays on**<br />
+A QR code, browser wallets and a receipt, in English and Spanish.
+
+</td>
+<td width="50%" valign="top">
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="./assets/readme/request-dark.webp" />
+<img src="./assets/readme/request-light.webp" alt="The request form: a name, an address and an amount, with the finished link and its QR code" />
+</picture>
+
+**The form that makes a request**<br />
+An address and an amount become a link, a QR code or a PDF.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="./assets/readme/console-dark.webp" />
+<img src="./assets/readme/console-light.webp" alt="The console: the total value, the open requests and the coins on each network" />
+</picture>
+
+**The console for your wallets**<br />
+Balances, every request and what it received. It needs only public keys until you send money.
+
+</td>
+<td width="50%" valign="top">
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="./assets/readme/buy-dark.webp" />
+<img src="./assets/readme/buy-light.webp" alt="The Buy page: 300 dollars, the Bitcoin they buy and where it is sent" />
+</picture>
+
+**Buying and swapping crypto**<br />
+With a card, or from one coin to another. It arrives at your own address.
+
+</td>
+</tr>
+</table>
+
+Also here: an Android app that signs in Rust, programs for Windows and Linux, a WooCommerce plugin, and one small Rust
+server with no database.
+
+## Find your way
+
+| You want to... | Go to |
 | --- | --- |
-| **Console** | Watches your wallets from public keys, makes payment links, tracks each one, sends and collects funds |
-| **Checkout** | The page your customer pays on, with a QR code, browser wallets and receipts. English and Spanish |
-| **Request page** | A public form that turns an address and an amount into a link, a QR code or a PDF |
-| **Buy and swap** | Buy crypto with a card, or change one coin for another, to your own address. |
-| **Android app** | The console on a phone, with signing in Rust. Tells you when a payment arrives |
-| **Server** | One small Rust program. No database, no accounts, no keys |
+| Get paid today, without installing anything | [critorino.com/request](https://critorino.com/request) |
+| Sell a product, a subscription or credits, without code | [critorino.com/shop](https://critorino.com/shop) |
+| Add a button to a website, WooCommerce or Shopify | [Integrations](./docs/api/INTEGRATIONS.md) |
+| Take payments inside an app, with webhooks | [Payments API](./docs/api/HOSTED.md) and its [examples](./examples) |
+| Ask an AI assistant to do it | [Guide for agents](./docs/api/AGENTS.md), with an MCP server and a [skill](./skills) |
+| Run your own copy | [Keep reading](#run-your-own-copy) |
 
 ## Coins and networks
 
@@ -49,82 +109,67 @@ adds everything around it, to run yourself:
 | Solana | SOL, USDC, USDT |
 | Monero | XMR, seen in your console or wallet. The checkout cannot see it |
 
-The console watches a few more, such as ETH on Base or USDT on Polygon, so money sent by mistake is found.
-Customers who hold another coin can still pay: it is converted on the way and you receive USDT.
+A customer with another coin can still pay: it is converted on the way and you receive USDT. The console also watches
+coins you do not ask for, such as ETH on Base, so money sent by mistake is found.
 
-## Start
+## Run your own copy
 
-**Without installing tools.** Download the program for Windows or Linux from the
-[releases](./docs/RELEASES.md). It is one file: an app with its own window on Windows, and the console in your browser on Linux.
+**The app.** Download one file from the [latest release](https://github.com/critorino/critorino/releases/latest). On Windows it opens in its own window, on Linux in your
+browser, and on Android it tells you when a payment arrives. [What each file is](./docs/RELEASES.md).
 
-**Only the page your customers see, on your own address.** [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/YOUR-USERNAME/critorino)\
-Free, with no server. Then point your console at it ([how](./docs/LINK-ADDRESS.md)).
+**Only the payment page, on your own address.** Free on Cloudflare, with no server. Then
+[point your console at it](./docs/LINK-ADDRESS.md).
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/critorino/critorino)
 
 **From the code.** You need [Node 24](https://nodejs.org) and [Rust](https://rustup.rs).
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/critorino.git
+git clone https://github.com/critorino/critorino.git
 cd critorino
 npm ci
 npm run build:web
 npm start
 ```
 
-Open <http://localhost:3001> and create a wallet, or watch one you already have. Write the recovery phrase on
-paper: it is the only way to move your money, and nobody can recover it for you.
+Open <http://localhost:3001> and create a wallet, or watch one you already have. To practise with test coins, start it with
+`CRITORINO_CHAIN_ENV=testnet npm start`.
 
-Try it on test networks first. A test link cannot be paid on the real checkout, or the reverse.
+> [!IMPORTANT]
+> Write the recovery phrase on paper. It is the only way to move your money, and nobody can recover it for you.
 
-```bash
-CRITORINO_CHAIN_ENV=testnet npm start
-```
+## Who can move your money
 
-## How it works
+Only you.
 
-```
-   your recovery phrase                      your customer
-   (on paper, typed only to send)                  │ opens the link
-            │                                      ▼
-            ▼                               ┌─────────────┐
-   ┌─────────────────┐    a payment link    │  Checkout   │
-   │     Console     │─────────────────────▶│ (browser)   │
-   │ signs in the tab│                      └──────┬──────┘
-   └────────┬────────┘                             │ pays your address
-            │ watches public addresses             ▼
-            └───────────────────────▶      the blockchain
-```
+- **The server has no keys.** It never receives your recovery phrase or a private key, so it cannot send your money.
+- **Signing happens on your device.** You type the phrase when you send, and it is not saved. You can also keep a key on the
+  device, locked with a password or your fingerprint, up to a daily limit.
+- **Nobody can undo a mistake either.** Start with a small amount, and never type a phrase that has been in a chat, a
+  screenshot or a file.
 
-- **The server holds no keys.** Whoever breaks into it learns which addresses you use, which is already public.
-- **Signing happens on your device.** The phrase is typed when you send, used in that tab and never saved.
-- **The order stays out of server logs.** It sits after the `#` in the link, which browsers never send.
+The [security model](./docs/SECURITY.md) says what each part protects and what it cannot. To report a vulnerability, open a
+[private advisory](https://github.com/critorino/critorino/security/advisories/new).
 
 ## Fees
 
-Crypto payments are free. Card payments, card purchases and swaps go through Critorino's own services, which
-hold the provider accounts those need and charge a fee, there to read before anyone pays. They are on by default and
-can be switched off or replaced. [What each one costs, and why](./docs/OPEN-SOURCE.md#fees).
+Crypto payments are free. Card payments, buying with a card, and swaps go through Critorino's own services, which charge a fee
+that people can read before they pay. They are on by default, and you can switch them off or replace them.
+[What each one costs](./docs/OPEN-SOURCE.md#fees).
 
 ## Documentation
 
 | To... | Read |
 | --- | --- |
-| Add payments to a site or store | [Integrations](./docs/api/INTEGRATIONS.md), [payment link format](./docs/api/LINKS.md) |
-| Put it on a server, Cloudflare or any static host | [Deployment](./docs/DEPLOYMENT.md), [where links open](./docs/LINK-ADDRESS.md) |
+| Put it on a server, Cloudflare or any static host | [Deployment](./docs/DEPLOYMENT.md) |
+| Write payment links yourself | [Payment link format](./docs/api/LINKS.md) |
 | Give every order its own address from your store | [Store integration](./docs/INTEGRATION.md) |
 | Put the console inside your own admin panel | [Admin panel](./docs/ADMIN-PANEL.md) |
 | Change the name, the look or the coins | [Making it yours](./docs/FORKING.md) |
-| Use the hosted API, with webhooks and MCP | [Hosted API](./docs/api/HOSTED.md) (in development) |
-| Sell subscriptions, credits or part of a page | [Examples](./examples), [hosted API](./docs/api/HOSTED.md#sell-products-subscriptions-and-credits) |
 | Understand how it is built | [Architecture](./docs/ARCHITECTURE.md) |
-| Let an AI assistant work on it, or use it | [AGENTS.md](./AGENTS.md), [guide for agents](./docs/api/AGENTS.md) |
+| Let an AI assistant change the code | [AGENTS.md](./AGENTS.md) |
 
-## Security
+## Contributing and licence
 
-Read the [security model](./docs/SECURITY.md) before using real money. You are the only one who can move your
-funds, which also means nobody can undo a mistake. Start small, and never type a phrase that has been in a
-screenshot, a chat or a file. To report a vulnerability, open a private security advisory on this repository.
-
-## Contributing
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md). MIT licensed. The Critorino name and logo are not part of the licence: a version of
-your own needs [its own](./docs/FORKING.md#your-name-and-look).
+[CONTRIBUTING.md](./CONTRIBUTING.md) explains how to propose a change. The code is under the [MIT licence](./LICENSE). The Critorino name and logo
+are not part of it: a version of your own needs [its own](./docs/FORKING.md#your-name-and-look).

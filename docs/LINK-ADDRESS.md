@@ -35,7 +35,7 @@ remove that trust, use your own address.
 
 **Free, in about two minutes: one click on Cloudflare.**
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/YOUR-USERNAME/critorino)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/critorino/critorino)
 
 1. Press the button and sign in to Cloudflare. It copies the code to your GitHub or GitLab and publishes the checkout.
 2. You get an address such as `https://critorino-pay.your-name.workers.dev`. Your own domain is optional: add it in the

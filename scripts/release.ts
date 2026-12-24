@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-import { askSecret, canAsk, KEY_FILE, PASSWORD } from "../apps/android/key.ts";
+import { canAsk, KEY_FILE, PASSWORD, passwordFor } from "../apps/android/key.ts";
 import { ar, tarGz, type Entry } from "./archive.ts";
 import { newestNotes, safeFrom } from "./changelog.ts";
 import { thirdParty } from "./licences.ts";
@@ -36,6 +36,7 @@ const changelog = read("CHANGELOG.md").toString();
 const others = {
   "CHANGELOG.md": newestNotes(changelog),
   "apps/server/Cargo.toml": /^version = "([^"]+)"/m.exec(read("apps/server/Cargo.toml").toString())?.[1],
+  "integrations/woocommerce/critorino/critorino.php": /^ \* Version: (\S+)/m.exec(read("integrations/woocommerce/critorino/critorino.php").toString())?.[1],
   "apps/android/version.json": (JSON.parse(read("apps/android/version.json").toString()) as { name: string }).name,
 };
 for (const [file, other] of Object.entries(others)) if (other !== version) throw new Error(`${file} says ${other}, package.json says ${version}. Make them match.`);
@@ -43,7 +44,11 @@ const seconds = Number(process.env["SOURCE_DATE_EPOCH"] ?? execFileSync("git", [
 
 // Android accepts an update only from the key that signed the first version, so without that key there is no Android file.
 const android = existsSync(KEY_FILE) && (process.env[PASSWORD] !== undefined || canAsk());
-if (android) Object.assign(process.env, { CRITORINO_KEYSTORE: KEY_FILE, [PASSWORD]: process.env[PASSWORD] ?? await askSecret("Password of the app's signing key: ") });
+if (android) {
+  const java = process.env["JAVA_HOME"];
+  if (!java) throw new Error("Set JAVA_HOME to a JDK, version 17 or newer.");
+  Object.assign(process.env, { CRITORINO_KEYSTORE: KEY_FILE, [PASSWORD]: process.env[PASSWORD] ?? await passwordFor(java, KEY_FILE) });
+}
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });

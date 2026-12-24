@@ -3,7 +3,7 @@
 Versions follow [semantic versioning](https://semver.org). Until 1.0, a minor version may change how something
 works. Payment links already sent keep working.
 
-## Unreleased
+## 0.1.1
 
 - Card payments count as complete when the card provider took its own fee out of them, instead of showing as underpaid.
 - In a list of payouts, a lost answer no longer makes the next person look doubtful too.

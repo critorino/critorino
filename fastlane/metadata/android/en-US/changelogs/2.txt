@@ -1,0 +1,2 @@
+Card payments count as complete when the provider takes its own fee out of them.
+In a list of payouts, a lost answer no longer makes the next person look doubtful.

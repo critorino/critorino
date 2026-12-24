@@ -67,8 +67,8 @@ cargo build --release -p critorino-server --features embedded   # Linux
 Compare the file's checksum with `SHA256SUMS` on the GitHub release:
 
 ```bash
-sha256sum critorino_0.1.0_amd64.deb                          # Linux
-certutil -hashfile critorino-0.1.0-windows-x64.exe SHA256    # Windows
+sha256sum critorino_0.1.1_amd64.deb                          # Linux
+certutil -hashfile critorino-0.1.1-windows-x64.exe SHA256    # Windows
 ```
 
 Windows shows "Windows protected your PC" for programs few people have opened yet. It goes away as more

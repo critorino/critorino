@@ -32,6 +32,22 @@ export function keytool(java: string, args: string[], file: string, password: st
   return execFileSync(join(java, "bin", process.platform === "win32" ? "keytool.exe" : "keytool"), [...args, "-keystore", file, "-alias", ALIAS, "-storepass:env", PASSWORD], { env: { ...process.env, [PASSWORD]: password }, stdio: ["ignore", "pipe", "pipe"] });
 }
 
+/** Asks until the password opens the key, so a slip is known at once and not after building everything. */
+export async function passwordFor(java: string, file: string, ask = askSecret): Promise<string> {
+  for (let tries = 1; ; tries += 1) {
+    const password = await ask(tries === 1 ? "Password of the app's signing key (it stays hidden while you type): " : "Again: ");
+    try {
+      keytool(java, ["-exportcert"], file, password);
+      console.log("Right. Building everything now, about five minutes.");
+      return password;
+    } catch (error) {
+      if (!/password/i.test(String((error as { stdout?: Buffer }).stdout))) throw error;
+      if (tries === 5) throw new Error("That password does not open the key. Nothing was built.");
+      console.log("That password does not open the key.");
+    }
+  }
+}
+
 export function makeKey(java: string, file: string, password: string, name: string): string {
   keytool(java, ["-genkeypair", "-storetype", "PKCS12", "-keyalg", "RSA", "-keysize", "4096", "-validity", "10000", "-dname", `CN=${name}`], file, password);
   return createHash("sha256").update(keytool(java, ["-exportcert"], file, password)).digest("hex");

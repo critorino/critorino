@@ -4,7 +4,7 @@ Tags: crypto, bitcoin, usdc, usdt, payments
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -74,6 +74,9 @@ address it came from may belong to an exchange.
 No. A crypto payment has to be sent by the customer each time.
 
 == Changelog ==
+
+= 0.1.1 =
+* No changes in the plugin. It carries the version of the rest of Critorino.
 
 = 0.1.0 =
 * First version.

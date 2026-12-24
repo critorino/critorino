@@ -8,6 +8,7 @@ import { askSecret, canAsk, KEY_FILE, PASSWORD } from "../apps/android/key.ts";
 import { ar, tarGz, type Entry } from "./archive.ts";
 import { newestNotes, safeFrom } from "./changelog.ts";
 import { thirdParty } from "./licences.ts";
+import { flagsFor, withoutFolders } from "./paths.ts";
 import { build as buildPlugin } from "./woocommerce.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -27,7 +28,7 @@ interface Download {
 }
 
 const read = (path: string): Buffer => readFileSync(join(ROOT, path));
-const run = (program: string, args: readonly string[]): void => void execFileSync(program, args, { cwd: ROOT, stdio: "inherit" });
+const run = (program: string, args: readonly string[], env: Record<string, string> = {}): void => void execFileSync(program, args, { cwd: ROOT, stdio: "inherit", env: { ...process.env, ...env } });
 const text = (value: string): Buffer => Buffer.from(value.replace(/\r\n/g, "\n"));
 
 const version = (JSON.parse(read("package.json").toString()) as { version: string }).version;
@@ -57,10 +58,15 @@ function add(system: Download["system"], arch: Download["arch"], kind: Download[
   downloads.push({ system, arch, kind, file, bytes: data.length, sha256: createHash("sha256").update(data).digest("hex") });
 }
 
-const program = (target: string, name: string): Buffer => read(`target/${target}/release/${name}`);
+function program(target: string, name: string): Buffer {
+  const data = read(`target/${target}/release/${name}`);
+  const user = process.env["USERPROFILE"] ?? process.env["HOME"];
+  if (user && user.length > 5 && [user, user.replaceAll("\\", "/")].some((folder) => data.includes(folder))) throw new Error(`${name} for ${target} names a folder of this computer (${user}).`);
+  return data;
+}
 
 if (process.platform === "win32") {
-  run("cargo", ["build", "--release", "-p", "critorino-server", "--features", "window", "--target", "x86_64-pc-windows-msvc"]);
+  run("cargo", ["build", "--release", "-p", "critorino-server", "--features", "window", "--target", "x86_64-pc-windows-msvc"], { [flagsFor("x86_64-pc-windows-msvc")]: `${withoutFolders(ROOT)} -C link-arg=/PDBALTPATH:%_PDB%` });
   add("windows", "x64", "exe", `critorino-${version}-windows-x64.exe`, program("x86_64-pc-windows-msvc", "critorino-server.exe"));
 }
 
@@ -82,7 +88,7 @@ Keywords=crypto;bitcoin;payments;invoice;
 `);
 
 for (const { target, arch, debian } of LINUX) {
-  run("cargo", ["zigbuild", "--release", "-p", "critorino-server", "--features", "embedded", "--target", target]);
+  run("cargo", ["zigbuild", "--release", "-p", "critorino-server", "--features", "embedded", "--target", target], { [flagsFor(target)]: withoutFolders(ROOT) });
   const binary = program(target, "critorino-server");
   const folder = `critorino-${version}`;
   add("linux", arch, "tar.gz", `critorino-${version}-linux-${arch}.tar.gz`, tarGz([

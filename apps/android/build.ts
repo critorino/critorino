@@ -13,6 +13,7 @@ import { join, resolve } from "node:path";
 
 import { decimalsFor, networksFor } from "../../packages/core/src/networks.ts";
 import { askSecret, KEY_FILE, makeKey, PASSWORD } from "./key.ts";
+import { flagsFor, withoutFolders } from "../../scripts/paths.ts";
 
 const here = import.meta.dirname;
 const root = resolve(here, "../..");
@@ -81,8 +82,7 @@ console.log("signing core");
 for (const { abi, target, clang } of ABIS) {
   const linker = join(clangs, `${clang}${MIN_SDK}-clang${windows ? ".cmd" : ""}`);
   const key = target.toUpperCase().replaceAll("-", "_");
-  const remap = `--remap-path-prefix=${root}=/critorino --remap-path-prefix=${process.env["CARGO_HOME"] ?? join(process.env["HOME"] ?? process.env["USERPROFILE"] ?? "", ".cargo")}=/cargo -C link-arg=-Wl,-z,max-page-size=16384`;
-  run("cargo", ["build", "--quiet", "--release", "--locked", "-p", "critorino-core", "--target", target], { [`CARGO_TARGET_${key}_LINKER`]: linker, [`CARGO_TARGET_${key}_RUSTFLAGS`]: remap });
+  run("cargo", ["build", "--quiet", "--release", "--locked", "-p", "critorino-core", "--target", target], { [`CARGO_TARGET_${key}_LINKER`]: linker, [flagsFor(target)]: `${withoutFolders(root)} -C link-arg=-Wl,-z,max-page-size=16384` });
   mkdirSync(join(out, "package/lib", abi), { recursive: true });
   cpSync(join(root, "target", target, "release/libcritorino_core.so"), join(out, "package/lib", abi, "libcritorino_core.so"));
 }

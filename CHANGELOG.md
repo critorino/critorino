@@ -3,6 +3,10 @@
 Versions follow [semantic versioning](https://semver.org). Until 1.0, a minor version may change how something
 works. Payment links already sent keep working.
 
+## Unreleased
+
+- When a public network service is slow, the next one is asked at once, so payments are seen sooner.
+
 ## 0.1.1
 
 - Card payments count as complete when the card provider took its own fee out of them, instead of showing as underpaid.

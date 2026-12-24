@@ -95,7 +95,8 @@ Telegram sees and keeps these chats under its own privacy policy, and they are n
 | Telegram | The messages of the bot and the notices | You use the bot or link a chat |
 | Courts and authorities | What they ask for, if we have it | The law obliges us |
 
-The public services are listed in the source code, in `packages/core/src/networks.ts`. We do not sell your data, give it to
+The public services that a page asks are listed in the source code, in `packages/core/src/networks.ts`. Our own servers also ask
+Tenderly and Nodies, which see the address that is being read but not who you are. We do not sell your data, give it to
 advertisers or train artificial intelligence with it.
 
 ## 7. Public blockchains

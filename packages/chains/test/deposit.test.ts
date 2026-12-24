@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { networksFor } from "@critorino/core/networks";
 
-import { DIP_MS, readBalance, readBalances, trackBalance, usesReference } from "../src/deposit.ts";
+import { DIP_MS, firstAnswer, readBalance, readBalances, trackBalance, usesReference } from "../src/deposit.ts";
 
 const mainnet = networksFor("mainnet");
 const net = (id: string) => mainnet.find((network) => network.id === id)!;
@@ -99,4 +99,23 @@ test("a node that stopped following the network is skipped for the next one", as
   assert.equal((await readBalances(network, [{ address: `0x${"ab".repeat(20)}`, token: null }], fetcher, NOW))[0]?.total, 2n);
   const stuck = (async () => Response.json({ jsonrpc: "2.0", id: 1, result: multicall(NOW / 1000 - 600, [1n]) })) as typeof fetch;
   assert.deepEqual(await readBalances(network, [{ address: `0x${"ab".repeat(20)}`, token: null }], stuck, NOW), [null]);
+});
+
+test("a service that stalls is overtaken by the next one, and one that answers in time is the only one asked", async () => {
+  const asked: string[] = [];
+  const later = (value: string | null, ms: number): Promise<string | null> => new Promise((done) => setTimeout(() => done(value), ms));
+  const ask = (answers: Record<string, [string | null, number]>) => (url: string) => { asked.push(url); return later(...answers[url]!); };
+  const from = Date.now();
+  assert.equal(await firstAnswer(["slow", "quick"], ask({ slow: ["late", 2_000], quick: ["yes", 5] }), 40), "yes");
+  assert.ok(Date.now() - from < 1_000);
+  asked.length = 0;
+  assert.equal(await firstAnswer(["quick", "other"], ask({ quick: ["yes", 5], other: ["no", 5] }), 200), "yes");
+  await later(null, 250);
+  assert.deepEqual(asked, ["quick"]);
+  asked.length = 0;
+  assert.equal(await firstAnswer(["down", "slow"], ask({ down: [null, 1], slow: ["yes", 80] }), 20), "yes");
+  assert.deepEqual(asked, ["down", "slow"]);
+  assert.equal(await firstAnswer(["a", "b"], ask({ a: [null, 60], b: [null, 1] }), 20), null);
+  assert.equal(await firstAnswer(["a"], async () => { throw new Error("down"); }), null);
+  assert.equal(await firstAnswer([], async () => "x"), null);
 });

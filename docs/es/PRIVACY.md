@@ -96,7 +96,8 @@ Telegram ve y conserva esos chats según su propia política de privacidad, y no
 | Telegram | Los mensajes del bot y los avisos | Usas el bot o vinculas un chat |
 | Jueces y autoridades | Lo que pidan, si lo tenemos | La ley nos obliga |
 
-Los servicios públicos están en el código fuente, en `packages/core/src/networks.ts`. No vendemos tus datos, no se los damos a anunciantes ni
+Los servicios públicos que consulta una página están en el código fuente, en `packages/core/src/networks.ts`. Nuestros propios servidores
+consultan además a Tenderly y Nodies, que ven la dirección consultada pero no quién eres. No vendemos tus datos, no se los damos a anunciantes ni
 entrenamos inteligencia artificial con ellos.
 
 ## 7. Blockchains públicas

@@ -155,6 +155,34 @@ function decodeNumbers(result: string, count: number): (bigint | null)[] | null 
   });
 }
 
+/** Public services stall now and then. One that takes this long keeps its chance, and the next is asked as well. */
+const PATIENCE_MS = 600;
+
+/** The first usable answer: each service is asked when the one before fails or is slow. */
+export async function firstAnswer<T>(urls: readonly string[], ask: (url: string) => Promise<T | null>, patience = PATIENCE_MS): Promise<T | null> {
+  return new Promise((done) => {
+    let next = 0;
+    let open = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const start = (): void => {
+      clearTimeout(timer);
+      const url = urls[next];
+      if (url === undefined) return;
+      next += 1;
+      open += 1;
+      if (next < urls.length) timer = setTimeout(start, patience);
+      void ask(url).catch(() => null).then((answer) => {
+        open -= 1;
+        if (answer !== null) { clearTimeout(timer); next = urls.length; done(answer); }
+        else if (next < urls.length) start();
+        else if (!open) done(null);
+      });
+    };
+    if (urls.length) start();
+    else done(null);
+  });
+}
+
 /** Reads many balances on one network: a single request per 100 on EVM networks, one each elsewhere. */
 export async function readBalances(network: Network, targets: readonly Pick<DepositTarget, "address" | "token">[], fetcher: Fetcher = fetch, now = Date.now()): Promise<(DepositReading | null)[]> {
   if (network.kind !== "EVM") return Promise.all(targets.map(({ address, token }) => readBalance({ network, address, token }, fetcher)));
@@ -165,13 +193,15 @@ export async function readBalances(network: Network, targets: readonly Pick<Depo
       { to: MULTICALL, data: BLOCK_TIME },
       ...chunk.map(({ address, token }) => (token ? { to: token, data: TOKEN_BALANCE + word(address) } : { to: MULTICALL, data: NATIVE_BALANCE + word(address) })),
     ]);
-    for (const url of network.rpcUrls) {
+    const ask = async (url: string): Promise<(DepositReading | null)[] | null> => {
       const result = await rpc(fetcher, [url], "eth_call", [{ to: MULTICALL, data }, "latest"]);
       const numbers = result ? decodeNumbers(result, chunk.length + 1) : null;
       const blockTime = numbers?.[0];
-      if (!numbers || blockTime == null || now / 1000 - Number(blockTime) > MAX_LAG_SECONDS) continue;
+      if (!numbers || blockTime == null || now / 1000 - Number(blockTime) > MAX_LAG_SECONDS) return null;
       return numbers.slice(1).map((total) => (total === null ? null : { total, unconfirmed: 0n, blockTime: Number(blockTime) }));
-    }
+    };
+    const answer = await firstAnswer(network.rpcUrls, ask);
+    if (answer) return answer;
     return chunk.map(() => null);
   }));
   return read.flat();

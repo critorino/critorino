@@ -10,6 +10,7 @@ import { bindCopy } from "../lib/copy.ts";
 import { byId } from "../lib/dom.ts";
 import { poll, unhurried } from "../lib/poll.ts";
 import { qrMatrix } from "../lib/qr.ts";
+import { dressSelects } from "../lib/select.ts";
 import { remember, remembered, type Memory } from "./memory.ts";
 
 
@@ -85,9 +86,16 @@ export async function openSwap(context: SwapContext, offer: SwapCoins | null): P
   if (!first) return false;
   const select = byId<HTMLSelectElement>("swap-from");
   select.replaceChildren(
-    Object.assign(document.createElement("option"), { value: "", textContent: t("Choose the coin you hold") }),
-    ...offer.coins.map((coin) => Object.assign(document.createElement("option"), { value: coin.id, textContent: place(coin) === coin.name ? `${coin.name} (${coin.ticker})` : `${coin.name} (${coin.ticker}) on ${coin.network}` })),
+    new Option(t("Choose the coin you hold"), ""),
+    ...offer.coins.map((coin) => {
+      const ticker = coin.ticker.toUpperCase();
+      const option = new Option(`${coin.name} (${ticker})${place(coin) === coin.name ? "" : ` on ${coin.network}`}`, coin.id);
+      option.dataset["title"] = ticker;
+      option.dataset["detail"] = place(coin) === coin.name ? coin.name : `${coin.name}, ${place(coin)}`;
+      return option;
+    }),
   );
+  dressSelects(byId("swap-form"), t);
   byId("swap-quote").textContent = "";
   byId("swap-error").textContent = "";
   byId("swap-form").hidden = false;

@@ -1,0 +1,3 @@
+Buy and Swap are two screens now, with every coin on offer and your own address filled in.
+"Send" replaces "Move funds": choose the coin with its network, and an amount or all of it.
+Requests show what your customer will see while you write.

@@ -114,7 +114,7 @@ export function save(): void {
   window.clearTimeout(saveTimer);
   saveTimer = window.setTimeout(() => {
     if (!current) return;
-    saveVault(current.vault).catch(() => toast("This browser refused to save the vault. Changes last until the tab closes."));
+    saveVault(current.vault).catch(() => toast("This device refused to save the vault. Changes last until you close Critorino."));
   }, 300);
 }
 
@@ -276,6 +276,7 @@ export async function refresh(progress: RefreshProgress = () => {}): Promise<voi
       failures: [`History: ${error instanceof Error ? error.message : String(error)}`],
       scannedAt: new Date().toISOString(),
     }));
+    if (current !== context) return;
     const monero = context.networks.find((network) => network.kind === "MONERO");
     if (monero && keys.monero) {
       changed();

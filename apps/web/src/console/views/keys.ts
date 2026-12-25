@@ -118,7 +118,7 @@ export function bindKeys(handlers: KeysHandlers): void {
     }
   });
   byId("erase").addEventListener("click", async () => {
-    if (!(await confirmAction("Erase this console", "The vault, a saved key, your payment requests and cached balances are deleted from this browser and cannot be brought back without a backup file. Funds stay where they are.", "Erase"))) return;
+    if (!(await confirmAction("Erase this console", "The vault, a saved key, your payment requests and cached balances are deleted from this device and cannot be brought back without a backup file. Funds stay where they are.", "Erase"))) return;
     forgetSaved();
     await destroyVault();
     window.location.reload();
@@ -147,5 +147,5 @@ export function renderKeys(): void {
   fact(list, "First address for payments", keys ? String(keys.firstIndex) : "");
   byId("protection-now").textContent = vault.protection === "passphrase"
     ? "Encrypted with your passphrase. It is asked each time the console opens."
-    : "Encrypted with a key this browser keeps. It opens without asking, so anyone using this browser profile can see it.";
+    : "Encrypted with a key this device keeps. It opens without asking, so anyone who uses this device can see it.";
 }

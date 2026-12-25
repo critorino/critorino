@@ -10,9 +10,9 @@ server, a free static host or your laptop, and keep every key on your own device
 | Watch your wallets | Reads every address of your wallets from public keys only, across Bitcoin, Ethereum, Base, Arbitrum, Polygon, BNB Smart Chain, TRON and Solana. Monero payments to your links are read with a view key, which cannot spend |
 | Request payments | Payment links, QR codes, PDF invoices and email snippets, with items, images, notes and deadlines |
 | Track every request | Which requests are open, paid, short, over or late, matched to your addresses automatically |
-| Send and sweep | Move funds or collect many addresses into one. Your recovery phrase is typed only when you send and is used in your browser, never stored. If you prefer, save a key on your own device and approve with a password or fingerprint, up to a daily limit |
+| Send and collect | Send a coin or collect many addresses into one. Your recovery phrase is typed only when you send and is used in your browser, never stored. If you prefer, save a key on your own device and approve with a password or fingerprint, up to a daily limit |
 | Pay several people | Paste a list from a spreadsheet, check every line and approve it once. Keep it and be told when it is due each week or month. Nobody is paid twice when a page closes halfway |
-| Swap | Swap between thousands of coins at `/swap`, or other coins into USDT from the console, always to your own address |
+| Swap | Swap between thousands of coins at `/swap` or in the console, always to your own address |
 | Buy crypto by card | Buy BTC, ETH, SOL, USDT and other coins on your networks with a debit or credit card, delivered to your own address |
 | Take card payments | Let customers pay your links by card; you receive USDC |
 | Your checkout, your domain | The customer-facing checkout and request page on your own site, or embedded in your pages |

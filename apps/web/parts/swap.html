@@ -1,0 +1,87 @@
+    <p class="notice" id="swap-off" hidden>Swapping is not available right now. Try again later.</p>
+
+    <div class="request-grid" id="swap-grid" hidden>
+      <form class="compose" id="swap-form" novalidate>
+        <section class="compose-part" data-step="amount" aria-labelledby="swap-step-amount">
+          <h2 class="compose-title" id="swap-step-amount"><span class="index">1</span> Coins and amount</h2>
+          <div class="trade">
+            <div class="trade-leg">
+              <label class="trade-label" for="swap-amount">You send</label>
+              <div class="trade-row">
+                <input class="trade-amount" id="swap-amount" inputmode="decimal" autocomplete="off" placeholder="0.1" />
+                <div id="swap-from"></div>
+              </div>
+              <p class="trade-hint" id="swap-limits"></p>
+            </div>
+            <button class="trade-flip" type="button" id="swap-flip" aria-label="Switch the two coins"><svg viewBox="0 0 24 24"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></button>
+            <div class="trade-leg">
+              <span class="trade-label" id="swap-get-label">You get, estimated</span>
+              <div class="trade-row">
+                <output class="trade-amount" id="swap-receive" aria-labelledby="swap-get-label" data-empty>&asymp; 0</output>
+                <div id="swap-to"></div>
+              </div>
+              <p class="trade-hint" id="swap-quote-note" aria-live="polite">Pick both coins to see the rate.</p>
+            </div>
+          </div>
+        </section>
+        <section class="compose-part" data-step="wallets" aria-labelledby="swap-step-wallets">
+          <h2 class="compose-title" id="swap-step-wallets"><span class="index">2</span> Your addresses</h2>
+          <label class="field"><span class="label" id="swap-address-label">Your address for the coin you get</span><input id="swap-address" autocomplete="off" spellcheck="false" placeholder="Paste the address from your wallet" /></label>
+          <label class="field" id="swap-memo-field" hidden><span class="label">Memo or destination tag, if your wallet needs one</span><input id="swap-memo" autocomplete="off" spellcheck="false" /></label>
+          <label class="field"><span class="label" id="swap-refund-label">Your refund address for the coin you send</span><input id="swap-refund" autocomplete="off" spellcheck="false" placeholder="Where it comes back if the swap cannot finish" /><span class="hint">Use an address you control, not an exchange deposit address.</span></label>
+        </section>
+      </form>
+
+      <aside class="request-side" aria-label="Your swap">
+        <div class="side-preview trade-side">
+          <div class="trade-recap" id="swap-recap" data-empty>
+            <span class="trade-recap-label">You get, estimated</span>
+            <span class="trade-recap-figure figure" id="swap-recap-get">-</span>
+            <span class="trade-recap-sub figure" id="swap-recap-rate"></span>
+          </div>
+          <div class="side-action">
+            <p class="field-error" id="swap-error" role="alert"></p>
+            <button class="button button-accent button-block button-go" type="submit" form="swap-form" id="swap-submit">Get deposit address</button>
+            <!--site--><p class="hint">By continuing you accept the <a href="/terms" target="_blank" rel="noopener">terms</a>.</p><!--/site--><!--app--><p class="hint">By continuing you accept the <a href="https://critorino.com/terms" target="_blank" rel="noopener">terms</a> of the service that does it.</p><!--/app-->
+          </div>
+          <details class="fee-details">
+            <summary><span>Every fee is already taken out</span><span class="fee-toggle">Details</span></summary>
+            <table class="order-lines"><tbody id="swap-lines"></tbody></table>
+          </details>
+          <div class="side-block">
+            <h3 class="side-sub">What happens next</h3>
+            <ol class="buy-route" id="swap-route"></ol>
+          </div>
+          <p class="notice notice-warn">Most swaps need no account and no ID. If the service's screening flags a transaction, it may ask for a photo ID, a selfie or where the funds came from before finishing. Your coins wait, or go back to your refund address. Critorino never sees these documents.</p>
+        </div>
+      </aside>
+    </div>
+
+    <section class="deposit" id="swap-deposit" aria-labelledby="deposit-heading" hidden>
+      <div class="deposit-body">
+        <div class="deposit-qr" id="deposit-qr" role="img" aria-label="QR code of the deposit address"></div>
+        <div class="request-title">
+          <h2 id="deposit-heading" class="trade-label">Send exactly</h2>
+          <p class="deposit-amount figure" id="deposit-amount"></p>
+          <div class="deposit-field">
+            <span class="label" id="deposit-address-label">To this address</span>
+            <div class="deposit-value"><code id="deposit-address"></code><button class="copy" type="button" data-copy="deposit-address" aria-label="Copy the address"></button></div>
+          </div>
+          <div class="deposit-field" id="deposit-memo-field" hidden>
+            <span class="label">With this memo. Without it the coins can be lost.</span>
+            <div class="deposit-value"><code id="deposit-memo"></code><button class="copy" type="button" data-copy="deposit-memo" aria-label="Copy the memo"></button></div>
+          </div>
+          <p class="hint" id="deposit-get"></p>
+        </div>
+      </div>
+      <ol class="track" id="deposit-track"></ol>
+      <div class="deposit-foot">
+        <p class="hint" id="deposit-ref"></p>
+        <button class="button button-ghost" type="button" id="deposit-new">Start a new swap</button>
+      </div>
+    </section>
+
+    <div class="request-bar" id="swap-bar" hidden>
+      <span class="request-bar-amount figure" id="swap-bar-amount">-</span>
+      <button class="button button-accent button-go" type="submit" form="swap-form" id="swap-bar-submit">Continue</button>
+    </div>

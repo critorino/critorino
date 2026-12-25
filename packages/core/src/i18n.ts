@@ -375,6 +375,10 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
       "Moneda que tiene",
     "Choose the coin you hold":
       "Elija la moneda que tiene",
+    "Search by name or ticker":
+      "Busque por nombre o símbolo",
+    "No coin matches that search.":
+      "Ninguna moneda coincide con la búsqueda.",
     "Choose the coin you hold.":
       "Elija la moneda que tiene.",
     "Refund address":

@@ -31,6 +31,10 @@ const policy = (images: string): string => [
 /* Drawings of the brand that pages place with a comment. They are part of the page, so they show before any script runs. */
 const DRAWINGS: Record<string, string> = { "<!--LOGO-->": LOGO, "<!--WORD-->": WORD, "<!--LINKED-->": LINKED };
 
+/* Forms that a public page and the console share, placed as <!--PART:name-->. */
+const PART = /[ \t]*<!--PART:([a-z-]+)-->\n?/g;
+const withParts = (html: string): string => html.replace(PART, (_place, name: string) => readFileSync(resolve(import.meta.dirname, `parts/${name}.html`), "utf8"));
+
 const drawings = (): Plugin => ({
   name: "critorino-drawings",
   transformIndexHtml: { order: "pre", handler: (html) => Object.entries(DRAWINGS).reduce((page, [place, svg]) => page.replaceAll(place, svg), html) },
@@ -61,7 +65,7 @@ const siteOnly = (mode: string): Plugin => ({
   transformIndexHtml: {
     order: "pre",
     handler: (html) => {
-      const page = optional(strip(strip(html, "site", mode === "site"), "app", mode !== "site"));
+      const page = optional(strip(strip(withParts(html), "site", mode === "site"), "app", mode !== "site"));
       return mode === "site" ? page : hidden(page);
     },
   },

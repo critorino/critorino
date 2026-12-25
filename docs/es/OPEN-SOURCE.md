@@ -13,7 +13,7 @@ dispositivo.
 | Seguir cada cobro | Cuáles están abiertos, pagados, incompletos, de más o tarde, emparejados solos con tus direcciones |
 | Enviar y reunir | Mueve fondos o junta muchas direcciones en una. Escribes tu frase de recuperación solo al enviar; se usa en tu navegador y nunca se guarda. Si lo prefieres, guarda una clave en tu propio dispositivo y aprueba con una contraseña o tu huella, hasta un límite diario |
 | Pagar a varias personas | Pega una lista desde una hoja de cálculo, revisa cada línea y apruébala una vez. Guárdala y recibe un aviso cuando toque pagarla, cada semana o cada mes. Nadie cobra dos veces si la página se cierra a la mitad |
-| Cambiar | Cambia entre miles de monedas en `/swap`, u otras monedas a USDT desde la consola, siempre a tu propia dirección |
+| Cambiar | Cambia entre miles de monedas en `/swap` o en la consola, siempre a tu propia dirección |
 | Comprar cripto con tarjeta | Compra BTC, ETH, SOL, USDT y otras monedas en tus redes con tarjeta débito o crédito, entregadas en tu propia dirección |
 | Aceptar tarjetas | Deja que tus clientes paguen tus enlaces con tarjeta; tú recibes USDC |
 | Tu página de pago, tu dominio | La página de pago y la de cobro en tu propio sitio, o insertadas en tus páginas |

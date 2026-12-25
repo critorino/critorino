@@ -2,6 +2,7 @@ import { bindCopy } from "../lib/copy.ts";
 import { byId, typedAmount } from "../lib/dom.ts";
 import { mountIcons } from "../lib/icons.ts";
 import { ApiFailure, ask, newKey } from "../lib/hosted-api.ts";
+import { dressSelects } from "../lib/select.ts";
 
 interface Payment {
   id: string;
@@ -116,6 +117,7 @@ function bindTabs(): void {
 }
 
 mountIcons();
+dressSelects();
 bindTabs();
 bindCopy(byId<HTMLButtonElement>("key-copy"), () => key);
 bindCopy(byId<HTMLButtonElement>("code-copy"), () => document.querySelector('.api-code pre:not([hidden])')?.textContent?.trim() ?? "");

@@ -24,8 +24,7 @@ async function saveKey(page: Page, limit = "100"): Promise<void> {
 async function fillMove(page: Page, to: string, amount: string): Promise<void> {
   await openView(page, "treasury");
   await page.locator("[data-move]:visible").first().click();
-  await page.locator("#move-network").selectOption("BASE");
-  await page.locator("#move-asset").selectOption("USDC");
+  await page.locator("#move-what").selectOption("BASE:USDC");
   await page.locator("#move-to").fill(to);
   await page.locator("#move-to-2").fill(to);
   await page.locator("#move-amount").fill(amount);

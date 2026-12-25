@@ -13,7 +13,7 @@ const folder = process.argv[2];
 const picture = (name) => folder && photo(`${folder}/phone-${name}.png`);
 
 const { page, world } = await openApp();
-world.give("BASE", FIRST, 500_000_000n, USDC_BASE);
+world.give("BASE", FIRST, 1_000_000_000n, USDC_BASE);
 world.give("BASE", FIRST, 10n ** 16n);
 await page.getByRole("button", { name: "Watch an existing wallet" }).click();
 await page.getByRole("button", { name: "Recovery phrase" }).click();
@@ -43,13 +43,15 @@ await until("the key is saved with a fingerprint", async () => (await page.locat
 const move = async (to, amount) => {
   await open("treasury");
   await page.locator("[data-move]:visible").first().click();
-  await page.locator("#move-network").selectOption("BASE");
-  await page.locator("#move-asset").selectOption("USDC");
+  await page.locator("#move-what").selectOption("BASE:USDC");
   await page.locator("#move-to").fill(to);
   await page.locator("#move-to-2").fill(to);
   await page.locator("#move-amount").fill(amount);
   await page.locator("#move-check").click();
-  await page.locator("#move-plan").filter({ hasText: "Ready" }).waitFor({ timeout: 40_000 });
+  await page.locator("#move-plan").filter({ hasText: "Ready" }).waitFor({ timeout: 40_000 }).catch(async (error) => {
+    console.log("note  the window says:", await page.locator("#move-error").textContent(), "|", await page.locator("#move-plan").textContent());
+    throw error;
+  });
   await page.locator("#move-send").click();
   await sleep(1500);
 };
@@ -92,8 +94,7 @@ await page.locator("[data-move]:visible").first().click();
 await page.locator('[data-move-source="other"]').click();
 check("the web page has no field for that key", await page.locator("#move-other-key").isHidden());
 await page.locator("#move-other-address").fill(OUTSIDE.toLowerCase());
-await page.locator("#move-network").selectOption("BASE");
-await page.locator("#move-asset").selectOption("USDC");
+await page.locator("#move-what").selectOption("BASE:USDC");
 for (const id of ["#move-to", "#move-to-2"]) await page.locator(id).fill(FRIEND);
 await page.locator("#move-amount").fill("30");
 await page.locator("#move-check").click();

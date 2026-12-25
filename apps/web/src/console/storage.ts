@@ -111,16 +111,16 @@ function parseData(text: string): VaultData {
 
 export async function openWithPassphrase(passphrase: string): Promise<OpenVault> {
   const vault = storedVault();
-  if (!vault) throw new Error("There is no vault in this browser.");
+  if (!vault) throw new Error("There is no vault on this device.");
   const key = await unlockKey(vault, passphrase);
   return { data: parseData(await openWithKey(vault, key)), key, protection: "passphrase", kdf: vault.kdf };
 }
 
 export async function openWithDevice(): Promise<OpenVault> {
   const vault = storedVault();
-  if (!vault) throw new Error("There is no vault in this browser.");
+  if (!vault) throw new Error("There is no vault on this device.");
   const key = await withDeviceKeys<CryptoKey | undefined>("readonly", (store) => store.get(DEVICE_KEY));
-  if (!key) throw new Error("This browser no longer holds the key for its vault. Restore from a backup file.");
+  if (!key) throw new Error("This device no longer holds the key for its vault. Restore from a backup file.");
   return { data: parseData(await openWithKey(vault, key)), key, protection: "device", kdf: null };
 }
 

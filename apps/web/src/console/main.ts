@@ -5,9 +5,10 @@ import { connectInto, openElsewhere, openGate, protectInto, startGate } from "./
 import { bindMove } from "./move.ts";
 import { answerOtherTabs, holdConsole, releaseConsole } from "./one-tab.ts";
 import { readAgain, saveUiPrefs, uiPrefs, type OpenVault } from "./storage.ts";
+import { dressSelects } from "../lib/select.ts";
 import { followVersions } from "./updates.ts";
 import { bindActivity, renderActivity } from "./views/activity.ts";
-import { bindExchange, renderExchange } from "./views/exchange.ts";
+import { bindExchange, renderBuy, renderSwap } from "./views/exchange.ts";
 import { bindKeys, renderKeys } from "./views/keys.ts";
 import { renderOverview } from "./views/overview.ts";
 import { bindPayments, renderPayments } from "./views/payments.ts";
@@ -15,14 +16,15 @@ import { bindPayouts, renderPayouts } from "./views/payouts.ts";
 import { applyTheme, bindSettings, renderSettings } from "./views/settings.ts";
 import { bindTreasury, renderTreasury } from "./views/treasury.ts";
 
-type View = "overview" | "treasury" | "payments" | "payouts" | "exchange" | "activity" | "keys" | "settings" | "help";
+type View = "overview" | "treasury" | "payments" | "payouts" | "buy" | "swap" | "activity" | "keys" | "settings" | "help";
 
 const TITLES: Record<View, string> = {
   overview: "Overview",
   treasury: "Treasury",
   payments: "Payment links",
   payouts: "Payouts",
-  exchange: "Buy and swap",
+  buy: "Buy crypto",
+  swap: "Swap",
   activity: "Activity",
   keys: "Keys and backup",
   settings: "Settings",
@@ -33,7 +35,8 @@ const RENDER: Record<View, () => void> = {
   treasury: renderTreasury,
   payments: renderPayments,
   payouts: renderPayouts,
-  exchange: () => void renderExchange(),
+  buy: renderBuy,
+  swap: renderSwap,
   activity: renderActivity,
   keys: renderKeys,
   settings: renderSettings,
@@ -48,6 +51,8 @@ let idleTimer: number | undefined;
 function viewFromHash(): View {
   const name = window.location.hash.slice(1);
   if (name.startsWith("help-")) return "help";
+  // How the one screen for both was called.
+  if (name === "exchange") return "buy";
   return name in TITLES ? (name as View) : "overview";
 }
 
@@ -206,6 +211,7 @@ function bindShell(): void {
       void lock(() => protectInto(data));
     },
   });
+  dressSelects();
   onChange(renderAll);
 }
 

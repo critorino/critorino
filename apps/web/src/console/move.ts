@@ -39,6 +39,7 @@ interface Prepared {
 }
 
 let source: Source = "mine";
+let all = false;
 let signing: Signing;
 let checked: { signature: string; maxGasPriceWei: bigint | null; needsFunding: SweepEntry[]; bitcoinFee: bigint | null } | null = null;
 
@@ -51,48 +52,48 @@ function setError(message: string): void {
 }
 
 function currentNetwork(): Network | undefined {
-  return ctx().networks.find((network) => network.id === field<HTMLSelectElement>("move-network").value);
+  return ctx().networks.find((network) => network.id === chosenPair()[0]);
+}
+
+const chosenPair = (): string[] => field<HTMLSelectElement>("move-what").value.split(":");
+const currentAsset = (): string => chosenPair()[1] ?? "";
+const pair = (network: string, asset: string): string => `${network}:${asset}`;
+
+function held(network: Network, asset: string): bigint {
+  return sourcesFor(network, asset).reduce((sum, row) => sum + BigInt(row.assets[asset] ?? "0"), 0n);
 }
 
 function sourcesFor(network: Network, asset: string): AddressBalance[] {
   return (ctx().vault.data.scan?.rows ?? []).filter((row) => row.network === network.id && row.assets[asset] && row.assets[asset] !== "0");
 }
 
-function fillNetworks(): void {
+/** Every coin with its network as one choice. In this wallet, the ones it holds come first, the most valuable on top. */
+function fillWhat(prefer?: string): void {
   const keys = ctx().vault.data.keys;
-  const select = field<HTMLSelectElement>("move-network");
-  const chosen = select.value;
-  const networks = ctx().networks.filter((network) => !network.receiveOnly && (source === "other" || (keys && watches(keys, network))));
-  select.replaceChildren(...networks.map((network) => new Option(network.recoveryOnly ? `${network.label} (recovery)` : network.label, network.id)));
-  if (networks.some((network) => network.id === chosen)) select.value = chosen;
-  fillAssets();
-}
-
-/** Starts where most of the money is, instead of on a network that may hold none. */
-function startWithMost(): void {
-  let most = 0;
-  for (const row of source === "mine" ? ctx().vault.data.scan?.rows ?? [] : []) {
-    const network = ctx().networks.find((entry) => entry.id === row.network && !entry.receiveOnly);
-    if (!network) continue;
-    for (const [asset, held] of Object.entries(row.assets)) {
-      const worth = held ? usdValue(BigInt(held), decimalsFor(network, asset), asset) ?? 0 : 0;
-      if (worth <= most) continue;
-      most = worth;
-      field<HTMLSelectElement>("move-network").value = network.id;
-      fillAssets();
-      field<HTMLSelectElement>("move-asset").value = asset;
-    }
-  }
+  const select = field<HTMLSelectElement>("move-what");
+  const before = prefer ?? select.value;
+  const mine = source === "mine";
+  const choices = ctx().networks
+    .filter((network) => !network.receiveOnly && (!mine || (keys && watches(keys, network))))
+    .flatMap((network) => [...network.nativeAssets, ...Object.keys(network.tokens)].map((asset) => {
+      const decimals = decimalsFor(network, asset);
+      const amount = mine ? held(network, asset) : 0n;
+      const option = new Option(`${asset} on ${network.label}`, pair(network.id, asset));
+      option.dataset["title"] = asset;
+      option.dataset["detail"] = network.recoveryOnly ? `on ${network.label} (recovery)` : `on ${network.label}`;
+      if (mine && ctx().vault.data.scan) option.dataset["note"] = amount ? formatAmount(amount, decimals) : "None";
+      return { option, amount, worth: amount ? usdValue(amount, decimals, asset) ?? 0 : 0 };
+    }));
+  choices.sort((a, b) => b.worth - a.worth || Number(b.amount > 0n) - Number(a.amount > 0n));
+  select.replaceChildren(...choices.map(({ option }) => option));
+  if (choices.some(({ option }) => option.value === before)) select.value = before;
   renderSources();
 }
 
-function fillAssets(): void {
-  const network = currentNetwork();
-  const select = field<HTMLSelectElement>("move-asset");
-  const chosen = select.value;
-  const assets = network ? [...network.nativeAssets, ...Object.keys(network.tokens)] : [];
-  select.replaceChildren(...assets.map((asset) => new Option(asset, asset)));
-  if (assets.includes(chosen)) select.value = chosen;
+function setAll(next: boolean): void {
+  all = next;
+  document.querySelectorAll("[data-move-all]").forEach((button) => button.setAttribute("aria-pressed", String((button.getAttribute("data-move-all") === "yes") === next)));
+  field("move-amount").value = "";
   renderSources();
 }
 
@@ -100,18 +101,39 @@ function renderSources(): void {
   invalidate();
   signing.arrange();
   const network = currentNetwork();
-  const asset = field<HTMLSelectElement>("move-asset").value;
+  const asset = currentAsset();
   field("move-feerate-field").hidden = network?.kind !== "BITCOIN";
-  const text = byId("move-sources");
-  if (!network || source !== "mine") return;
+  if (!network) return;
+  const mine = source === "mine";
   const rows = sourcesFor(network, asset);
   const decimals = decimalsFor(network, asset);
-  const total = rows.reduce((sum, row) => sum + BigInt(row.assets[asset] ?? "0"), 0n);
-  text.textContent = !ctx().vault.data.scan
-    ? "Refresh balances first, so the console knows which addresses hold funds."
-    : rows.length
-      ? `${rows.length} address${rows.length === 1 ? " holds" : "es hold"} ${formatAmount(total, decimals)} ${asset} on ${network.label}, as of the last refresh.`
-      : `No watched address holds ${asset} on ${network.label} at the last refresh.`;
+  const total = held(network, asset);
+  const amount = field("move-amount");
+  amount.readOnly = all;
+  amount.placeholder = all ? "All of it" : "0";
+  if (all) amount.value = mine && total ? formatAmount(total, decimals) : "";
+  byId("move-sources").textContent = !mine ? ""
+    : !ctx().vault.data.scan ? "Refresh balances first, so the console knows which addresses hold funds."
+    : rows.length ? `You have ${formatAmount(total, decimals)} ${asset} on ${network.label}, in ${rows.length} address${rows.length === 1 ? "" : "es"}, as of the last refresh.`
+    : `No address of this wallet held ${asset} on ${network.label} at the last refresh.`;
+  byId("move-to-label").textContent = `Send to this ${network.label} address`;
+  const native = network.nativeAssets[0] ?? "";
+  byId("move-gas").textContent = network.nativeAssets.includes(asset)
+    ? `${asset} is ${network.label}'s own coin. The network fee is paid from it${all ? ", so a little less arrives" : ", on top of the amount"}.`
+    : `${asset} is a token. The network fee is paid in ${native}, not in ${asset}, ${mine ? "and address 0 covers it. Keep a little there." : `so that address needs a little ${native}.`}`;
+  renderWorth();
+}
+
+function renderWorth(): void {
+  const network = currentNetwork();
+  const asset = currentAsset();
+  let usd: number | null = null;
+  if (network) {
+    const decimals = decimalsFor(network, asset);
+    const amount = all ? (source === "mine" ? held(network, asset) : null) : parseAmountToAtomic(typedAmount("move-amount"), decimals);
+    usd = amount ? usdValue(amount, decimals, asset) : null;
+  }
+  byId("move-worth").textContent = usd === null ? "" : `About ${dollars(centsUp(usd))}`;
 }
 
 function invalidate(): void {
@@ -142,7 +164,8 @@ function setSource(next: Source): void {
   document.querySelectorAll<HTMLElement>("[data-move-panel]").forEach((panel) => { panel.hidden = panel.dataset["movePanel"] !== next; });
   byId("move-other-address-field").hidden = !native();
   byId("move-other-key-field").hidden = Boolean(native());
-  fillNetworks();
+  if (all) field("move-amount").value = "";
+  fillWhat();
 }
 
 export function validDestination(network: Network, value: string): boolean {
@@ -156,15 +179,16 @@ export function validDestination(network: Network, value: string): boolean {
 
 function prepare(): Prepared {
   const network = currentNetwork();
-  if (!network) throw new Error("Choose a network.");
-  const asset = field<HTMLSelectElement>("move-asset").value;
+  if (!network) throw new Error("Choose the coin to send.");
+  const asset = currentAsset();
   const token = network.nativeAssets.includes(asset) ? null : network.tokens[asset] ?? null;
   const decimals = decimalsFor(network, asset);
   const destination = field("move-to").value.trim();
   normalizeAddress(network.id as NetworkId, destination, ctx().env);
   if (destination !== field("move-to-2").value.trim()) throw new Error("The two destination addresses differ.");
   const mainnet = ctx().env === "mainnet";
-  const amountText = typedAmount("move-amount");
+  const amountText = all ? "" : typedAmount("move-amount");
+  if (!all && !amountText) throw new Error(`Write how much ${asset} to send, or choose All of it.`);
   const amount = amountText ? parseAmountToAtomic(amountText, decimals) : null;
   if (amountText && (amount === null || amount <= 0n)) throw new Error("Write the amount as a plain number, for example 1250.50.");
   const feeText = field("move-feerate").value.trim();
@@ -179,6 +203,8 @@ function prepare(): Prepared {
     if (!rows.length) throw new Error(`No watched address holds ${asset} on ${network.label}. Refresh balances first.`);
     let chosen = rows;
     if (amount !== null && network.kind !== "BITCOIN") {
+      const total = held(network, asset);
+      if (amount > total) throw new Error(`You have ${formatAmount(total, decimals)} ${asset} on ${network.label}, less than this. Enter a smaller amount or choose All of it.`);
       const picked = selectForConsolidation(rows.map((row) => ({ ...row, raw: BigInt(row.assets[asset] ?? "0") })), amount);
       chosen = picked.selected;
       amounts = new Map(picked.selected.map((entry) => [entry.address, entry.sendAtomic]));
@@ -195,7 +221,7 @@ function prepare(): Prepared {
       : importedEvmKey(secret)];
     if (amount !== null && network.kind !== "BITCOIN") amounts = new Map([[keys[0]?.address ?? "", amount]]);
   }
-  const signature = JSON.stringify([source, signing.usingSaved(), network.id, asset, destination, amountText, feeText, keys.map((key) => key.address)]);
+  const signature = JSON.stringify([source, signing.usingSaved(), network.id, asset, destination, all, amountText, feeText, keys.map((key) => key.address)]);
   return { network, asset, token, decimals, destination, keys, feeWallet, amounts, amountSats: network.kind === "BITCOIN" ? amount : null, feeRate, signature };
 }
 
@@ -417,14 +443,14 @@ export function openMove(prefill?: MovePrefill): void {
     field("move-to").value = "";
     field("move-to-2").value = "";
   }
+  setAll(false);
+  // Opens on what is worth the most, which comes first, instead of on a coin it may not hold.
+  field<HTMLSelectElement>("move-what").replaceChildren();
   setSource(source);
-  if (!prefill) startWithMost();
   if (prefill) {
-    field<HTMLSelectElement>("move-network").value = prefill.networkId;
-    fillAssets();
-    field<HTMLSelectElement>("move-asset").value = prefill.asset;
-    renderSources();
+    fillWhat(pair(prefill.networkId, prefill.asset));
     field("move-amount").value = prefill.amount;
+    renderWorth();
   }
   dialog.showModal();
 }
@@ -441,8 +467,11 @@ export function bindMove(): void {
   document.querySelectorAll<HTMLButtonElement>("[data-move-source]").forEach((button) => {
     button.addEventListener("click", () => setSource(button.dataset["moveSource"] === "other" ? "other" : "mine"));
   });
-  field<HTMLSelectElement>("move-network").addEventListener("change", fillAssets);
-  field<HTMLSelectElement>("move-asset").addEventListener("change", renderSources);
+  document.querySelectorAll<HTMLButtonElement>("[data-move-all]").forEach((button) => {
+    button.addEventListener("click", () => setAll(button.dataset["moveAll"] === "yes"));
+  });
+  field<HTMLSelectElement>("move-what").addEventListener("change", renderSources);
+  field("move-amount").addEventListener("input", renderWorth);
   for (const id of ["move-to", "move-to-2", "move-amount", "move-feerate", "move-other-key", "move-other-address"]) byId(id).addEventListener("input", invalidate);
   byId("move-check").addEventListener("click", () => void check());
   byId("move-send").addEventListener("click", () => void send());

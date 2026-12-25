@@ -19,9 +19,11 @@ import { cardQuote } from "@critorino/core/card";
 import type { LinkOrigin } from "@critorino/core/link-home";
 import type { Currency } from "@critorino/core/summary";
 
-import { byId, glideTo, typedAmount } from "../../lib/dom.ts";
+import { byId, complain, glideTo, typedAmount } from "../../lib/dom.ts";
 import { cardProblem, mountPayOptions, type PayOptions } from "../../lib/pay-options.ts";
 import { mountDetails, type DetailsForm } from "../../lib/order-details.ts";
+import { renderPreview, showResult } from "../../lib/preview.ts";
+import { markProgress } from "../../lib/summary.ts";
 import { bindShare, renderShare, shareResult, type ShareResult } from "../../lib/share.ts";
 import { apiUrl, fetchJson, linkHomeFor } from "../../lib/site.ts";
 import { changed, ctx, ensurePrices, fundedIndices, openIndices, save, watchOnPhone } from "../context.ts";
@@ -138,6 +140,47 @@ async function shortLink(payload: PaymentPayload, host: LinkOrigin): Promise<str
   }
 }
 
+function expiry(): number | null {
+  const choice = byId<HTMLSelectElement>("link-expiry").value;
+  if (!choice) return null;
+  if (choice !== "custom") return Date.now() + Number(choice) * 1000;
+  const at = new Date(byId<HTMLInputElement>("link-date").value).getTime();
+  if (!Number.isFinite(at) || at <= Date.now()) throw new Error("Pick a date and time in the future.");
+  return at;
+}
+
+/** The coin somebody must use: the one chosen, or the one the price is in. */
+function pinnedCoin(): CoinId | null {
+  const priced = currency();
+  return (priced === "USD" ? byId<HTMLSelectElement>("link-coin").value || null : priced) as CoinId | null;
+}
+
+function drawPreview(): void {
+  const amount = typedAmount("link-amount");
+  const name = byId<HTMLInputElement>("link-label").value.trim();
+  const coin = pinnedCoin();
+  const network = byId<HTMLSelectElement>("link-network").value as NetworkId | "";
+  const priced = currency();
+  const offered = (Object.keys(COIN_RAILS) as CoinId[])
+    .filter((entry) => !coin || entry === coin)
+    .map((entry) => ({ coin: entry, rails: railsFor(entry).filter((rail) => !network || rail === network) }))
+    .filter(({ rails }) => rails.length);
+  byId("link-bar-amount").textContent = renderPreview({
+    name,
+    amount,
+    currency: priced,
+    details: details?.read(),
+    offered,
+    labelOf: (id) => ctx().networks.find((entry) => entry.id === id)?.label ?? id,
+    noCoins: "None of your watched keys covers that coin and network.",
+    payload: () => createPayload({ ...(details?.read() ?? {}), amountUsd: priced === "USD" ? amount : null, amountCoin: priced === "USD" ? null : amount, label: name || "-", addresses: addressesAt(ctx().vault.data.keys?.firstIndex ?? 1, coin, network || null), index: 0, chainEnv: ctx().env, expiresAt: null, coin, network: network || null }),
+  });
+  byId("link-currency-hint").textContent = priced === "USD"
+    ? "They pay these dollars in the coin they pick, at the price when they open the link."
+    : `They pay exactly this many ${priced}.`;
+  markProgress(byId("link-form"), { amount: Number(amount) > 0 && Boolean(name), coins: offered.length > 0 });
+}
+
 async function create(event: SubmitEvent): Promise<void> {
   event.preventDefault();
   const error = byId("link-error");
@@ -148,8 +191,7 @@ async function create(event: SubmitEvent): Promise<void> {
     if (priced !== "USD" && chosen && chosen !== priced) throw new Error(`The amount is in ${priced}, so the customer must pay in ${priced}. Set Coin to ${priced} or Customer chooses.`);
     const coin = priced === "USD" ? chosen : priced;
     const network = (byId<HTMLSelectElement>("link-network").value || null) as NetworkId | null;
-    const expirySeconds = byId<HTMLSelectElement>("link-expiry").value;
-    const expiresAt = expirySeconds ? Date.now() + Number(expirySeconds) * 1000 : null;
+    const expiresAt = expiry();
     if (priced === "USD" && needsPriceWarning({ coin, expiresAt })) {
       const go = await confirmAction(
         `A fixed ${coin} price with no deadline`,
@@ -201,31 +243,34 @@ async function create(event: SubmitEvent): Promise<void> {
     byId<HTMLInputElement>("link-index").value = "";
     details?.reset();
     renderResult();
+    glideTo(byId("link-result"));
     changed();
   } catch (problem) {
-    error.textContent = problem instanceof Error ? problem.message : String(problem);
+    complain(error, problem instanceof Error ? problem.message : String(problem));
   }
 }
 
 function renderResult(): void {
-  const holder = byId("link-result");
-  if (!result) {
-    holder.hidden = true;
-    return;
-  }
+  showResult(Boolean(result));
+  if (!result) return;
   const { payload } = result;
-  holder.hidden = false;
   renderShare(result);
-  byId("result-index").textContent = String(payload.i);
-  byId("result-note").textContent = payload.e
-    ? `Expires ${new Date(payload.e).toLocaleString()}. It appears under Activity until it is paid or expires.`
-    : "No deadline. It appears under Activity until it is paid.";
-  glideTo(holder);
+  const number = document.createElement("span");
+  number.id = "result-index";
+  number.textContent = String(payload.i);
+  byId("result-note").replaceChildren("Paid to your address number ", number, payload.e
+    ? `. Expires ${new Date(payload.e).toLocaleString()}. It appears under Activity until it is paid or expires.`
+    : ". No deadline. It appears under Activity until it is paid.");
 }
 
 export function bindPayments(): void {
-  details = mountDetails(byId("link-details"), { currency, amountInput: byId<HTMLInputElement>("link-amount") });
+  details = mountDetails(byId("link-details"), { currency, amountInput: byId<HTMLInputElement>("link-amount"), onChange: drawPreview });
   byId<HTMLSelectElement>("link-currency").addEventListener("change", () => details?.refresh());
+  byId<HTMLSelectElement>("link-expiry").addEventListener("change", (event) => { byId("link-date-field").hidden = (event.target as HTMLSelectElement).value !== "custom"; });
+  byId("result-new").addEventListener("click", () => {
+    result = null;
+    renderResult();
+  });
   byId<HTMLSelectElement>("link-coin").addEventListener("change", fillNetworks);
   byId<HTMLFormElement>("link-form").addEventListener("submit", (event) => void create(event));
   options = mountPayOptions(byId("link-options"), {
@@ -234,7 +279,7 @@ export function bindPayments(): void {
     hasPolygon: () => polygonAddress(0) !== null,
     addPolygon: ADD_POLYGON,
   });
-  byId("link-form").addEventListener("input", () => options?.refresh());
+  for (const event of ["input", "change"]) byId("link-form").addEventListener(event, () => { options?.refresh(); drawPreview(); });
   bindShare(() => result);
 }
 
@@ -243,4 +288,5 @@ export function renderPayments(): void {
   options?.setServices({ cardApi: env === "mainnet" ? cardApi : null, conversions: env === "mainnet" && Boolean(swapApi) });
   fillCoins();
   renderResult();
+  drawPreview();
 }

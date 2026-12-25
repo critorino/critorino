@@ -3,8 +3,16 @@
 Versions follow [semantic versioning](https://semver.org). Until 1.0, a minor version may change how something
 works. Payment links already sent keep working.
 
-## Unreleased
+## 0.1.2
 
+- The console and the apps have the forms of the public site. Buy crypto and Swap are two screens, with every coin
+  the service offers instead of a short list, and the address of your own wallet already filled in.
+- Requests in the console show what the customer will see while you write, and can last 30 days or until a date.
+- "Move funds" is now "Send". You choose the coin together with its network, and an amount or all of it. It says
+  which coin pays the network fee.
+- Every list to choose from has the same design, with the coins' drawings, on all pages.
+- Sending more than you have says how much there is.
+- Locking the console while it reads the history no longer ends in an error.
 - When a public network service is slow, the next one is asked at once, so payments are seen sooner.
 
 ## 0.1.1

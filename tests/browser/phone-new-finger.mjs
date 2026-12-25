@@ -13,8 +13,7 @@ await until("the wallet is still watched", async () => /\d/.test((await page.loc
 await page.locator("#menu").click();
 await page.locator('.nav [data-view-link="treasury"]').click();
 await page.locator("[data-move]:visible").first().click();
-await page.locator("#move-network").selectOption("BASE");
-await page.locator("#move-asset").selectOption("USDC");
+await page.locator("#move-what").selectOption("BASE:USDC");
 await page.locator("#move-to").fill(FRIEND);
 await page.locator("#move-to-2").fill(FRIEND);
 await page.locator("#move-amount").fill("5");

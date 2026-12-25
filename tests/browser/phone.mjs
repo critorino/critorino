@@ -8,6 +8,8 @@ const notices = () => adb("shell", "dumpsys", "notification", "--noredact").spli
 
 const { page, world } = await openApp();
 world.newest = { version: "9.9.9", safeFrom: "0.1.0" };
+// Before the test was attached, the app may have had the real site's answer, which it keeps for a day.
+await page.evaluate(() => localStorage.removeItem("critorino.latest.v1"));
 await page.reload();
 await until("the copy from our site says that a new version is out", async () => (await page.locator(".update:visible").textContent())?.includes("Version 9.9.9 is out"));
 await page.locator(".update:visible").getByRole("button", { name: "Not now" }).click();

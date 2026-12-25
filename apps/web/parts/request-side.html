@@ -1,0 +1,49 @@
+        <div class="side-preview" id="side-preview">
+          <div class="preview-chrome" aria-hidden="true"><span></span><span></span><span></span><code>/pay#...</code></div>
+          <p class="preview-caption"><span class="tag tag-live">Live preview</span> What your customer sees</p>
+          <div class="preview-card">
+            <div class="order">
+              <img class="order-image" id="pv-image" alt="" referrerpolicy="no-referrer" decoding="async" hidden />
+              <p class="order-label" id="pv-name">Your name</p>
+              <p class="order-title" id="pv-title" hidden></p>
+              <p class="order-amount figure" id="pv-amount">$0.00</p>
+            </div>
+            <table class="order-lines" id="pv-summary" hidden>
+              <tbody id="pv-lines"></tbody>
+              <tfoot><tr><th scope="row">Total</th><td class="num figure" id="pv-total"></td></tr></tfoot>
+            </table>
+            <p class="order-note" id="pv-note" hidden></p>
+            <div class="chips" id="pv-coins"><span class="hint">Paste a wallet address to accept coins.</span></div>
+          </div>
+        </div>
+
+        <section class="side-result" id="link-result" hidden aria-labelledby="result-heading">
+          <div class="result-top">
+            <div class="result-text">
+              <h2 class="label" id="result-heading">Ready to share</h2>
+              <p class="figure result-amount" id="result-amount"></p>
+              <p class="hint" id="result-label"></p>
+              <p class="hint">Reference <code id="result-order"></code></p>
+            </div>
+            <div class="qr-code result-qr frame" id="result-qr" role="img" aria-label="Payment link QR code"></div>
+          </div>
+          <div class="copy-row"><code id="result-url"></code><button class="copy" type="button" id="result-copy" aria-label="Copy the link"></button></div>
+          <div class="result-actions">
+            <a class="button" id="result-open" target="_blank" rel="noopener noreferrer" data-icon="external">Open checkout</a>
+            <details class="menu">
+              <summary class="button" data-icon="share">Share</summary>
+              <div class="menu-items menu-down">
+                <a id="share-email" href="#">Send by email</a>
+                <button type="button" id="share-snippet">Copy email HTML</button>
+                <button type="button" id="share-button">Copy pay button for a website</button>
+                <button type="button" id="share-embed">Copy checkout embed code</button>
+                <button type="button" id="share-qr">Save QR image</button>
+                <button type="button" id="share-pdf">Save PDF</button>
+                <button type="button" id="share-html">Save web page</button>
+              </div>
+            </details>
+            <button class="button button-quiet" type="button" id="result-new">Show preview</button>
+          </div>
+          <p class="notice notice-warn" id="result-stale" hidden>You changed the details. This link still carries the old ones until you update it.</p>
+          <p class="hint" id="result-note"></p>
+        </section>

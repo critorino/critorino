@@ -23,7 +23,7 @@ body:
     id: version
     attributes:
       label: Version and system
-      placeholder: 0.1.1 on Windows 11, Firefox
+      placeholder: 0.1.2 on Windows 11, Firefox
     validations:
       required: true
   - type: dropdown

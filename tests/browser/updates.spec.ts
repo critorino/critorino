@@ -25,7 +25,7 @@ test("a new version is announced once, and stays away after Not now", async ({ p
   const notice = page.locator(".update:visible");
   await expect(notice).toContainText("Version 0.2.0 is out");
   await expect(notice).toContainText("You have 0.1.0");
-  await expect(notice.getByRole("link", { name: "Get version 0.2.0" })).toHaveAttribute("href", `${SITE}/#download`);
+  await expect(notice.getByRole("link", { name: "Get version 0.2.0" })).toHaveAttribute("href", `${SITE}/download`);
   await expect(page.locator("[data-version-note]:visible")).toContainText("asks critorino.com which one is the newest");
   await fits(page);
   const found = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();

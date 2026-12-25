@@ -1,5 +1,5 @@
 import { networkName } from "@critorino/core/network-names";
-import { coinIcon } from "./icons.ts";
+import { markOf } from "./icons.ts";
 import { t } from "./page-language.ts";
 
 export interface PickerCoin {
@@ -15,9 +15,9 @@ export interface CoinPicker {
   set(id: string | null): void;
   setCoins(coins: PickerCoin[]): void;
   focus(): void;
+  setDisabled(disabled: boolean): void;
 }
 
-const MARKED = new Set(["BTC", "ETH", "BNB", "SOL", "USDC", "USDT"]);
 const POPULAR = ["btc:btc", "eth:eth", "usdt:trx", "usdc:eth", "sol:sol", "xmr:xmr", "ltc:ltc", "usdt:eth", "bnb:bsc", "doge:doge", "xrp:xrp", "ton:ton"];
 const LIMIT = 80;
 
@@ -25,10 +25,7 @@ export function coinMark(ticker: string, symbol?: string): HTMLSpanElement {
   const mark = document.createElement("span");
   mark.className = "coin-mark";
   mark.setAttribute("aria-hidden", "true");
-  const upper = ticker.toUpperCase();
-  if (symbol) mark.textContent = symbol;
-  else if (MARKED.has(upper)) mark.append(coinIcon(upper as "BTC"));
-  else mark.textContent = upper.slice(0, 1);
+  mark.append(symbol ?? markOf(ticker) ?? ticker.toUpperCase().slice(0, 1));
   return mark;
 }
 
@@ -60,12 +57,36 @@ export interface PickerOptions {
   detail?: (coin: PickerCoin) => string;
   tag?: (coin: PickerCoin) => string | null;
   symbol?: (coin: PickerCoin) => string;
+  title?: (coin: PickerCoin) => string;
+  /** The drawing beside each entry, or null for none. */
+  mark?: (coin: PickerCoin) => HTMLElement | null;
+  /** Translates the picker's own words, where the page is not the one that does it. */
+  say?: (text: string) => string;
+  /** Short lists need no search. */
+  plain?: () => boolean;
+}
+
+function words(title: string, under: string): HTMLSpanElement {
+  const text = document.createElement("span");
+  text.className = "picker-text";
+  const strong = document.createElement("strong");
+  strong.textContent = title;
+  text.append(strong);
+  if (under && under !== title) {
+    const small = document.createElement("small");
+    small.textContent = under;
+    text.append(small);
+  }
+  return text;
 }
 
 export function createCoinPicker(host: HTMLElement, options: PickerOptions): CoinPicker {
   const popular = options.popular ?? POPULAR;
   const detail = options.detail ?? ((coin: PickerCoin) => networkName(coin.network));
   const tag = options.tag ?? ((coin: PickerCoin) => networkName(coin.network));
+  const say = options.say ?? t;
+  const title = options.title ?? ((coin: PickerCoin) => coin.ticker.toUpperCase().replace(/-BSC$/, ""));
+  const mark = options.mark ?? ((coin: PickerCoin) => coinMark(coin.ticker, options.symbol?.(coin)));
   let coins: PickerCoin[] = [];
   let chosen: PickerCoin | null = null;
   let shown: PickerCoin[] = [];
@@ -86,7 +107,7 @@ export function createCoinPicker(host: HTMLElement, options: PickerOptions): Coi
   search.type = "search";
   search.autocomplete = "off";
   search.spellcheck = false;
-  search.placeholder = options.search ?? t("Search by name or ticker");
+  search.placeholder = options.search ?? say("Search by name or ticker");
   search.setAttribute("role", "combobox");
   search.setAttribute("aria-label", options.label);
   search.setAttribute("aria-controls", listId);
@@ -98,7 +119,7 @@ export function createCoinPicker(host: HTMLElement, options: PickerOptions): Coi
   list.setAttribute("aria-label", options.label);
   const empty = document.createElement("p");
   empty.className = "picker-empty";
-  empty.textContent = t("No coin matches that search.");
+  empty.textContent = say("No coin matches that search.");
   panel.append(search, list, empty);
   host.replaceChildren(button, panel);
 
@@ -107,23 +128,16 @@ export function createCoinPicker(host: HTMLElement, options: PickerOptions): Coi
     if (!chosen) {
       const placeholder = document.createElement("span");
       placeholder.className = "picker-placeholder";
-      placeholder.textContent = t("Choose");
+      placeholder.textContent = say("Choose");
       button.append(placeholder);
     } else {
-      const text = document.createElement("span");
-      text.className = "picker-text";
-      const ticker = document.createElement("strong");
-      ticker.textContent = chosen.ticker.toUpperCase();
-      const network = document.createElement("small");
-      network.textContent = detail(chosen);
-      text.append(ticker, network);
-      button.append(coinMark(chosen.ticker, options.symbol?.(chosen)), text);
+      button.append(...[mark(chosen)].filter((drawing) => drawing !== null), words(title(chosen), detail(chosen)));
     }
     const chevron = document.createElement("span");
     chevron.className = "picker-chevron";
     chevron.setAttribute("aria-hidden", "true");
     button.append(chevron);
-    button.setAttribute("aria-label", `${options.label}: ${chosen ? `${chosen.name}, ${chosen.ticker.toUpperCase()} ${detail(chosen)}` : t("none chosen")}`);
+    button.setAttribute("aria-label", `${options.label}: ${chosen ? `${[chosen.name, title(chosen), detail(chosen)].filter((part, index, all) => part && all.indexOf(part) === index).join(", ")}` : say("none chosen")}`);
   }
 
   function filter(): void {
@@ -151,14 +165,7 @@ export function createCoinPicker(host: HTMLElement, options: PickerOptions): Coi
       item.setAttribute("role", "option");
       item.setAttribute("aria-selected", String(index === active));
       if (chosen?.id === coin.id) item.dataset["current"] = "";
-      const text = document.createElement("span");
-      text.className = "picker-text";
-      const ticker = document.createElement("strong");
-      ticker.textContent = coin.ticker.toUpperCase();
-      const name = document.createElement("small");
-      name.textContent = coin.name;
-      text.append(ticker, name);
-      item.append(coinMark(coin.ticker, options.symbol?.(coin)), text);
+      item.append(...[mark(coin)].filter((drawing) => drawing !== null), words(title(coin), coin.name));
       const label = tag(coin);
       if (label) {
         const network = document.createElement("span");
@@ -183,12 +190,22 @@ export function createCoinPicker(host: HTMLElement, options: PickerOptions): Coi
   }
 
   function open(): void {
+    const plain = options.plain?.() ?? false;
+    panel.classList.toggle("is-plain", plain);
+    // Still takes the arrow keys, without calling up the keyboard of a phone.
+    search.readOnly = plain;
+    search.inputMode = plain ? "none" : "search";
     panel.hidden = false;
     host.classList.add("is-open");
     button.setAttribute("aria-expanded", "true");
     search.value = "";
     filter();
-    search.focus();
+    if (chosen) {
+      const at = shown.findIndex((coin) => coin.id === chosen?.id);
+      if (at > 0) move(at);
+    }
+    search.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: "nearest" });
   }
 
   function close(refocus = true): void {
@@ -207,12 +224,15 @@ export function createCoinPicker(host: HTMLElement, options: PickerOptions): Coi
   }
 
   button.addEventListener("click", () => (panel.hidden ? open() : close()));
+  button.addEventListener("keydown", (event) => {
+    if (panel.hidden && (event.key === "ArrowDown" || event.key === "ArrowUp")) { event.preventDefault(); open(); }
+  });
   search.addEventListener("input", filter);
   search.addEventListener("keydown", (event) => {
     if (event.key === "ArrowDown") { event.preventDefault(); move(1); }
     else if (event.key === "ArrowUp") { event.preventDefault(); move(-1); }
     else if (event.key === "Enter") { event.preventDefault(); const coin = shown[active]; if (coin) pick(coin); }
-    else if (event.key === "Escape") { event.preventDefault(); close(); }
+    else if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(); }
     else if (event.key === "Tab") close(false);
   });
   document.addEventListener("pointerdown", (event) => {
@@ -223,7 +243,7 @@ export function createCoinPicker(host: HTMLElement, options: PickerOptions): Coi
   return {
     value: () => chosen,
     set(id) {
-      chosen = id ? coins.find((coin) => coin.id === id.toLowerCase()) ?? null : null;
+      chosen = id ? coins.find((coin) => coin.id.toLowerCase() === id.toLowerCase()) ?? null : null;
       paintButton();
     },
     setCoins(next) {
@@ -232,5 +252,9 @@ export function createCoinPicker(host: HTMLElement, options: PickerOptions): Coi
       paintButton();
     },
     focus: () => button.focus(),
+    setDisabled(disabled) {
+      button.disabled = disabled;
+      if (disabled) close(false);
+    },
   };
 }

@@ -2822,6 +2822,13 @@ main > .band,
   padding: clamp(var(--space-5), 4vw, var(--space-6));
 }
 
+/* An open list lies over the contents box that follows the page. */
+.api-start:has(.picker.is-open),
+.api-start:has(.picker.is-open) .api-panel {
+  position: relative;
+  z-index: 16;
+}
+
 .api-panel h2 {
   font-size: var(--text-heading);
   letter-spacing: -0.02em;

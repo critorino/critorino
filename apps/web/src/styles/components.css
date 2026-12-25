@@ -1572,3 +1572,306 @@ a.brand {
     height: auto;
   }
 }
+
+/* Picker: coins, networks, currencies and every other list. */
+
+.picker {
+  position: relative;
+  flex: none;
+}
+
+.picker-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3) 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--motion), box-shadow var(--motion);
+}
+
+.picker-button:hover,
+.picker.is-open .picker-button {
+  border-color: var(--field-border);
+}
+
+.picker-placeholder {
+  padding-left: var(--space-2);
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.picker-text {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+  line-height: 1.15;
+}
+
+.picker-text strong {
+  font-size: var(--text-body);
+}
+
+.picker-text small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker-chevron {
+  width: 8px;
+  height: 8px;
+  margin: 0 2px 3px var(--space-1);
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: 45deg;
+  transition: rotate var(--motion), translate var(--motion);
+}
+
+.picker.is-open .picker-chevron {
+  rotate: 225deg;
+  translate: 0 3px;
+}
+
+.coin-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent-wash);
+  color: var(--accent-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.coin-mark .coin-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.picker-panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  display: grid;
+  gap: var(--space-2);
+  width: min(380px, calc(100vw - 2 * var(--space-3)));
+  padding: var(--space-3);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--shape-ticket-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  animation: rise var(--dur) var(--ease-out) both;
+}
+
+.picker-panel[hidden] {
+  display: none;
+}
+
+.picker-list {
+  display: grid;
+  max-height: min(340px, 50vh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.picker-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.picker-option .picker-text {
+  flex: 1;
+}
+
+.picker-option:hover,
+.picker-option[aria-selected="true"] {
+  background: var(--accent-wash);
+}
+
+.picker-option[data-current] .picker-text strong::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: var(--space-2);
+  border-radius: 50%;
+  background: var(--accent-text);
+  vertical-align: middle;
+}
+
+.picker-network {
+  flex: none;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+.picker-empty {
+  padding: var(--space-3);
+  color: var(--muted);
+  text-align: center;
+}
+
+.picker-empty[hidden] {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .picker-panel {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: 80vh;
+    padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+  }
+
+  .picker-list {
+    max-height: 60vh;
+  }
+
+  /* A blurred card would hold the sheet inside itself, and the bar would cover its last coins. */
+  :has(.picker.is-open) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body:has(.picker.is-open) .request-bar {
+    display: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* A select shown as a picker. The select keeps the value under it. */
+select.is-dressed {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+.field:has(> .is-dressed) {
+  position: relative;
+}
+
+.picker-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.field .picker-button {
+  width: 100%;
+  min-height: var(--target);
+  padding-left: var(--space-3);
+  border-color: var(--field-border);
+  border-radius: var(--radius-sm);
+}
+
+.field .picker-button:has(.coin-mark) {
+  padding-left: 6px;
+}
+
+.field .picker-text {
+  flex: 1;
+}
+
+.field .picker-text strong {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker-panel.is-plain .picker-search {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.picker-panel.is-plain .picker-option {
+  min-height: 44px;
+  padding-inline: var(--space-3);
+}
+
+.own-address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-2);
+  font-size: var(--text-small);
+}
+
+.own-address[hidden],
+.own-address > [hidden] {
+  display: none;
+}
+
+.own-address input {
+  width: 72px;
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  text-align: center;
+}
+
+.own-address input:focus-visible {
+  border-color: var(--focus);
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.segmented-small button {
+  min-height: 36px;
+}
+
+.field .picker-panel {
+  right: auto;
+  left: 0;
+  width: 100%;
+  min-width: 240px;
+}
+
+@media (max-width: 639px) {
+  .field .picker-panel {
+    right: 0;
+    width: auto;
+  }
+}

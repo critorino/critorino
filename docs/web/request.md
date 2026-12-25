@@ -1,7 +1,7 @@
 # Request page
 
 Source: `apps/web/request.html`, `apps/web/src/request/main.ts`.
-File names below are relative to `apps/web`. Shared parts: `src/lib/order-details.ts` (details form), `src/lib/share.ts` (link, QR, PDF, email),
+File names below are relative to `apps/web`. Shared parts: `src/lib/order-details.ts` (details form), `src/lib/preview.ts` (live preview), `src/lib/share.ts` (link, QR, PDF, email),
 `src/styles/order.css` (the order card, shared with the checkout). The card and any-coin options come
 from `src/lib/pay-options.ts`, shared with the console's payment form.
 

@@ -30,14 +30,14 @@ test("a watched wallet shows its balances and a request made in it", async ({ pa
   await watchWallet(page);
   await expect(page.locator("#total-value")).toContainText("8,150", { timeout: 40_000 });
   await fits(page);
-  for (const view of ["treasury", "payments", "exchange", "activity", "keys", "settings", "help", "overview"]) {
+  for (const view of ["treasury", "payments", "buy", "swap", "activity", "keys", "settings", "help", "overview"]) {
     await openView(page, view);
     await fits(page);
   }
   await openView(page, "payments");
   await page.locator("#link-amount").fill("30");
   await page.locator("#link-label").fill("Ana");
-  await page.locator("#link-form button[type=submit]").click();
+  await page.locator("[form=link-form]:visible").click();
   await expect(page.locator("#result-url")).toContainText("critorino.com/pay#");
   await openView(page, "activity");
   await expect(page.locator("#invoice-table")).toContainText("$30.00");
@@ -49,7 +49,7 @@ test("opened in two tabs, the newest one has the console and no request is lost"
     await openView(tab, "payments");
     await tab.locator("#link-amount").fill(amount);
     await tab.locator("#link-label").fill("Ana");
-    await tab.locator("#link-form button[type=submit]").click();
+    await tab.locator("[form=link-form]:visible").click();
     await expect(tab.locator("#result-url")).toContainText("/pay#");
   };
   await watchWallet(page);
@@ -75,7 +75,7 @@ test("a token that only shares the name, or one cent of the real one, never mark
   await openView(page, "payments");
   await page.locator("#link-amount").fill("50");
   await page.locator("#link-label").fill("Ana");
-  await page.locator("#link-form button[type=submit]").click();
+  await page.locator("[form=link-form]:visible").click();
   await expect(page.locator("#result-url")).toContainText("/pay#");
   const url = (await page.locator("#result-url").textContent() ?? "").trim();
   const address = decodeLink(url.split("#")[1] ?? "").r.BASE!;
@@ -164,7 +164,7 @@ test("a backup file brings the wallet back on another browser", async ({ page },
 
 async function openMove(page: import("@playwright/test").Page): Promise<void> {
   await openView(page, "treasury");
-  await page.getByRole("button", { name: /Move funds/ }).first().click();
+  await page.getByRole("button", { name: "Send", exact: true }).first().click();
   await expect(page.locator("#move-dialog")).toBeVisible();
 }
 
@@ -174,12 +174,14 @@ test("sending USDC moves exactly that, to exactly there", async ({ page, world }
   await watchWallet(page);
   await expect(page.locator("#total-value")).toContainText("190", { timeout: 40_000 });
   await openMove(page);
-  await page.locator("#move-network").selectOption("BASE");
-  await page.locator("#move-asset").selectOption("USDC");
+  await page.locator("#move-what").selectOption("BASE:USDC");
   await page.locator("#move-to").fill(SHOP);
   await page.locator("#move-to-2").fill(SHOP);
-  await page.locator("#move-amount").fill("12.5");
   await page.locator("#move-phrase").fill(PHRASE);
+  await page.locator("#move-amount").fill("999999");
+  await page.locator("#move-check").click();
+  await expect(page.locator("#move-error")).toContainText("USDC on Base, less than this");
+  await page.locator("#move-amount").fill("12.5");
   await page.locator("#move-check").click();
   await expect(page.locator("#move-plan")).toContainText("Ready", { timeout: 30_000 });
   expect(world.sent).toEqual([]);
@@ -200,10 +202,12 @@ test("the wrong recovery phrase signs nothing", async ({ page, world }) => {
   await watchWallet(page);
   await expect(page.locator("#total-value")).toContainText("4,000", { timeout: 40_000 });
   await openMove(page);
-  await page.locator("#move-network").selectOption("BASE");
-  await page.locator("#move-asset").selectOption("ETH");
+  await page.locator("#move-what").selectOption("BASE:ETH");
   await page.locator("#move-to").fill(SHOP);
   await page.locator("#move-to-2").fill(SHOP);
+  await page.locator("#move-check").click();
+  await expect(page.locator("#move-error")).toContainText("Write how much ETH to send");
+  await page.locator('[data-move-all="yes"]').click();
   await page.locator("#move-phrase").fill("legal winner thank year wave sausage worth useful legal winner thank yellow");
   await page.locator("#move-check").click();
   await expect(page.locator("#move-error")).toContainText("does not belong");
@@ -218,9 +222,9 @@ test("USDT on TRON with no TRX for its fee is offered the exact TRX it lacks, no
   await openView(page, "treasury");
   const check = async (): Promise<void> => {
     await page.locator("[data-view=treasury] [data-move]").click();
-    await page.locator("#move-network").selectOption("TRON");
-    await page.locator("#move-asset").selectOption("USDT");
+    await page.locator("#move-what").selectOption("TRON:USDT");
     for (const id of ["#move-to", "#move-to-2"]) await page.locator(id).fill("TWer2Ygk5TEheHp3TPuYeqxmB6SsGZmaL6");
+    await page.locator('[data-move-all="yes"]').click();
     await page.locator("#move-phrase").fill(PHRASE);
     await page.locator("#move-check").click();
   };
@@ -305,7 +309,7 @@ test("a temporary address is opened from Settings, says what is missing, and new
   await openView(page, "payments");
   await page.locator("#link-amount").fill("5");
   await page.locator("#link-label").fill("Ana");
-  await page.locator("#link-form button[type=submit]").click();
+  await page.locator("[form=link-form]:visible").click();
   await expect(page.locator("#result-url")).toContainText("quiet-river.trycloudflare.com", { timeout: 30_000 });
   await openView(page, "settings");
   await page.locator("#tunnel-toggle").click();
@@ -326,4 +330,27 @@ test("Help answers by topic, and its links stay on Help", async ({ page }) => {
   await page.locator("#help-send summary").first().click();
   await expect(page.locator("#help-send")).toContainText("Check first");
   await fits(page);
+});
+
+test("a request shows what the customer will see, and can last until a date", async ({ page }) => {
+  await watchWallet(page);
+  await openView(page, "payments");
+  await page.locator("#link-amount").fill("1250.5");
+  await page.locator("#link-label").fill("Ana Ceramics");
+  await expect(page.locator("#pv-amount")).toHaveText("$1,250.50");
+  await expect(page.locator("#pv-name")).toHaveText("Ana Ceramics");
+  await page.locator("#link-coin").selectOption("USDC");
+  await expect(page.locator("#pv-coins .chip")).toHaveCount(1);
+  await expect(page.locator("#link-coin-picker button").first()).toContainText("USDC");
+  await page.locator("#link-expiry").selectOption("custom");
+  await page.locator("#link-date").fill("2020-01-01T10:00");
+  await page.locator("[form=link-form]:visible").click();
+  await expect(page.locator("#link-error")).toContainText("in the future");
+  await page.locator("#link-date").fill("2090-01-01T10:00");
+  await page.locator("[form=link-form]:visible").click();
+  await expect(page.locator("#link-result")).toBeVisible();
+  await expect(page.locator("#result-note")).toContainText("2090");
+  await fits(page);
+  await page.locator("#result-new").click();
+  await expect(page.locator("#link-result")).toBeHidden();
 });

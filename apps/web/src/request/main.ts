@@ -12,18 +12,20 @@ import {
   type NetworkId,
   type PaymentPayload,
 } from "@critorino/core/paylink";
-import { formatMoney, orderSummary, type Currency } from "@critorino/core/summary";
+import type { Currency } from "@critorino/core/summary";
 import { normaliseIssued, openConflicts, pruneIssued, type IssuedLink } from "@critorino/core/reuse";
 
 import { bindMenus, byId, complain, glideTo, typedAmount } from "../lib/dom.ts";
-import { coinIcon, icon, mountIcons, networkIcon } from "../lib/icons.ts";
+import { icon, mountIcons, networkIcon } from "../lib/icons.ts";
 import { mountDetails, type DetailsForm } from "../lib/order-details.ts";
-import { explain, f, moneyLocale, pageLocale, t } from "../lib/page-language.ts";
+import { explain, f, pageLocale, t } from "../lib/page-language.ts";
+import { renderPreview as drawPreview, showResult } from "../lib/preview.ts";
 import { ownDevice, rememberRequest } from "../lib/recent.ts";
 import { bindShare, renderShare, shareResult, type ShareResult } from "../lib/share.ts";
 import { native } from "../lib/native.ts";
 import { mountPayOptions, type PayOptions } from "../lib/pay-options.ts";
 import { BASE, cardApiFrom, linkHomeFor, rampApiFrom, servedConfig, swapApiFrom } from "../lib/site.ts";
+import { dressSelects, showSelected } from "../lib/select.ts";
 import { markProgress } from "../lib/summary.ts";
 import { mountToolLinks } from "../lib/tools.ts";
 import { forget, keep, recall } from "../lib/store.ts";
@@ -227,6 +229,7 @@ function refreshChoices(): void {
   state.details?.refresh();
   state.options?.refresh();
   renderPreview();
+  showSelected();
 }
 
 function labelOf(id: NetworkId): string {
@@ -275,80 +278,21 @@ function buildPayload(): PaymentPayload {
   });
 }
 
-function setText(id: string, text: string | null): void {
-  const node = byId(id);
-  node.hidden = !text;
-  node.textContent = text ?? "";
-}
-
 function renderPreview(): void {
-  const priced = currency();
-  const details = state.details?.read();
-  setText("pv-title", details?.title ?? null);
-  setText("pv-note", details?.note ?? null);
-  byId("pv-name").textContent = input("req-name").value.trim() || t("Your name");
   const amount = typedAmount("req-amount");
-  let total = priced === "USD" ? formatMoney("0", priced, moneyLocale) : `0 ${priced}`;
-  try {
-    if (amount && Number(amount) > 0) total = formatMoney(amount, priced, moneyLocale);
-  } catch {
-    total = amount;
-  }
-  byId("pv-amount").textContent = total;
-  byId("bar-amount").textContent = total;
-  byId("side-preview").querySelector(".preview-card")?.classList.toggle("is-filled", Boolean(amount && input("req-name").value.trim()));
-  markProgress(byId("request-form"), {
-    who: Boolean(input("req-name").value.trim()) && state.wallets.some((row) => row.detected && !row.invalid),
-    amount: Number(amount) > 0,
-  });
-
-  let summary = null;
-  try {
-    summary = orderSummary(buildPayload(), moneyLocale);
-  } catch {
-    summary = null;
-  }
-  const table = byId("pv-summary");
-  table.hidden = !summary?.lines.length;
-  if (summary?.lines.length) {
-    byId("pv-lines").replaceChildren(...[
-      ...summary.lines.map((line) => [line.quantity > 1 ? `${line.name} × ${line.quantity}` : line.name, line.total]),
-      ...summary.adjustments.map((entry) => [t(entry.label), entry.amount]),
-    ].map(([name, value]) => {
-      const row = document.createElement("tr");
-      const head = document.createElement("th");
-      head.scope = "row";
-      head.textContent = name ?? "";
-      const cell = document.createElement("td");
-      cell.className = "num figure";
-      cell.textContent = value ?? "";
-      row.append(head, cell);
-      return row;
-    }));
-    byId("pv-total").textContent = summary.total;
-  }
-
-  const coins = byId("pv-coins");
-  const addresses = enteredAddresses();
+  const name = input("req-name").value.trim();
   const pinned = (select("req-coin").value || null) as CoinId | null;
-  const offered = availableCoins({ v: 1, o: "X", l: "x", a: 1, e: null, c: state.env, i: 0, r: addresses, ...(pinned ? { k: pinned } : {}) });
-  coins.replaceChildren(...(offered.length
-    ? offered.map(({ coin, rails }) => {
-      const chip = document.createElement("span");
-      chip.className = "chip coin-chip";
-      const name = document.createElement("b");
-      name.textContent = coin;
-      const networks = rails.map(labelOf).join(", ");
-      chip.title = f("{coin} on {networks}", { coin, networks });
-      chip.setAttribute("aria-label", chip.title);
-      const marks = document.createElement("span");
-      marks.className = "rail-marks";
-      marks.setAttribute("aria-hidden", "true");
-      marks.append(...rails.map((rail) => networkIcon(rail)));
-      chip.append(coinIcon(coin), name, marks);
-      return chip;
-    })
-    : [Object.assign(document.createElement("span"), { className: "hint", textContent: t("Paste a wallet address to accept coins.") })]));
+  byId("bar-amount").textContent = drawPreview({
+    name,
+    amount,
+    currency: currency(),
+    details: state.details?.read(),
+    offered: availableCoins({ v: 1, o: "X", l: "x", a: 1, e: null, c: state.env, i: 0, r: enteredAddresses(), ...(pinned ? { k: pinned } : {}) }),
+    labelOf,
+    noCoins: t("Paste a wallet address to accept coins."),
+    payload: buildPayload,
+  });
+  markProgress(byId("request-form"), { who: Boolean(name) && state.wallets.some((row) => row.detected && !row.invalid), amount: Number(amount) > 0 });
 }
 
 function remembered(): Remembered | null {
@@ -388,11 +332,6 @@ function recordIssued(payload: PaymentPayload, replacing: string | null): void {
     ...pruneIssued(state.issued, Date.now()).filter((link) => link.order !== replacing),
     { order: payload.o, addresses: payload.r, expiresAt: payload.e, createdAt: Date.now() },
   ];
-}
-
-function showResult(visible: boolean): void {
-  byId("link-result").hidden = !visible;
-  byId("side-preview").hidden = visible;
 }
 
 function setSubmitLabels(update: boolean): void {
@@ -487,6 +426,7 @@ async function boot(): Promise<void> {
   }
   state.details = mountDetails(byId("req-details"), { currency, amountInput: input("req-amount"), onChange: renderPreview });
   applyEnv();
+  dressSelects();
 
   select("req-currency").addEventListener("change", refreshChoices);
   select("req-coin").addEventListener("change", refreshChoices);

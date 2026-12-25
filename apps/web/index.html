@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="/src/styles/base.css" />
   <link rel="stylesheet" href="/src/styles/components.css" />
   <link rel="stylesheet" href="/src/styles/tables.css" />
+  <link rel="stylesheet" href="/src/styles/order.css" />
+  <link rel="stylesheet" href="/src/styles/request.css" />
   <link rel="stylesheet" href="/src/styles/console.css" />
 </head>
 <body class="ambient">
@@ -130,10 +132,10 @@
 
       <section class="gate-step" data-step="protect" hidden>
         <h1>Protect this console</h1>
-        <p class="hint">Your public keys reveal every address and payment. They are stored encrypted in this browser.</p>
+        <p class="hint">Your public keys reveal every address and payment. They are stored encrypted on this device.</p>
         <div class="choice-grid choice-grid-wide" role="radiogroup">
           <label class="choice"><input type="radio" name="protection" value="passphrase" checked /><span class="choice-title">Passphrase</span><span class="choice-hint">Asked each time you open the console. Recommended.</span></label>
-          <label class="choice"><input type="radio" name="protection" value="device" /><span class="choice-title">This browser only</span><span class="choice-hint">Opens without asking. Anyone using this browser profile can see your balances.</span></label>
+          <label class="choice"><input type="radio" name="protection" value="device" /><span class="choice-title">No passphrase</span><span class="choice-hint">Opens without asking. Anyone who uses this device can see your balances, but not send your money.</span></label>
         </div>
         <div class="protect-pass" id="protect-pass">
           <label class="field"><span class="label">Passphrase</span><input id="protect-1" type="password" autocomplete="new-password" /></label>
@@ -180,7 +182,8 @@
         <button type="button" data-view-link="treasury" data-icon="treasury">Treasury</button>
         <button type="button" data-view-link="payments" data-icon="payments">Payment links</button>
         <button type="button" data-view-link="payouts" data-icon="people">Payouts</button>
-        <button type="button" data-view-link="exchange" data-icon="exchange">Buy and swap</button>
+        <button type="button" data-view-link="buy" data-icon="card">Buy crypto</button>
+        <button type="button" data-view-link="swap" data-icon="exchange">Swap</button>
         <button type="button" data-view-link="activity" data-icon="activity">Activity</button>
         <span class="nav-rule" role="separator"></span>
         <button type="button" data-view-link="keys" data-icon="keys">Keys and backup</button>
@@ -227,10 +230,12 @@
             <strong class="figure summary-count" id="open-count">0</strong>
             <button class="button button-quiet button-small summary-link" type="button" data-view-link="activity">See activity</button>
           </div>
-          <div class="summary-actions">
-            <button class="button button-accent" type="button" data-view-link="payments" data-icon="plus">New payment link</button>
-            <button class="button" type="button" data-move data-icon="move">Move funds</button>
-          </div>
+        </div>
+        <div class="quick" role="group" aria-label="What do you want to do?">
+          <button class="quick-tile is-main" type="button" data-view-link="payments" data-icon="payments"><strong>Request a payment</strong><span>A link and a QR code to share</span></button>
+          <button class="quick-tile" type="button" data-move data-icon="move"><strong>Send</strong><span>To any address</span></button>
+          <button class="quick-tile" type="button" data-view-link="buy" data-icon="card"><strong>Buy crypto</strong><span>With a debit or credit card</span></button>
+          <button class="quick-tile" type="button" data-view-link="swap" data-icon="exchange"><strong>Swap</strong><span>One coin for another</span></button>
         </div>
         <div class="card stack">
           <div class="card-head">
@@ -259,7 +264,7 @@
             <label class="check"><input type="checkbox" id="treasury-funded" /> Funded only</label>
             <div class="toolbar-end">
               <button class="button" type="button" id="export-balances" data-icon="download">Export CSV</button>
-              <button class="button" type="button" data-move data-icon="move">Move funds</button>
+              <button class="button" type="button" data-move data-icon="move">Send</button>
             </div>
           </div>
           <p class="hint" id="treasury-more" hidden>Solana addresses are worked out from your recovery phrase, not from a public key. <button class="button button-quiet button-small summary-link" type="button" data-view-link="keys">List more</button></p>
@@ -269,151 +274,95 @@
       </section>
 
       <section class="view" data-view="payments" hidden>
-        <div class="payments-grid">
-          <form class="card stack" id="link-form" novalidate>
-            <h2 class="card-title">New payment link</h2>
-            <div class="row">
-              <label class="field"><span class="label">Amount</span><input id="link-amount" inputmode="decimal" autocomplete="off" required /></label>
-              <label class="field"><span class="label">Priced in</span>
-                <select id="link-currency">
-                  <option value="USD" selected>US dollars</option>
-                  <option value="BTC">BTC</option>
-                  <option value="ETH">ETH</option>
-                  <option value="USDC">USDC</option>
-                  <option value="USDT">USDT</option>
-                </select></label>
-            </div>
-            <div class="row">
-              <label class="field"><span class="label">Expires</span>
-                <select id="link-expiry">
-                  <option value="1800">In 30 minutes</option>
-                  <option value="3600" selected>In 1 hour</option>
-                  <option value="86400">In 24 hours</option>
-                  <option value="604800">In 7 days</option>
-                  <option value="">Never</option>
-                </select></label>
-              <label class="field"><span class="label">Your name, as the customer sees it</span><input id="link-label" maxlength="80" autocomplete="off" required /></label>
-            </div>
-            <div class="row">
-              <label class="field"><span class="label">Coin</span><select id="link-coin"></select></label>
-              <label class="field"><span class="label">Network</span><select id="link-network"></select></label>
-            </div>
-            <div class="pay-options" id="link-options"></div>
-            <details class="more">
-              <summary>Order details</summary>
-              <div class="stack" id="link-details"></div>
-            </details>
-            <details class="more">
-              <summary>More options</summary>
-              <div class="stack">
-                <label class="field"><span class="label">Order reference</span><input id="link-order" maxlength="40" autocomplete="off" spellcheck="false" /><span class="hint">Leave empty for a new CRT number.</span></label>
-                <label class="field"><span class="label">Customer language</span>
-                  <select id="link-language"><option value="">Their browser's</option><option value="en">English</option><option value="es">Spanish</option></select></label>
-                <label class="field"><span class="label">Amount in their currency (shown, not charged)</span><input id="link-local" maxlength="40" autocomplete="off" placeholder="e.g. 195.000 COP" /></label>
-                <label class="field"><span class="label">Return to your store after paying</span><input id="link-return" type="url" autocomplete="off" placeholder="https://" /></label>
-                <label class="field"><span class="label">Address number</span><input id="link-index" type="number" min="0" step="1" inputmode="numeric" /><span class="hint">Empty: chosen by your allocation setting.</span></label>
+        <div class="request-grid">
+          <form class="compose" id="link-form" novalidate>
+            <section class="compose-part" data-step="amount" aria-labelledby="link-step-amount">
+              <h2 class="compose-title" id="link-step-amount"><span class="index">1</span> Amount</h2>
+              <div class="trade-leg">
+                <label class="trade-label" for="link-amount">You ask for</label>
+                <div class="trade-row">
+                  <input class="trade-amount" id="link-amount" inputmode="decimal" autocomplete="off" required placeholder="0.00" />
+                  <select id="link-currency" aria-label="Priced in">
+                    <option value="USD" data-detail="US dollars" selected>USD</option>
+                    <option value="BTC" data-detail="Bitcoin">BTC</option>
+                    <option value="ETH" data-detail="Ethereum">ETH</option>
+                    <option value="USDC" data-detail="Digital dollars">USDC</option>
+                    <option value="USDT" data-detail="Digital dollars">USDT</option>
+                  </select>
+                </div>
+                <p class="trade-hint" id="link-currency-hint"></p>
               </div>
-            </details>
-            <p class="field-error" id="link-error" role="alert"></p>
-            <button class="button button-accent" type="submit" data-icon="payments">Create link</button>
-          </form>
+              <div class="row">
+                <label class="field"><span class="label">Your name, as the customer sees it</span><input id="link-label" maxlength="80" autocomplete="organization" required placeholder="Ana Ceramics" /></label>
+                <label class="field"><span class="label">Expires</span>
+                  <select id="link-expiry">
+                    <option value="1800">In 30 minutes</option>
+                    <option value="3600" selected>In 1 hour</option>
+                    <option value="86400">In 24 hours</option>
+                    <option value="604800">In 7 days</option>
+                    <option value="2592000">In 30 days</option>
+                    <option value="custom">On a date</option>
+                    <option value="">Never</option>
+                  </select></label>
+              </div>
+              <label class="field" id="link-date-field" hidden><span class="label">Pay before</span><input id="link-date" type="datetime-local" /></label>
+            </section>
 
-          <div class="card stack" id="link-result" hidden>
-            <h2 class="card-title">Ready to share</h2>
-            <div class="link-head">
-              <div>
-                <p class="hint" id="result-label"></p>
-                <p class="figure result-amount" id="result-amount"></p>
-                <p class="hint">Order <code id="result-order"></code> · address <span id="result-index"></span></p>
+            <section class="compose-part" data-step="coins" aria-labelledby="link-step-coins">
+              <h2 class="compose-title" id="link-step-coins"><span class="index">2</span> How they pay</h2>
+              <div class="row">
+                <label class="field"><span class="label">Coin</span><select id="link-coin"></select></label>
+                <label class="field"><span class="label">Network</span><select id="link-network"></select></label>
               </div>
-              <div class="qr-code result-qr frame" id="result-qr" role="img" aria-label="Payment link QR code"></div>
-            </div>
-            <div class="copy-row"><code id="result-url"></code><button class="copy" type="button" id="result-copy" aria-label="Copy the link"></button></div>
-            <div class="result-actions">
-              <a class="button" id="result-open" target="_blank" rel="noopener noreferrer" data-icon="external">Open checkout</a>
-              <details class="menu">
-                <summary class="button" data-icon="share">Share</summary>
-                <div class="menu-items menu-down">
-                  <a id="share-email" href="#">Send by email</a>
-                  <button type="button" id="share-snippet">Copy email HTML</button>
-                  <button type="button" id="share-button">Copy pay button for a website</button>
-                  <button type="button" id="share-embed">Copy checkout embed code</button>
-                  <button type="button" id="share-qr">Save QR image</button>
-                  <button type="button" id="share-pdf">Save PDF</button>
-                  <button type="button" id="share-html">Save web page</button>
+              <div class="pay-options" id="link-options"></div>
+            </section>
+
+            <section class="compose-part compose-extras" aria-label="Optional">
+              <details class="extra">
+                <summary><span class="index">3</span> Order details <span class="hint">optional: items, image, note</span></summary>
+                <div class="stack extra-body" id="link-details"></div>
+              </details>
+              <details class="extra">
+                <summary><span class="index">4</span> Options <span class="hint">optional: reference, language, return page</span></summary>
+                <div class="stack extra-body">
+                  <div class="row">
+                    <label class="field"><span class="label">Order reference</span><input id="link-order" maxlength="40" autocomplete="off" spellcheck="false" placeholder="INV-1001" /><span class="hint">Leave empty for a new CRT number.</span></label>
+                    <label class="field"><span class="label">Address number</span><input id="link-index" type="number" min="0" step="1" inputmode="numeric" /><span class="hint">Empty: chosen by your allocation setting.</span></label>
+                  </div>
+                  <div class="row">
+                    <label class="field"><span class="label">Customer language</span>
+                      <select id="link-language"><option value="">The one on their device</option><option value="en">English</option><option value="es">Spanish</option></select></label>
+                    <label class="field"><span class="label">Amount in their currency</span><input id="link-local" maxlength="40" autocomplete="off" placeholder="195.000 COP" /><span class="hint">Shown, never charged.</span></label>
+                  </div>
+                  <label class="field"><span class="label">After paying, send them to</span><input id="link-return" type="url" inputmode="url" autocomplete="off" placeholder="https://" /></label>
                 </div>
               </details>
+            </section>
+          </form>
+
+          <aside class="request-side" aria-label="Preview and link">
+        <!--PART:request-side-->
+            <div class="side-action">
+              <p class="field-error" id="link-error" role="alert"></p>
+              <button class="button button-accent button-block button-go" type="submit" form="link-form">Create link</button>
             </div>
-            <p class="hint" id="result-note"></p>
-          </div>
-          <div class="card link-empty" aria-hidden="true">
-            <span class="link-empty-qr" data-icon="payments"></span>
-            <p class="card-title">Your link appears here</p>
-            <p class="hint">With its QR code, a short address to send, and ways to share it by email, PDF or a saved page.</p>
-          </div>
+          </aside>
+        </div>
+        <div class="request-bar">
+          <span class="request-bar-amount figure" id="link-bar-amount">$0.00</span>
+          <button class="button button-accent button-go" type="submit" form="link-form">Create link</button>
         </div>
       </section>
 
-      <section class="view" data-view="exchange" hidden>
-        <div class="payments-grid">
-          <form class="card stack" id="buy-form" novalidate>
-            <div>
-              <h2 class="card-title">Buy crypto with a card</h2>
-              <p class="card-sub">Paid by debit or credit card through a licensed provider, delivered to one of your own addresses. You finish on the provider's page.</p>
-            </div>
-            <p class="notice notice-warn">The card provider may ask you for a photo ID or passport, a selfie, proof of address or a tax number, and check that your name and billing address match the card. Critorino never sees these documents.</p>
-            <p class="notice" id="buy-off" hidden></p>
-            <div class="stack" id="buy-fields">
-              <div class="row">
-                <label class="field"><span class="label">You pay, in US dollars</span><input id="buy-amount" inputmode="decimal" autocomplete="off" placeholder="100" /></label>
-                <label class="field"><span class="label">You get</span><select id="buy-coin"></select></label>
-              </div>
-              <label class="field"><span class="label">Your address number</span><input id="buy-index" inputmode="numeric" autocomplete="off" value="0" /></label>
-              <p class="hint">Delivered to <code id="buy-address">-</code></p>
-              <p class="hint" id="buy-quote">Enter an amount to see what you receive.</p>
-              <details class="fee-details" id="buy-fees" hidden>
-                <summary><span>Every fee is already taken out</span><span class="fee-toggle">Details</span></summary>
-                <table class="order-lines"><tbody id="buy-lines"></tbody></table>
-              </details>
-              <p class="field-error" id="buy-error" role="alert"></p>
-              <button class="button button-accent" type="submit" id="buy-start">Continue to card payment</button>
-              <a class="button button-accent" id="buy-open" href="#" target="_blank" rel="noopener" hidden>Open the card payment page</a>
-              <p class="hint" id="buy-status" aria-live="polite"></p>
-            </div>
-          </form>
+      <section class="view" data-view="buy" hidden>
+        <p class="view-lede">Pay with a debit or credit card, and the coins arrive at an address of this wallet or at any other you paste.</p>
+    <!--PART:buy-->
+      </section>
 
-          <form class="card stack" id="swap-form" novalidate>
-            <div>
-              <h2 class="card-title">Swap another coin into your wallet</h2>
-              <p class="card-sub">Send Monero, Litecoin or another listed coin and receive USDT at one of your addresses. A conversion service holds the coin for the minutes it takes.</p>
-            </div>
-            <p class="notice notice-warn">Most conversions need no account and no ID. If the service's screening flags one, it may ask you for a photo ID, a selfie or the source of funds before finishing; your coin waits or is refunded.</p>
-            <p class="notice" id="swap-off" hidden></p>
-            <div class="stack" id="swap-fields">
-              <div class="row">
-                <label class="field"><span class="label">You send</span><select id="cswap-from"></select></label>
-                <label class="field"><span class="label">You receive</span><select id="cswap-to"></select></label>
-              </div>
-              <div class="row">
-                <label class="field"><span class="label">USDT to receive</span><input id="cswap-amount" inputmode="decimal" autocomplete="off" placeholder="100.00" /></label>
-                <label class="field"><span class="label">Your address number</span><input id="cswap-index" inputmode="numeric" autocomplete="off" value="0" /></label>
-              </div>
-              <p class="hint">Delivered to <code id="cswap-address">-</code></p>
-              <label class="field"><span class="label">Refund address for the coin you send</span><input id="cswap-refund" autocomplete="off" spellcheck="false" /></label>
-              <p class="hint" id="cswap-quote">Pick a coin and an amount to see the price.</p>
-              <p class="field-error" id="cswap-error" role="alert"></p>
-              <button class="button button-accent" type="submit" id="cswap-start">Get a deposit address</button>
-            </div>
-            <div class="stack" id="cswap-deposit" hidden>
-              <p class="figure" id="cswap-pay"></p>
-              <div class="qr-code result-qr frame" id="cswap-qr" role="img" aria-label="Deposit address QR code"></div>
-              <div class="copy-row"><code id="cswap-deposit-address"></code><button class="copy" type="button" id="cswap-copy" aria-label="Copy the address"></button></div>
-              <p class="hint" id="cswap-expiry"></p>
-              <p class="hint" id="cswap-status" aria-live="polite"></p>
-              <button class="button button-quiet" type="button" id="cswap-new">Start another swap</button>
-            </div>
-          </form>
-        </div>
+      <section class="view" data-view="swap" hidden>
+        <p class="view-lede">Change one coin for another. You send yours to a one-time address, and the new one goes straight to your wallet.</p>
+        <div class="notice old-swap" id="old-swap" hidden></div>
+    <!--PART:swap-->
       </section>
 
       <section class="view" data-view="activity" hidden>
@@ -471,7 +420,7 @@
             </div>
           </details>
           <label class="field" id="payout-phrase-field"><span class="label">Recovery phrase</span><textarea id="payout-phrase" rows="2" autocomplete="off" spellcheck="false"></textarea>
-            <span class="hint">Used to sign in this tab, then cleared. Never stored or sent.</span></label>
+            <span class="hint">Used to sign on this device, then cleared. Never stored or sent.</span></label>
           <label class="field" id="payout-pass-field" hidden><span class="label">Password for sending</span><input id="payout-pass" type="password" autocomplete="current-password" />
             <span class="hint" id="payout-pass-note"></span></label>
           <button class="button button-quiet button-small use-words" type="button" id="payout-words" hidden>Use the 12 words instead</button>
@@ -586,7 +535,7 @@
         </div>
         <div class="card stack card-danger">
           <h2 class="card-title">Erase</h2>
-          <p class="hint">Removes the vault, requests and cached balances from this browser. Funds are not affected; your recovery phrase still controls them.</p>
+          <p class="hint">Removes the vault, requests and cached balances from this device. Funds are not affected; your recovery phrase still controls them.</p>
           <div class="row-actions"><button class="button button-danger" type="button" id="erase">Erase this console</button></div>
         </div>
       </section>
@@ -713,7 +662,7 @@
 
             <article class="card prose" id="help-send">
               <h2 class="card-title">Sending money</h2>
-              <details class="more"><summary>How do I move money out?</summary><p>Open Treasury, Move funds. Choose the network and the coin, write the address twice, and press Check first: it shows the amount and the fee, and sends nothing. Then type your words and send. Leave the amount empty to move everything.</p></details>
+              <details class="more"><summary>How do I move money out?</summary><p>Press Send in Overview or Treasury. Choose the coin with its network, such as USDT on TRON, and write an amount or press "All of it". Paste the address twice and press Check first: it shows the amount and the fee, and sends nothing. Then type your words and send.</p></details>
               <details class="more"><summary>What does it cost?</summary><p>Only the network's fee, paid in that network's own coin. Critorino adds nothing. To move USDC or USDT you need a little of that coin.</p></details>
               <details class="more"><summary>Do I have to type the 12 words every time?</summary><p>No. Under Keys you can save a separate key on this device, locked with a password or your fingerprint, with a daily limit.</p></details>
               <details class="more"><summary>Can I pay several people?</summary><p>Yes, in Payouts: paste a list, check every line and approve it once. A line marked "Unsure" may have gone out. Look at that address on the blockchain before you pay it again.</p></details>
@@ -722,7 +671,7 @@
 
             <article class="card prose" id="help-buy">
               <h2 class="card-title">Buying and swapping</h2>
-              <details class="more"><summary>How does it work?</summary><p>You choose what you want, and it arrives at one of your own addresses. A licensed card company or an exchange service does the work, reached through critorino.com. The amount you see already has every fee taken out, and "Details" lists them.</p></details>
+              <details class="more"><summary>How does it work?</summary><p>They are two screens: Buy crypto takes a card, and Swap changes one coin for another. The coins arrive at an address of this wallet, already filled in, or at one that you paste. A few coins cannot be shown or sent by this wallet; the form says so and asks for an address from another. A licensed card company or an exchange service does the work, reached through critorino.com. The amount you see already has every fee taken out, and "Details" lists them.</p></details>
               <details class="more"><summary>Will they ask me for ID?</summary><p>For cards, probably: a photo ID, a selfie or proof of address, on the card company's own page. Most swaps need none, but the service checks every one and can ask.</p></details>
               <details class="more"><summary>It is taking too long</summary><p>Keep the reference. Come back to the same screen to see its state, or open a ticket with it at <a href="https://critorino.com/support" target="_blank" rel="noopener noreferrer">critorino.com/support</a>.</p></details>
             </article>
@@ -730,7 +679,7 @@
             <article class="card prose" id="help-keys">
               <h2 class="card-title">Words, keys and backups</h2>
               <details class="more"><summary>What must I never lose?</summary><p>Your 12 words, on paper. They are the only way to move your money. Critorino never stores them and nobody can recover them. Keep the words of every wallet you have used.</p></details>
-              <details class="more"><summary>What is kept here?</summary><p>Keys that can only watch, your requests, your settings and the last balances, encrypted in this browser or app. The passphrase that opens the console is not your 12 words, and it cannot be recovered either.</p></details>
+              <details class="more"><summary>What is kept here?</summary><p>Keys that can only watch, your requests, your settings and the last balances, encrypted on this device. The passphrase that opens the console is not your 12 words, and it cannot be recovered either.</p></details>
               <details class="more"><summary>How do I move to another computer?</summary><p>Keys, Backup saves an encrypted file with your requests and settings. Open it on the other one with "Restore a backup file". It never holds your 12 words.</p></details>
               <p class="notice notice-warn">A computer or a phone is not a hardware wallet. Move large amounts to one regularly.</p>
             </article>
@@ -745,7 +694,7 @@
             <article class="card prose" id="help-wrong">
               <h2 class="card-title">When something is wrong</h2>
               <details class="more"><summary>My customer paid and I do not see it</summary><ol><li>Press Refresh. Bitcoin can take an hour; the others, a few minutes.</li><li>Ask for the transaction number and look for it on the blockchain, to see which address and network it went to.</li><li>Search that address in Treasury. If it is there, the money is yours.</li></ol></details>
-              <details class="more"><summary>They used the wrong network</summary><p>Ethereum, Base, Arbitrum, Polygon and BNB share your addresses, so a payment on the wrong one still reached you. Refresh reads all of them, and Move funds can send it on.</p></details>
+              <details class="more"><summary>They used the wrong network</summary><p>Ethereum, Base, Arbitrum, Polygon and BNB share your addresses, so a payment on the wrong one still reached you. Refresh reads all of them, and Send can move it on.</p></details>
               <details class="more"><summary>"Could not be read"</summary><p>The public service for that network did not answer. Your money is not affected. Wait a minute and press Refresh.</p></details>
               <details class="more"><summary>"Not available right now" on Buy or Swap</summary><p>The service is paused or your connection cannot reach critorino.com. Payment links in crypto keep working.</p></details>
               <details class="more"><summary>I need a person</summary><p>Open a ticket at <a href="https://critorino.com/support" target="_blank" rel="noopener noreferrer">critorino.com/support</a>. Nobody from Critorino will ever ask for your 12 words.</p></details>
@@ -768,33 +717,41 @@ Bitcoin  m/84'/0'/0'/0/i   (testnet: m/84'/1'/0'/0/i)</pre>
   <dialog class="dialog" id="move-dialog" aria-labelledby="move-title">
     <form method="dialog" class="dialog-body stack" id="move-form" novalidate>
       <div class="dialog-head">
-        <h2 id="move-title">Move funds</h2>
+        <h2 id="move-title">Send crypto</h2>
         <button class="button button-quiet button-icon" type="button" value="cancel" data-close data-icon="close" aria-label="Close"></button>
       </div>
-      <div class="segmented" role="group" aria-label="Move from">
-        <button type="button" aria-pressed="true" data-move-source="mine">My addresses</button>
-        <button type="button" aria-pressed="false" data-move-source="other">Another key</button>
+      <div class="segmented" role="group" aria-label="Send from">
+        <button type="button" aria-pressed="true" data-move-source="mine">From this wallet</button>
+        <button type="button" aria-pressed="false" data-move-source="other">From another key</button>
       </div>
       <p class="notice notice-warn" id="move-note" hidden></p>
-      <div class="row">
-        <label class="field"><span class="label">Network</span><select id="move-network"></select></label>
-        <label class="field"><span class="label">Asset</span><select id="move-asset"></select></label>
-      </div>
-      <div data-move-panel="mine">
-        <p class="hint" id="move-sources"></p>
-      </div>
       <div data-move-panel="other" hidden>
-        <label class="field" id="move-other-address-field" hidden><span class="label">Outside address</span><input id="move-other-address" autocomplete="off" spellcheck="false" />
+        <label class="field" id="move-other-address-field" hidden><span class="label">Address you send from</span><input id="move-other-address" autocomplete="off" spellcheck="false" />
           <span class="hint">This phone asks for its private key on its own screen when you send.</span></label>
-        <label class="field" id="move-other-key-field"><span class="label">Private key of the outside address</span><textarea id="move-other-key" rows="2" autocomplete="off" spellcheck="false"></textarea>
-          <span class="hint">Hex for EVM and TRON, WIF for Bitcoin, the exported base58 key for Solana. Used in this tab only, then cleared.</span></label>
+        <label class="field" id="move-other-key-field"><span class="label">Private key of the address you send from</span><textarea id="move-other-key" rows="2" autocomplete="off" spellcheck="false"></textarea>
+          <span class="hint">Hex for EVM and TRON, WIF for Bitcoin, the exported base58 key for Solana. Used in this window only, then cleared.</span></label>
       </div>
-      <label class="field"><span class="label">Send to</span><input id="move-to" autocomplete="off" spellcheck="false" /></label>
-      <label class="field"><span class="label">Send to, again</span><input id="move-to-2" autocomplete="off" spellcheck="false" /></label>
-      <label class="field" id="move-amount-field"><span class="label">Amount</span><input id="move-amount" inputmode="decimal" autocomplete="off" placeholder="Everything" /></label>
+      <div class="trade-leg send-leg">
+        <div class="send-head">
+          <label class="trade-label" for="move-amount">You send</label>
+          <div class="segmented segmented-small" role="group" aria-label="How much">
+            <button type="button" aria-pressed="true" data-move-all="no">An amount</button>
+            <button type="button" aria-pressed="false" data-move-all="yes">All of it</button>
+          </div>
+        </div>
+        <div class="trade-row">
+          <input class="trade-amount" id="move-amount" inputmode="decimal" autocomplete="off" placeholder="0" />
+          <select id="move-what" aria-label="Coin to send"></select>
+        </div>
+        <p class="trade-hint" id="move-worth" aria-live="polite"></p>
+        <p class="trade-hint" id="move-sources"></p>
+      </div>
+      <p class="hint" id="move-gas"></p>
+      <label class="field"><span class="label" id="move-to-label">Send to</span><input id="move-to" autocomplete="off" spellcheck="false" placeholder="Paste the address" /></label>
+      <label class="field"><span class="label">The same address, again</span><input id="move-to-2" autocomplete="off" spellcheck="false" /></label>
       <label class="field" id="move-feerate-field" hidden><span class="label">Fee rate, sat/vB</span><input id="move-feerate" inputmode="numeric" autocomplete="off" placeholder="Current rate" /></label>
       <label class="field" id="move-phrase-field"><span class="label">Recovery phrase</span><textarea id="move-phrase" rows="2" autocomplete="off" spellcheck="false"></textarea>
-        <span class="hint">Used to sign in this tab, then cleared. Never stored or sent.</span></label>
+        <span class="hint">Used to sign on this device, then cleared. Never stored or sent.</span></label>
       <label class="field" id="move-pass-field" hidden><span class="label">Password for sending</span><input id="move-pass" type="password" autocomplete="current-password" />
         <span class="hint" id="move-pass-note"></span></label>
       <button class="button button-quiet button-small use-words" type="button" id="move-words" hidden>Use the 12 words instead</button>

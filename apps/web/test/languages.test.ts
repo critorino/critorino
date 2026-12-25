@@ -40,7 +40,7 @@ function shownBy(files: readonly string[]): { source: string; used: Set<string> 
 }
 
 test("every text a translated page shows from its script has a translation, and none is left over", () => {
-  const files = globSync("apps/web/src/{request,buy,swap,support,site,lib}/*.ts", { cwd: ROOT }).filter((file) => /page-language\.ts"/.test(read(file)));
+  const files = globSync("apps/web/src/{request,exchange,support,site,lib}/*.ts", { cwd: ROOT }).filter((file) => /page-language\.ts"/.test(read(file)));
   assert.ok(files.length >= 9, files.join(", "));
   const { source, used } = shownBy(files);
   assert.ok(used.size > 120, String(used.size));

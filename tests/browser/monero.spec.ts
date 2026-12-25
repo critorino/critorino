@@ -16,7 +16,7 @@ test("a request in Monero is made, seen while it waits and paid once in a block"
   await page.locator("#link-amount").fill("100");
   await page.locator("#link-label").fill("Ana");
   await page.locator("#link-coin").selectOption("XMR");
-  await page.locator("#link-form button[type=submit]").click();
+  await page.locator("[form=link-form]:visible").click();
   await expect(page.locator("#result-url")).toContainText("/pay#");
   const address = moneroAddressAt(watch, Number(await page.locator("#result-index").innerText()), true);
 
@@ -45,7 +45,7 @@ test("money its sender locked is not taken for a payment", async ({ page, world 
   await page.locator("#link-amount").fill("100");
   await page.locator("#link-label").fill("Ana");
   await page.locator("#link-coin").selectOption("XMR");
-  await page.locator("#link-form button[type=submit]").click();
+  await page.locator("[form=link-form]:visible").click();
   await expect(page.locator("#result-url")).toContainText("/pay#");
   world.payMonero(moneroAddressAt(watch, Number(await page.locator("#result-index").innerText()), true), XMR / 4n, { unlock: 9_000_000n });
   world.mineMonero();

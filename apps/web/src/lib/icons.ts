@@ -84,6 +84,17 @@ const NETWORKS: Readonly<Record<NetworkId, string>> = {
   TRON: `<path d="M3.5 4.75l17 3.5-8.75 12.5z"/><path d="M3.5 4.75l8.75 6.75 8.25-3.25"/><path d="M12.25 11.5l-.5 9.25"/>`,
 };
 
+/** Coins that are not accepted for payments and still have a drawing: the one of the network they belong to. */
+const OWN_COIN_OF: Readonly<Record<string, NetworkId>> = { TRX: "TRON", POL: "POLYGON", MATIC: "POLYGON" };
+
+/** The drawing for a ticker such as "USDT", "TRX" or "bnb-bsc", or for a network's name. Null when we have none. */
+export function markOf(name: string): SVGSVGElement | null {
+  const upper = name.toUpperCase().replace(/-BSC$/, "");
+  if (upper !== "CARD" && upper in COINS) return coinIcon(upper as CoinId);
+  const network = OWN_COIN_OF[upper] ?? upper;
+  return network in NETWORKS ? networkIcon(network as NetworkId) : null;
+}
+
 function glyph(markup: string, className: string): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("class", className);
@@ -111,7 +122,7 @@ function labelled(mark: SVGSVGElement | null, text: string): HTMLSpanElement {
 }
 
 export function coinLabel(coin: string, text: string = coin): HTMLSpanElement {
-  return labelled(coin in COINS ? coinIcon(coin as CoinId) : null, text);
+  return labelled(markOf(coin), text);
 }
 
 export function networkLabel(network: string, text: string): HTMLSpanElement {

@@ -12,8 +12,9 @@ checkout alone (`npm run build:checkout`), so the console is never published the
 | `home.ts` | The first screen without a wallet: Request, Buy and Swap, and what was done on this device with its status |
 | `gate.ts` | The optional wallet and unlocking: create, connect keys or a phrase, restore a backup, choose protection |
 | `context.ts` | The open console's state, debounced saving, price and balance refresh, shared formatting |
+| `views/exchange.ts` | Buy and Swap: the public forms (`src/exchange`, markup in `parts/`) with this wallet's addresses filled in |
 | `scan.ts` | Addresses from the public keys, and balance reading per chain with a gap limit, retries and a per-network deadline |
-| `move.ts` | Move funds: check (dry run), confirm, send; the phrase or key is cleared afterwards |
+| `move.ts` | Send: one list of coins with their network, an amount or all of it; check (dry run), confirm, send; the phrase or key is cleared afterwards |
 | `signing.ts` | How a form signs: the phone's screen, the saved key or the 12 words. Shared by moving funds and paying a list |
 | `saved-keys.ts` | A spending key kept on this device: on a computer sealed with its own password (`packages/core/src/spending.ts`), on the phone shown only |
 | `dialogs.ts` | The confirm dialog and backdrop closing |
@@ -32,7 +33,7 @@ JSON document, encrypted with AES-256-GCM through the browser's Web Crypto API a
 | Protection | Key | Opens |
 | --- | --- | --- |
 | Passphrase (default) | PBKDF2-SHA-256, 600,000 iterations, 16-byte salt | When the passphrase is typed; locks after 15 idle minutes |
-| This browser | A non-extractable AES key held in IndexedDB | Without asking; anyone using this browser profile can open it |
+| No passphrase | A non-extractable AES key held in IndexedDB | Without asking; anyone using this device (on a computer, this browser profile) can open it |
 
 A sealed vault with fewer than 100,000 iterations, or a passphrase vault with no key settings, is
 refused when read, so a tampered file cannot weaken its own protection.
@@ -109,7 +110,7 @@ before holds money and no movement explains it. Once a request is paid that is w
 is too old to be read. A payment is late when what came in time was not enough: five minutes after the deadline, or two hours on
 Bitcoin, where a payment is dated by the block it entered.
 
-"Send back" appears for overpaid, underpaid and late requests. It opens Move funds with the network,
+"Send back" appears for overpaid, underpaid and late requests. It opens Send with the network,
 coin and amount filled in (`refundFor`: the excess when overpaid, everything received otherwise)
 and names the sending address for reference only. The destination stays empty on purpose: a
 payment from an exchange comes from the exchange's address, and a refund sent back there can be
@@ -146,7 +147,7 @@ Guards on the way:
   give the same address 0 as the stored list.
 - The phrase and pasted keys are cleared when the send ends or the dialog closes.
 
-Move funds takes every funded address, or the smallest set that covers the amount. It does not let you pick
+Send takes every funded address, or the smallest set that covers the amount. It does not let you pick
 addresses one by one.
 
 ## Paying several people

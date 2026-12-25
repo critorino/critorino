@@ -117,7 +117,7 @@ Watch the address from your own server. The console shows payments only while it
 
 ## 5. Collect the money
 
-Funds stay on each order's address until you move them. In the console, **Move funds** checks the transfer first,
+Funds stay on each order's address until you move them. In the console, **Send** checks the transfer first,
 then asks for your recovery phrase and signs in your browser.
 
 - **Tokens need network coins.** An address with USDC and no ETH cannot pay for its own transfer. Address 0 is the

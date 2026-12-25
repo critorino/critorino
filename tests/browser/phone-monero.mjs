@@ -47,7 +47,7 @@ async function request() {
   await page.locator("#link-amount").fill("100");
   await page.locator("#link-label").fill("Ana");
   await page.locator("#link-coin").selectOption("XMR");
-  await page.locator("#link-form button[type=submit]").click();
+  await page.locator("[form=link-form]:visible").click();
   await page.locator("#link-result").waitFor();
   await sleep(1000);
   return Number(await page.locator("#result-index").textContent());

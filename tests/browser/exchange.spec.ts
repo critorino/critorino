@@ -116,30 +116,62 @@ test("Bitcoin with a card is one payment, like any other coin", async ({ page, w
   await expect(page.locator("#buy-next")).toBeHidden();
 });
 
-test("the console buys for one of the wallet's own addresses, with the same panel", async ({ page, world }) => {
+test("the console buys any coin on sale, for the wallet's own address when it can show that coin", async ({ page, world }) => {
   await watchWallet(page);
-  await openView(page, "exchange");
-  await page.locator("#buy-coin").selectOption("btc:btc");
+  await openView(page, "buy");
+  const address = page.locator("#buy-address");
   await page.locator("#buy-amount").fill("100");
-  await expect(page.locator("#buy-quote")).toContainText("About 0.47 BTC.", { timeout: 20_000 });
-  await expect(page.locator("#buy-form")).not.toContainText("%", { useInnerText: true });
-  await page.locator("#buy-fees summary").click();
-  await expect(page.locator("#buy-lines")).toContainText("Service fee2%");
+  await expect(page.locator("#buy-receive")).toContainText("0.47", { timeout: 20_000 });
+  const own = await address.inputValue();
+  expect(own).toMatch(/^bc1q/);
+  await expect(page.locator("#buy-form")).toContainText("Your own address, number");
+  await page.getByLabel("Which of your addresses").first().fill("3");
+  await expect(address).not.toHaveValue(own);
   await fits(page);
-  // Balances that arrive meanwhile draw the screen again. The panel somebody opened must stay where it is.
-  const gone = page.evaluate(() => new Promise((resolve) => {
-    const panel = document.querySelector<HTMLDetailsElement>("#buy-fees")!;
-    const seen: string[] = [];
-    new MutationObserver(() => { if (panel.hidden || !panel.open) seen.push(panel.hidden ? "hidden" : "closed"); }).observe(panel, { attributes: true });
-    window.setTimeout(() => resolve(seen), 4000);
-  }));
-  await page.locator("#refresh").evaluate((button: HTMLButtonElement) => button.click());
-  expect(await gone).toEqual([]);
-  await expect(page.locator("#buy-lines")).toBeVisible();
-  const own = await page.locator("#buy-address").innerText();
-  await page.locator("#buy-start").click();
-  await expect(page.locator("#buy-status")).toContainText("Finish on the provider's page");
-  expect(world.bought).toEqual([expect.objectContaining({ to: "btc:btc", address: own })]);
+
+  await page.locator("#buy-coin button").first().click();
+  await page.locator("#buy-coin input").fill("sol");
+  await page.locator("#buy-coin [role=option]").first().click();
+  await expect(address).not.toHaveValue(/^bc1q/);
+  await address.fill("");
+  await page.getByRole("button", { name: "Use my address" }).first().click();
+  await expect(address).not.toHaveValue("");
+  const mine = await address.inputValue();
+  await address.press("Enter");
+  await expect(page.locator("#buy-status")).not.toBeEmpty();
+  expect(world.bought).toEqual([expect.objectContaining({ address: mine })]);
+});
+
+test("in the console Buy and Swap are two screens, and a swap pays the wallet and refunds it", async ({ page, world }) => {
+  await watchWallet(page);
+  await openView(page, "swap");
+  await expect(page.locator("#buy-form")).toBeHidden();
+  await expect(page.locator("#swap-address")).toHaveValue(/^T/, { timeout: 20_000 });
+  await expect(page.locator("#swap-refund")).toHaveValue(/^bc1q/);
+  await page.locator("#swap-amount").fill("0.1");
+  await expect(page.locator("#swap-receive")).toContainText("5.12", { timeout: 20_000 });
+  await fits(page);
+  await page.locator("#swap-refund").press("Enter");
+  await expect(page.locator("#deposit-amount")).toHaveText("0.1 BTC", { timeout: 20_000 });
+  await fits(page);
+  await openView(page, "buy");
+  await openView(page, "swap");
+  await expect(page.locator("#deposit-amount")).toHaveText("0.1 BTC");
+});
+
+test("a swap left open in the version before stays in sight until its owner puts it away", async ({ page }) => {
+  await watchWallet(page);
+  await page.evaluate(() => localStorage.setItem("critorino.console.swap", JSON.stringify({ id: "sw_before", pay: "0.2", from: { ticker: "XMR" }, depositAddress: "888deposit" })));
+  await openView(page, "swap");
+  const old = page.locator("#old-swap");
+  await expect(old).toContainText("0.2 XMR to 888deposit. Reference sw_before.");
+  await expect(old.getByRole("link", { name: "Get help with it" })).toBeVisible();
+  await fits(page);
+  await old.getByRole("button", { name: "It is finished" }).click();
+  await expect(old).toBeHidden();
+  await openView(page, "buy");
+  await openView(page, "swap");
+  await expect(old).toBeHidden();
 });
 
 test("a swap gives a deposit address and follows it to the end", async ({ page, world }) => {

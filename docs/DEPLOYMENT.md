@@ -280,6 +280,7 @@ people.
 | `CRITORINO_TELEGRAM` | none | The official bot's username. Adds its guide, footer link and privacy section; without it nothing mentions Telegram |
 | `CRITORINO_COMMUNITY` | none | The community group's `https://t.me/...` link |
 | `CRITORINO_NEWS` | none | The news channel's `https://t.me/...` link. The footer links to its web page, which search engines can read |
+| `CRITORINO_PROFILES` | none | Your other official profiles, full links separated by commas. Search engines read them in the page's structured data |
 
 The terms and privacy pages describe what the software does; they are a starting point, not legal
 advice. Have them reviewed for the country you operate from before relying on them, and update the

@@ -93,8 +93,9 @@ const SWAP = process.env["CRITORINO_SWAP"] === "on";
 const TELEGRAM = /^@?(\w{5,32})$/.exec(process.env["CRITORINO_TELEGRAM"] ?? "")?.[1] ?? "";
 const COMMUNITY = /^https:\/\/t\.me\/[\w+/-]+$/.exec(process.env["CRITORINO_COMMUNITY"] ?? "")?.[0] ?? "";
 const NEWS = /^https:\/\/t\.me\/\w{5,32}$/.exec(process.env["CRITORINO_NEWS"] ?? "")?.[0] ?? "";
+const PROFILES = (process.env["CRITORINO_PROFILES"] ?? "").split(",").map((url) => url.trim()).filter((url) => /^https:\/\/[\w.-]+\/[\w.@/-]+$/.test(url));
 /** The project's own accounts, so a search engine knows they belong together and the rest do not. */
-const ACCOUNTS = [REPO_URL, TELEGRAM && `https://t.me/${TELEGRAM}`, NEWS, COMMUNITY].filter(Boolean);
+const ACCOUNTS = [REPO_URL, TELEGRAM && `https://t.me/${TELEGRAM}`, NEWS, COMMUNITY, ...PROFILES].filter(Boolean);
 const strip = (html: string, tag: string, keep: boolean): string =>
   keep ? html.replace(new RegExp(`<!--/?${tag}-->`, "g"), "") : html.replace(new RegExp(`<!--${tag}-->[\\s\\S]*?<!--/${tag}-->`, "g"), "");
 /* Parts of pages and guides that exist only when their service or link does, written <!--api-->...<!--/api-->. */

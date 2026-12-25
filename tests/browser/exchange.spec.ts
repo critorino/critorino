@@ -142,7 +142,7 @@ test("the console buys any coin on sale, for the wallet's own address when it ca
   expect(world.bought).toEqual([expect.objectContaining({ address: mine })]);
 });
 
-test("in the console Buy and Swap are two screens, and a swap pays the wallet and refunds it", async ({ page, world }) => {
+test("in the console Buy and Swap are two screens, and a swap pays the wallet and refunds it", async ({ page }) => {
   await watchWallet(page);
   await openView(page, "swap");
   await expect(page.locator("#buy-form")).toBeHidden();

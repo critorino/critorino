@@ -765,6 +765,7 @@ export const SCRIPTS: Readonly<Record<string, string>> = {
   "Me (recommended)": "Yo (recomendado)",
   "The customer": "El cliente",
   "Accept other coins too, such as Bitcoin, Monero or Litecoin": "Aceptar también otras monedas, como Bitcoin, Monero o Litecoin",
+  "Add an Ethereum (0x) address too. Customers with USDC or USDT on Ethereum, Base, Arbitrum, Polygon or BNB then pay you directly, with no conversion cost.": "Agrega también una dirección de Ethereum (0x). Así, quien tenga USDC o USDT en Ethereum, Base, Arbitrum, Polygon o BNB te paga directamente, sin costo de conversión.",
   "The customer chooses from the list at checkout, up to $5,000. Their coin is converted and you receive USDT at your TRON or Ethereum address. It costs you nothing.": "El cliente elige de la lista al pagar, hasta US$5,000. Su moneda se convierte y tú recibes USDT en tu dirección de TRON o Ethereum. No te cuesta nada.",
   "Customers pay by debit or credit card and you receive USDC on Polygon. No account or ID needed from you.": "Los clientes pagan con tarjeta débito o crédito y tú recibes USDC en Polygon. A ti no te piden cuenta ni documento.",
   "Cards need an amount in USD or USDC.": "Las tarjetas necesitan un monto en USD o USDC.",

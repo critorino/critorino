@@ -371,6 +371,10 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
       "Otra moneda",
     "Bitcoin, Monero and more, converted for the seller":
       "Bitcoin, Monero y más, convertidos para el vendedor",
+    "Costs more on small payments":
+      "Cuesta más en pagos pequeños",
+    "On a small payment, the conversion is a large part of the cost. If you hold one of the other coins on this page, paying with it costs less.":
+      "En un pago pequeño, la conversión es una parte grande del costo. Si tiene una de las otras monedas de esta página, pagar con ella cuesta menos.",
     "Coin you hold":
       "Moneda que tiene",
     "Choose the coin you hold":

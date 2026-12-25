@@ -326,6 +326,14 @@ function networkById(id: NetworkId): Network | null {
   return state.site?.networks.find((network) => network.id === id) ?? null;
 }
 
+/** Conversions have a flat cost of a few dollars, which weighs most here. */
+const SMALL_DOLLARS = 50;
+
+function isSmall(asked: PaymentPayload): boolean {
+  const dollars = asked.a ?? (asked.k && STABLECOINS.has(asked.k) && asked.q ? Number(asked.q) : null);
+  return dollars !== null && dollars < SMALL_DOLLARS;
+}
+
 async function renderCoins(before: Memory | null): Promise<void> {
   const coins = availableCoins(payload()).filter((entry) => entry.rails.some((rail) => payable(rail, entry.coin)));
   const cardApi = cardApiFor(payload(), state.site);
@@ -335,11 +343,13 @@ async function renderCoins(before: Memory | null): Promise<void> {
     fail(t("This payment link does not accept any coin this page can take."));
     return;
   }
+  const small = isSmall(payload());
+  byId("swap-small").hidden = !small || !coins.length;
   const grid = byId("coin-grid");
   grid.replaceChildren(
     ...coins.map(({ coin }) => choiceButton("coin", coin, coin, t(STABLECOINS.has(coin) ? `${COIN_NAMES[coin]}, stablecoin` : COIN_NAMES[coin]), coinIcon(coin))),
-    ...(swap ? [choiceButton("coin", "SWAP", t("Another coin"), t("Bitcoin, Monero and more, converted for the seller"), icon("refresh", "coin-icon"))] : []),
     ...(cardApi ? [choiceButton("coin", "CARD", t("Card"), t("Card, or Apple Pay, Google Pay or PayPal where available"), coinIcon("CARD"))] : []),
+    ...(swap ? [choiceButton("coin", "SWAP", t("Another coin"), t(small ? "Costs more on small payments" : "Bitcoin, Monero and more, converted for the seller"), icon("refresh", "coin-icon"))] : []),
   );
   grid.querySelectorAll<HTMLInputElement>("input").forEach((input) => {
     input.addEventListener("change", () => {

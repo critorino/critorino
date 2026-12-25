@@ -183,7 +183,9 @@ conversion service changes it into USDT and sends it to your address. You need t
 - **What you receive.** USDT on TRON or Ethereum, at least the amount the link asks for. Nothing
   else about the link changes, and the direct coins stay on offer.
 - **Fees.** The customer's amount includes the conversion's costs. You pay nothing. Critorino's part,
-  0.5% to 1% of the payment, is inside that amount and never comes out of yours.
+  0.5% to 1% of the payment, is inside that amount and never comes out of yours. Part of the cost is flat, a few dollars, so small
+  payments cost more in proportion. Add an Ethereum address (`0x`) too, and customers with USDC or USDT on Ethereum,
+  Base, Arbitrum, Polygon or BNB pay you directly, with no conversion.
 - **Custody.** The conversion service holds the customer's coins for the minutes a conversion
   takes, then pays you directly. Critorino holds nothing. If the conversion fails, the coins go
   back to the customer's refund address.

@@ -37,6 +37,29 @@ test("a customer pays in USDC and the page notices", async ({ page, world }) => 
   await fits(page);
 });
 
+const TRON = "TUEZSdKsoDHQMeZwihtdoBiN46zxhGWYdH";
+
+test("another coin comes last, and on a small payment the page says it costs more", async ({ page }) => {
+  const open = async (amount: string, lang = "en"): Promise<void> => {
+    await page.goto("about:blank");
+    await page.goto(`${CONSOLE}/pay#to=tron:${TRON}&to=polygon:${SHOP}&card=seller&amount=${amount}&name=Ana%20Ceramics&lang=${lang}`);
+    await expect(page.locator('#coin-grid input[value="SWAP"]')).toBeAttached();
+  };
+  const last = page.locator("#coin-grid > *").last();
+  await open("20.00");
+  await expect(page.locator('#coin-grid input[value="CARD"]')).toBeAttached();
+  await expect(last).toContainText("Another coin");
+  await expect(last).toContainText("Costs more on small payments");
+  await choose(page, "SWAP");
+  await expect(page.locator("#swap-small")).toContainText("paying with it costs less");
+  await fits(page);
+  await open("50.00");
+  await expect(last).toContainText("Bitcoin, Monero and more");
+  await choose(page, "SWAP");
+  await expect(page.locator("#swap-form")).toBeVisible();
+  await expect(page.locator("#swap-small")).toBeHidden();
+});
+
 test("Bitcoin is seen before it is confirmed, and only then received", async ({ page, world }) => {
   await page.goto(link());
   await choose(page, "BTC");

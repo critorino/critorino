@@ -23,7 +23,7 @@ import { renderPreview as drawPreview, showResult } from "../lib/preview.ts";
 import { ownDevice, rememberRequest } from "../lib/recent.ts";
 import { bindShare, renderShare, shareResult, type ShareResult } from "../lib/share.ts";
 import { native } from "../lib/native.ts";
-import { mountPayOptions, type PayOptions } from "../lib/pay-options.ts";
+import { lacksEthereum, mountPayOptions, type PayOptions } from "../lib/pay-options.ts";
 import { BASE, cardApiFrom, linkHomeFor, rampApiFrom, servedConfig, swapApiFrom } from "../lib/site.ts";
 import { dressSelects, showSelected } from "../lib/select.ts";
 import { markProgress } from "../lib/summary.ts";
@@ -392,6 +392,8 @@ async function boot(): Promise<void> {
     currency,
     hasPolygon: () => Boolean(enteredAddresses().POLYGON),
     addPolygon: t("Cards pay out in USDC on Polygon. Paste an EVM (0x) address and keep Polygon on."),
+    lacksEthereum: () => lacksEthereum(Object.keys(enteredAddresses()) as NetworkId[]),
+    addEthereum: t("Add an Ethereum (0x) address too. Customers with USDC or USDT on Ethereum, Base, Arbitrum, Polygon or BNB then pay you directly, with no conversion cost."),
   });
   const served = await servedConfig();
   void mountToolLinks(rampApiFrom(served));

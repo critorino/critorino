@@ -94,3 +94,15 @@ test("the public site keeps nothing unless asked", async ({ page }) => {
   await expect(page.locator("#link-result")).toBeVisible();
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 });
+
+test("a seller with only a TRON address hears that a second one saves customers the conversion", async ({ page }) => {
+  await page.goto(`${CONSOLE}/request`);
+  const hint = page.locator("[data-direct-hint]");
+  await page.locator("[data-conversions]").scrollIntoViewIfNeeded();
+  await expect(hint).toBeHidden();
+  await page.locator(".wallet-input input").fill("TUEZSdKsoDHQMeZwihtdoBiN46zxhGWYdH");
+  await expect(hint).toContainText("Add an Ethereum (0x) address too");
+  await fits(page);
+  await page.locator(".wallet-input input").fill(SHOP);
+  await expect(hint).toBeHidden();
+});

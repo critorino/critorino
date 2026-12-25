@@ -7,6 +7,9 @@ works. Payment links already sent keep working.
 
 - Paying with another coin works up to $5,000 a payment. It was $1,000.
 - The option says which coins it means, instead of "any coin".
+- Paying with another coin costs the customer less, mostly on large payments: prices are compared each time.
+- On payments under $50 the checkout says that converting costs more, and offers the direct ways to pay first.
+- The request form suggests adding an Ethereum address when there is none, so more customers can pay without a conversion.
 
 ## 0.1.2
 

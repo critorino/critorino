@@ -103,6 +103,9 @@ form), it has a Polygon address, it is priced in USD or USDC, it is a mainnet li
 
 ## Another coin
 
+It is always the last choice. A conversion has a flat cost of a few dollars, so under $50 (`SMALL_DOLLARS` in
+`src/checkout/main.ts`) the choice says that it costs more, and its step suggests the other coins of the page.
+
 Code: `src/checkout/swap.ts`. The customer picks the coin they hold, gives a refund address and gets a deposit
 address. Once the service has seen the deposit, the address, amount and QR code disappear, so nobody pays twice. A
 conversion held for a manual check shows its reference and a button to `/support` with that reference filled in, in

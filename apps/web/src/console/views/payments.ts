@@ -20,7 +20,7 @@ import type { LinkOrigin } from "@critorino/core/link-home";
 import type { Currency } from "@critorino/core/summary";
 
 import { byId, complain, glideTo, typedAmount } from "../../lib/dom.ts";
-import { cardProblem, mountPayOptions, type PayOptions } from "../../lib/pay-options.ts";
+import { cardProblem, lacksEthereum, mountPayOptions, type PayOptions } from "../../lib/pay-options.ts";
 import { mountDetails, type DetailsForm } from "../../lib/order-details.ts";
 import { renderPreview, showResult } from "../../lib/preview.ts";
 import { markProgress } from "../../lib/summary.ts";
@@ -278,6 +278,8 @@ export function bindPayments(): void {
     currency,
     hasPolygon: () => polygonAddress(0) !== null,
     addPolygon: ADD_POLYGON,
+    lacksEthereum: () => { const keys = ctx().vault.data.keys; return Boolean(keys) && lacksEthereum(payableNetworks().filter((network) => addressesFor(keys!, network, 0, 1).length).map(({ id }) => id as NetworkId)); },
+    addEthereum: "Watch an EVM key under Keys too. Customers with USDC or USDT on Ethereum, Base, Arbitrum, Polygon or BNB then pay you directly, with no conversion cost.",
   });
   for (const event of ["input", "change"]) byId("link-form").addEventListener(event, () => { options?.refresh(); drawPreview(); });
   bindShare(() => result);

@@ -1,5 +1,5 @@
 import { cardQuote, serviceFeePercent } from "@critorino/core/card";
-import type { CardFeePayer } from "@critorino/core/paylink";
+import type { CardFeePayer, NetworkId } from "@critorino/core/paylink";
 import { ServiceError } from "@critorino/core/service-client";
 import type { Currency } from "@critorino/core/summary";
 import { explain, f, t } from "./page-language.ts";
@@ -17,7 +17,14 @@ interface Options {
   currency: () => Currency;
   hasPolygon: () => boolean;
   addPolygon: string;
+  /** Whether customers with USDC or USDT on an Ethereum network could pay directly if the seller added an address. */
+  lacksEthereum: () => boolean;
+  addEthereum: string;
 }
+
+const ETHEREUM_LIKE: readonly NetworkId[] = ["ETHEREUM", "BASE", "ARBITRUM", "POLYGON", "BNB"];
+
+export const lacksEthereum = (accepted: readonly NetworkId[]): boolean => accepted.length > 0 && !accepted.some((id) => ETHEREUM_LIKE.includes(id));
 
 export function cardProblem(error: unknown): string {
   const refused = error instanceof ServiceError && error.status >= 400 && error.status < 500;
@@ -36,6 +43,7 @@ function markup(): DocumentFragment {
     <div class="pay-option" data-option="conversions" hidden>
       <label class="check"><input type="checkbox" data-conversions checked /> <span>${t("Accept other coins too, such as Bitcoin, Monero or Litecoin")}</span></label>
       <p class="hint">${t("The customer chooses from the list at checkout, up to $5,000. Their coin is converted and you receive USDT at your TRON or Ethereum address. It costs you nothing.")}</p>
+      <p class="hint" data-direct-hint hidden></p>
     </div>`;
   return template.content;
 }
@@ -46,10 +54,12 @@ export function mountPayOptions(host: HTMLElement, options: Options): PayOptions
   const cardBox = part<HTMLInputElement>("[data-card]");
   const payer = part<HTMLSelectElement>("[data-payer]");
   const hint = part("[data-card-hint]");
+  part("[data-direct-hint]").textContent = options.addEthereum;
   let api: string | null = null;
   let quoted = "";
 
   function refresh(): void {
+    part("[data-direct-hint]").hidden = !options.lacksEthereum();
     if (!api) return;
     part("[data-payer-field]").hidden = !cardBox.checked;
     const say = (text: string): void => {

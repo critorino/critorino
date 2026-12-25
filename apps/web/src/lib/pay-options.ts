@@ -34,8 +34,8 @@ function markup(): DocumentFragment {
       <p class="hint" data-card-hint aria-live="polite"></p>
     </div>
     <div class="pay-option" data-option="conversions" hidden>
-      <label class="check"><input type="checkbox" data-conversions checked /> <span>${t("Let customers pay with any coin they hold")}</span></label>
-      <p class="hint">${t("Customers holding Bitcoin, Monero and other coins can pay. Their coin is converted and you receive USDT at your TRON or Ethereum address. It costs you nothing.")}</p>
+      <label class="check"><input type="checkbox" data-conversions checked /> <span>${t("Accept other coins too, such as Bitcoin, Monero or Litecoin")}</span></label>
+      <p class="hint">${t("The customer chooses from the list at checkout, up to $5,000. Their coin is converted and you receive USDT at your TRON or Ethereum address. It costs you nothing.")}</p>
     </div>`;
   return template.content;
 }

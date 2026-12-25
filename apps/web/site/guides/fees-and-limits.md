@@ -46,7 +46,7 @@ less, and a dollar or more less on small sales ([what we saw](/guides/card-payme
 | | Smallest | Largest |
 |---|---|---|
 | Direct crypto payment | No minimum from us. Bitcoin itself refuses very small amounts | No limit |
-| With another coin | Depends on the coin, and is shown before sending | $1,000 |
+| With another coin | Depends on the coin, and is shown before sending | $5,000 |
 | Card payment | From $2 to $20 or more, depending on the customer's country | $10,000 |
 
 <!--buy-->Buying crypto with a card starts at about 10 and goes up to about 15,000 in the buyer's currency.

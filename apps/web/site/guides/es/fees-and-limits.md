@@ -48,7 +48,7 @@ menos, y en ventas pequeñas un dólar o más de menos ([lo que vimos](/guides/c
 | | Mínimo | Máximo |
 |---|---|---|
 | Pago directo en cripto | No ponemos mínimo. La red de Bitcoin rechaza montos muy pequeños | Sin límite |
-| Con otra moneda | Depende de la moneda, y se muestra antes de enviar | US$1,000 |
+| Con otra moneda | Depende de la moneda, y se muestra antes de enviar | US$5,000 |
 | Pago con tarjeta | De US$2 a US$20 o más, según el país del cliente | US$10,000 |
 
 <!--buy-->Comprar cripto con tarjeta empieza en unos 10 y llega a unos 15,000 en la moneda del comprador.

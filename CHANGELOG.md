@@ -3,6 +3,11 @@
 Versions follow [semantic versioning](https://semver.org). Until 1.0, a minor version may change how something
 works. Payment links already sent keep working.
 
+## Unreleased
+
+- Paying with another coin works up to $5,000 a payment. It was $1,000.
+- The option says which coins it means, instead of "any coin".
+
 ## 0.1.2
 
 - The console and the apps have the forms of the public site. Buy crypto and Swap are two screens, with every coin

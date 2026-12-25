@@ -191,11 +191,11 @@ conversion service changes it into USDT and sends it to your address. You need t
   every transaction; if its checks flag one, it may ask the customer for a photo ID, a selfie or the
   source of funds before finishing, and the coins wait or go back to the refund address. The
   checkout tells the customer this before they send. You, the seller, are never asked for anything.
-- **Limits.** Up to $1,000 per payment. Not offered on testnet links.
+- **Limits.** Up to $5,000 per payment. Not offered on testnet links.
 - **Confirmation.** The checkout shows "Payment received" when the conversion service reports
   that it paid you, with the payout transaction. Confirm it the same way as any payment: your
   address received the USDT (see below).
-- **Switching it off.** Add `swap=off` to a link (or untick "Let customers pay with any coin they hold" on the
+- **Switching it off.** Add `swap=off` to a link (or untick "Accept other coins too, such as Bitcoin, Monero or Litecoin" on the
   request page). Sites that set `CRITORINO_SWAP_API=off` never offer it.
 
 ### The conversion API
@@ -211,7 +211,7 @@ unit (USDT has 6 decimals).
 | `POST /v1/swap/sessions` | Start one. Body: `{ "from", "network", "coin", "amount", "payout", "refund" }`. `payout` is the merchant's address; `refund` is an address for the coin being sent. Answers `201` with `id`, `pay`, `depositAddress`, `paymentUri` (may be empty: show the address instead) and `expiresAt` |
 | `GET /v1/swap/sessions/<id>` | Follow it: `status` is `waiting`, `confirming`, `sending`, `done`, `expired`, `refunded` or `problem`; when done, `payoutTxid` and `explorer` |
 
-Rules: a refund address is required; the deposit must arrive before `expiresAt`; up to $1,000 a
+Rules: a refund address is required; the deposit must arrive before `expiresAt`; up to $5,000 a
 conversion; poll no more than every 30 seconds; starts are rate-limited per connection. Errors come
 back as `{ "error": "<plain sentence>" }`. As with any payment, the merchant confirms by seeing the
 USDT arrive at their address, not by trusting the status alone.

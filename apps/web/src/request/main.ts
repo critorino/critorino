@@ -209,7 +209,7 @@ function refreshChoices(): void {
   const offered = (Object.keys(COIN_RAILS) as CoinId[]).filter((coin) => COIN_RAILS[coin].some((rail) => addresses[rail] && coinsFor(rail).includes(coin)));
   const chosen = priced === "USD" ? coinSelect.value : priced;
   coinSelect.replaceChildren(
-    ...(priced === "USD" ? [new Option(t("Any coin they like"), "")] : []),
+    ...(priced === "USD" ? [new Option(t("The customer chooses"), "")] : []),
     ...offered.filter((coin) => priced === "USD" || coin === priced).map((coin) => new Option(coinLabel(coin), coin)),
   );
   coinSelect.value = offered.includes(chosen as CoinId) ? chosen : coinSelect.options[0]?.value ?? "";

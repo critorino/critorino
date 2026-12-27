@@ -18,9 +18,25 @@ msgstr "El servicio de pagos no respondió como se esperaba."
 msgid "A key could not be made this time. Save again to retry."
 msgstr "Esta vez no se pudo crear la clave. Guarda otra vez para reintentar."
 
+#: critorino.php
+msgid "Take crypto and card payments to your own wallet: USDC, USDT, Bitcoin and more. No account to open and no monthly fee."
+msgstr "Recibe pagos con cripto y tarjeta en tu propia billetera: USDC, USDT, Bitcoin y más. Sin abrir una cuenta y sin mensualidad."
+
 #: includes/class-critorino-gateway.php
-msgid "Take Bitcoin, USDC, USDT and other coins straight to your own wallet. No account to open and no monthly fee."
-msgstr "Recibe Bitcoin, USDC, USDT y otras monedas directo en tu propia billetera. Sin abrir una cuenta y sin mensualidad."
+msgid "Crypto"
+msgstr "Cripto"
+
+#: includes/class-critorino-gateway.php
+msgid "Card or crypto"
+msgstr "Tarjeta o cripto"
+
+#: includes/class-critorino-gateway.php
+msgid "Pay from your crypto wallet. The next page shows the coins you can use and the exact amount, and tells you when it arrives."
+msgstr "Pague desde su billetera cripto. La página siguiente muestra las monedas que puede usar y el monto exacto, y le avisa cuando llega."
+
+#: includes/class-critorino-gateway.php
+msgid "Pay by card or from your crypto wallet. The next page shows the ways you can pay and the exact amount, and tells you when it arrives. For a card, the card provider may ask for ID."
+msgstr "Pague con tarjeta o desde su billetera cripto. La página siguiente muestra las formas de pago y el monto exacto, y le avisa cuando llega. Con tarjeta, el proveedor puede pedirle una identificación."
 
 #: includes/class-critorino-gateway.php
 msgid "Best: your wallet's extended public key (starts with xpub, or zpub for Bitcoin). Every order then gets its own address, and the payment service can see that account's history. Or paste receiving addresses, one per line: each serves one customer at a time."
@@ -87,8 +103,8 @@ msgid "Accept cards; the customer pays the service fee"
 msgstr "Aceptar tarjetas; el cliente paga la comisión de servicio"
 
 #: includes/class-critorino-gateway.php
-msgid "You receive USDC on Polygon, so fill in the first wallet. One service fee per card payment, shown before the customer pays. The card provider may ask your customer, never you, for ID. Making the customer pay the fee can cost you sales."
-msgstr "Recibes USDC en Polygon, así que llena la primera billetera. Una comisión de servicio por cada pago con tarjeta, que se muestra antes de pagar. El proveedor de tarjetas puede pedirle identificación a tu cliente, nunca a ti. Hacer que el cliente pague la comisión puede costarte ventas."
+msgid "You receive USDC on Polygon, so fill in the first wallet. One service fee per card payment (%1$ssee the fees%2$s), shown before the customer pays. The card provider may ask your customer, never you, for ID. Orders too small for a card are paid in crypto. Making the customer pay the fee can cost you sales."
+msgstr "Recibes USDC en Polygon, así que llena la primera billetera. Una comisión de servicio por cada pago con tarjeta (%1$smira las comisiones%2$s), que se muestra antes de pagar. El proveedor de tarjetas puede pedirle identificación a tu cliente, nunca a ti. Los pedidos muy pequeños para una tarjeta se pagan en cripto. Hacer que el cliente pague la comisión puede costarte ventas."
 
 #: includes/class-critorino-gateway.php
 msgid "What the customer reads"
@@ -99,16 +115,12 @@ msgid "Name"
 msgstr "Nombre"
 
 #: includes/class-critorino-gateway.php
-msgid "Crypto"
-msgstr "Cripto"
+msgid "Leave both empty and they say what your shop accepts, with or without cards."
+msgstr "Deja los dos vacíos y dirán lo que tu tienda acepta, con o sin tarjetas."
 
 #: includes/class-critorino-gateway.php
 msgid "Description"
 msgstr "Descripción"
-
-#: includes/class-critorino-gateway.php
-msgid "Pay from your crypto wallet. The next page shows the coins you can use and the exact amount, and tells you when it arrives."
-msgstr "Pague desde su billetera cripto. La página siguiente muestra las monedas que puede usar y el monto exacto, y le avisa cuando llega."
 
 #: includes/class-critorino-gateway.php
 msgid "Details"
@@ -259,9 +271,5 @@ msgid "amount not known yet"
 msgstr "monto todavía desconocido"
 
 #: critorino.php
-msgid "Critorino for WooCommerce"
-msgstr "Critorino para WooCommerce"
-
-#: critorino.php
-msgid "Take Bitcoin, USDC, USDT and other coins straight to your own wallet. No account and no monthly fee."
-msgstr "Recibe Bitcoin, USDC, USDT y otras monedas directo en tu propia billetera. Sin cuenta y sin mensualidad."
+msgid "Critorino: Crypto and Card Payments for WooCommerce"
+msgstr "Critorino: pagos con cripto y tarjeta para WooCommerce"

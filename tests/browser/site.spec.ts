@@ -105,6 +105,21 @@ test("tables wider than a tablet can be moved with the keyboard", async ({ page 
   await expect.poll(async () => [...new Set(await wide())]).toEqual([0]);
 });
 
+test("a click from one page of ours to another is not counted as a new visitor", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false });
+    navigator.sendBeacon = (_url, body) => { (window as unknown as { visit: string }).visit = String(body); return true; };
+  });
+  const visit = async () => JSON.parse(await page.evaluate(() => (window as unknown as { visit: string }).visit)) as { page: string; host: string; from: string };
+  await page.goto(`${SITE}/guides/accept-usdt?from=x-2`);
+  expect(await visit()).toEqual({ page: "/guides/accept-usdt", host: "", from: "x-2" });
+  for (const path of ["/request", "/buy", "/docs"]) {
+    await page.evaluate((to) => { const link = Object.assign(document.createElement("a"), { href: to }); document.body.append(link); link.click(); }, path);
+    await page.waitForURL(`${SITE}${path}`);
+    expect(await visit()).toEqual({ page: path, host: new URL(SITE).host, from: "" });
+  }
+});
+
 test("no link on the site is broken", async ({ page, request }, info) => {
   test.skip(info.project.name !== "chrome", "the same links in every browser");
   test.setTimeout(120_000);

@@ -3,13 +3,19 @@
 Versions follow [semantic versioning](https://semver.org). Until 1.0, a minor version may change how something
 works. Payment links already sent keep working.
 
-## Unreleased
+## 0.1.3
 
 - Paying with another coin works up to $5,000 a payment. It was $1,000.
 - The option says which coins it means, instead of "any coin".
 - Paying with another coin costs the customer less, mostly on large payments: prices are compared each time.
 - On payments under $50 the checkout says that converting costs more, and offers the direct ways to pay first.
 - The request form suggests adding an Ethereum address when there is none, so more customers can pay without a conversion.
+- In WooCommerce, a shop that takes cards says "Card or crypto" at its checkout and mentions that the card provider may ask
+  for ID. Before, the option only said "Crypto".
+- In WooCommerce, an order too small for a card is paid in crypto instead of being refused, and a busy address only leaves
+  its own coin out.
+- Newer versions of the packages that sign transactions.
+- A starter store in Next.js, in `examples/nextjs-store`.
 
 ## 0.1.2
 

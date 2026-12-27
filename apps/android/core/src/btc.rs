@@ -136,7 +136,7 @@ pub fn sign(spends: &[Spend<'_>], outputs: &[Output], mainnet: bool) -> Result<S
     let mut witness = Vec::new();
     for (spend, hash) in spends.iter().zip(&hashes) {
         let signature: k256::ecdsa::Signature = spend.key.sign_prehash(hash).map_err(|_| BAD.to_string())?;
-        let signature = signature.normalize_s().unwrap_or(signature).to_der();
+        let signature = signature.normalize_s().to_der();
         witness.push(2);
         size(&mut witness, signature.as_bytes().len() + 1);
         witness.extend_from_slice(signature.as_bytes());
@@ -153,5 +153,5 @@ pub fn sign(spends: &[Spend<'_>], outputs: &[Output], mainnet: bool) -> Result<S
 }
 
 fn public(key: &SigningKey) -> [u8; 33] {
-    key.verifying_key().to_encoded_point(true).as_bytes().try_into().expect("33 bytes")
+    key.verifying_key().to_sec1_point(true).as_bytes().try_into().expect("33 bytes")
 }

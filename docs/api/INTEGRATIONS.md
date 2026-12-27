@@ -187,6 +187,9 @@ Critorino watches the addresses and sends a signed webhook when it is paid. The 
 takes cards and lets your users buy crypto by card or swap coins. A key needs no account, only a
 short proof-of-work puzzle. See the [payments API](./HOSTED.md).
 
+Starting from nothing? The [Next.js store](https://github.com/critorino/critorino/tree/main/examples/nextjs-store) has products,
+order pages and a webhook that checks its signature, and needs no database.
+
 It also sells products, subscriptions and packs of credits. An app without a server can use it with no key inside: the
 product's id is public and can only sell that product at its price. The service remembers who paid, until when, and how
 many credits they have left.<!--api--> [Your shop](/shop) does all of it with buttons, and gives you the text to paste

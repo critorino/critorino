@@ -17,8 +17,24 @@ msgstr ""
 msgid "A key could not be made this time. Save again to retry."
 msgstr ""
 
+#: critorino.php
+msgid "Take crypto and card payments to your own wallet: USDC, USDT, Bitcoin and more. No account to open and no monthly fee."
+msgstr ""
+
 #: includes/class-critorino-gateway.php
-msgid "Take Bitcoin, USDC, USDT and other coins straight to your own wallet. No account to open and no monthly fee."
+msgid "Crypto"
+msgstr ""
+
+#: includes/class-critorino-gateway.php
+msgid "Card or crypto"
+msgstr ""
+
+#: includes/class-critorino-gateway.php
+msgid "Pay from your crypto wallet. The next page shows the coins you can use and the exact amount, and tells you when it arrives."
+msgstr ""
+
+#: includes/class-critorino-gateway.php
+msgid "Pay by card or from your crypto wallet. The next page shows the ways you can pay and the exact amount, and tells you when it arrives. For a card, the card provider may ask for ID."
 msgstr ""
 
 #: includes/class-critorino-gateway.php
@@ -86,7 +102,7 @@ msgid "Accept cards; the customer pays the service fee"
 msgstr ""
 
 #: includes/class-critorino-gateway.php
-msgid "You receive USDC on Polygon, so fill in the first wallet. One service fee per card payment, shown before the customer pays. The card provider may ask your customer, never you, for ID. Making the customer pay the fee can cost you sales."
+msgid "You receive USDC on Polygon, so fill in the first wallet. One service fee per card payment (%1$ssee the fees%2$s), shown before the customer pays. The card provider may ask your customer, never you, for ID. Orders too small for a card are paid in crypto. Making the customer pay the fee can cost you sales."
 msgstr ""
 
 #: includes/class-critorino-gateway.php
@@ -98,15 +114,11 @@ msgid "Name"
 msgstr ""
 
 #: includes/class-critorino-gateway.php
-msgid "Crypto"
+msgid "Leave both empty and they say what your shop accepts, with or without cards."
 msgstr ""
 
 #: includes/class-critorino-gateway.php
 msgid "Description"
-msgstr ""
-
-#: includes/class-critorino-gateway.php
-msgid "Pay from your crypto wallet. The next page shows the coins you can use and the exact amount, and tells you when it arrives."
 msgstr ""
 
 #: includes/class-critorino-gateway.php
@@ -258,9 +270,5 @@ msgid "amount not known yet"
 msgstr ""
 
 #: critorino.php
-msgid "Critorino for WooCommerce"
-msgstr ""
-
-#: critorino.php
-msgid "Take Bitcoin, USDC, USDT and other coins straight to your own wallet. No account and no monthly fee."
+msgid "Critorino: Crypto and Card Payments for WooCommerce"
 msgstr ""

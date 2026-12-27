@@ -1,7 +1,7 @@
 use bip39::Mnemonic;
 use hmac::{Hmac, Mac};
 use k256::elliptic_curve::PrimeField;
-use k256::elliptic_curve::sec1::ToEncodedPoint;
+use k256::elliptic_curve::sec1::ToSec1Point;
 use k256::{NonZeroScalar, Scalar, SecretKey};
 use ripemd::Ripemd160;
 use sha2::{Digest, Sha256, Sha512};
@@ -150,7 +150,8 @@ impl Node {
             hmac512(self.chain.as_ref(), &[&public, &bytes])
         };
         let bad = || "This phrase cannot make that address.".to_string();
-        let tweak: Scalar = Option::from(Scalar::from_repr(*k256::FieldBytes::from_slice(&mixed[..32]))).ok_or_else(bad)?;
+        let left = Zeroizing::new(k256::FieldBytes::try_from(&mixed[..32]).map_err(|_| bad())?);
+        let tweak: Scalar = Option::from(Scalar::from_repr(*left)).ok_or_else(bad)?;
         let sum = tweak + self.key.to_nonzero_scalar().as_ref();
         let scalar: NonZeroScalar = Option::from(NonZeroScalar::new(sum)).ok_or_else(bad)?;
         let mut chain = Zeroizing::new([0u8; 32]);
@@ -181,11 +182,11 @@ impl Node {
 }
 
 pub fn compressed(key: &SecretKey) -> [u8; 33] {
-    key.public_key().to_encoded_point(true).as_bytes().try_into().expect("a compressed key is 33 bytes")
+    key.public_key().to_sec1_point(true).as_bytes().try_into().expect("a compressed key is 33 bytes")
 }
 
 pub fn evm_bytes(key: &SecretKey) -> [u8; 20] {
-    let point = key.public_key().to_encoded_point(false);
+    let point = key.public_key().to_sec1_point(false);
     keccak(&[&point.as_bytes()[1..]])[12..].try_into().expect("20 bytes")
 }
 

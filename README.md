@@ -94,6 +94,7 @@ server with no database.
 | Get paid today, without installing anything | [critorino.com/request](https://critorino.com/request) |
 | Sell a product, a subscription or credits, without code | [critorino.com/shop](https://critorino.com/shop) |
 | Add a button to a website, WooCommerce or Shopify | [Integrations](./docs/api/INTEGRATIONS.md) |
+| Start a new store in Next.js | [Starter](./examples/nextjs-store), with order pages and no database |
 | Take payments inside an app, with webhooks | [Payments API](./docs/api/HOSTED.md) and its [examples](./examples) |
 | Ask an AI assistant to do it | [Guide for agents](./docs/api/AGENTS.md), with an MCP server and a [skill](./skills) |
 | Run your own copy | [Keep reading](#run-your-own-copy) |

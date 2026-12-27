@@ -44,6 +44,7 @@ hand it over: a wrong field is refused with the reason. All fields: https://crit
 | Shopify, WooCommerce or another store | https://critorino.com/docs/integrations.md |
 | A subscription, credits or a paid download in an app | A product, step 5 |
 | Their server told when money arrives | The payments API: https://critorino.com/docs/hosted-api.md |
+| A new store in Next.js | Copy the starter: https://github.com/critorino/critorino/tree/main/examples/nextjs-store |
 | To run everything themselves | https://critorino.com/docs/open-source.md |
 
 ## 4. Know when it was paid

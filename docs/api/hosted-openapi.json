@@ -3485,6 +3485,11 @@
             "default": true,
             "description": "Let customers pay the checkout link with other coins (Bitcoin, Monero and more), converted into the USDT rail at no cost to you. Applies to USDT on TRON or Ethereum"
           },
+          "skipUnavailable": {
+            "type": "boolean",
+            "default": false,
+            "description": "Create the payment with what can be offered now, instead of refusing it because one address is busy, the amount is too small for a card or the card service does not answer. What was left out is in skipped. At least one coin must be possible"
+          },
           "dryRun": {
             "type": "boolean",
             "description": "Quote and choose addresses without saving or reserving anything"
@@ -3745,7 +3750,10 @@
                   "enum": [
                     "network_unavailable",
                     "amount_too_small",
-                    "price_unavailable"
+                    "price_unavailable",
+                    "address_busy",
+                    "card_amount",
+                    "card_unavailable"
                   ]
                 }
               }

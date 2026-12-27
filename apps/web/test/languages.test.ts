@@ -116,7 +116,7 @@ test("every guide names its sources with the day they were read, and keeps the f
       const { title, description } = guide[code];
       assert.ok(title.length <= 75 && description.length <= 175, `${label}: ${title.length} and ${description.length} characters`);
       if (/^## (?:Sources|Fuentes)$/m.test(text)) assert.ok(text.replace(/\s+/g, " ").includes(day(guide.checked, locale)), `${label}: the date of its sources`);
-      else assert.doesNotMatch(text.replace(/https:\/\/www\.bankrate\.com\S*/g, ""), /https:\/\//, `${label}: outside facts need a Sources section`);
+      else assert.doesNotMatch(text.replace(/https:\/\/(?:www\.bankrate\.com|github\.com\/critorino)\S*/g, ""), /https:\/\//, `${label}: outside facts need a Sources section`);
       const card = code === "en" ? /\bcards?\b/i : /\btarjetas?\b/i;
       const identity = code === "en" ? /\bID\b/ : /identificaci[oó]n|identidad/;
       if (card.test(text)) assert.match(text, identity, `${label}: a page that mentions cards says who may be asked for ID`);

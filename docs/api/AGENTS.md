@@ -57,7 +57,9 @@ the amount, and count only what arrived after the order was made. On Solana, loo
 
 ## Using the payments API
 
-The [payments API](./HOSTED.md) tells their server when money arrives. What goes wrong most often:
+The [payments API](./HOSTED.md) tells their server when money arrives. For a new store in Next.js, start from the
+[starter](https://github.com/critorino/critorino/tree/main/examples/nextjs-store): products, order pages and a checked webhook, with no
+database. What goes wrong most often:
 
 - **One address serves one customer at a time.** The second order on it gets `address_busy`. Before you connect a
   shop, ask for a batch of addresses or a watch key. Solana is the exception.
@@ -68,7 +70,9 @@ The [payments API](./HOSTED.md) tells their server when money arrives. What goes
 - **Verify `Critorino-Signature`** before acting on a webhook, and remember event ids, because a notice can come twice.
 - **Prove the webhook works.** `POST /api/v1/merchant/test-webhook` returns what their server answered. Do this before
   you say it is done.
-- **Read `skipped`** in the answer. A network that did not answer is left out, so show only the ones you got.
+- **For a shop, send `skipUnavailable: true`.** Otherwise one busy address, or an order too small for a card, refuses the
+  whole payment even when another coin could take it.
+- **Read `skipped`** in the answer. What could not be offered is left out, so show only what you got.
 - **Never put the key in a page or an app.** Create a product instead: its id is made to be public.
 - **Try it before they pay.** With a test key, `POST /api/v1/payments/{id}/simulate` plays the customer. Then ask
   `GET /api/v1/check`, fix what it lists, and only then say it works.

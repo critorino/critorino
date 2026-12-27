@@ -47,9 +47,10 @@ class Critorino_Blocks extends \Automattic\WooCommerce\Blocks\Payments\Integrati
 	 * @return array
 	 */
 	public function get_payment_method_data() {
+		$gateways = WC()->payment_gateways()->payment_gateways();
 		return array(
-			'title'       => $this->get_setting( 'title', 'Crypto' ),
-			'description' => $this->get_setting( 'description', '' ),
+			'title'       => $gateways['critorino']->title ?? '',
+			'description' => $gateways['critorino']->description ?? '',
 			'icon'        => plugins_url( 'assets/icon.svg', CRITORINO_FILE ),
 		);
 	}

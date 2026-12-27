@@ -40,14 +40,14 @@ class Critorino_Gateway extends WC_Payment_Gateway {
 	public function __construct() {
 		$this->id                 = 'critorino';
 		$this->method_title       = 'Critorino';
-		$this->method_description = __( 'Take Bitcoin, USDC, USDT and other coins straight to your own wallet. No account to open and no monthly fee.', 'critorino' );
+		$this->method_description = __( 'Take crypto and card payments to your own wallet: USDC, USDT, Bitcoin and more. No account to open and no monthly fee.', 'critorino' );
 		$this->has_fields         = false;
 		$this->supports           = array( 'products' );
 		$this->icon               = plugins_url( 'assets/icon.svg', CRITORINO_FILE );
 		$this->init_form_fields();
 		$this->init_settings();
-		$this->title       = $this->get_option( 'title' );
-		$this->description = $this->get_option( 'description' );
+		$this->title       = $this->words( $this->get_option( 'title' ), __( 'Crypto', 'critorino' ), __( 'Card or crypto', 'critorino' ) );
+		$this->description = $this->words( $this->get_option( 'description' ), __( 'Pay from your crypto wallet. The next page shows the coins you can use and the exact amount, and tells you when it arrives.', 'critorino' ), __( 'Pay by card or from your crypto wallet. The next page shows the ways you can pay and the exact amount, and tells you when it arrives. For a card, the card provider may ask for ID.', 'critorino' ) );
 		add_action( 'woocommerce_update_options_payment_gateways_critorino', array( $this, 'process_admin_options' ) );
 	}
 
@@ -61,6 +61,27 @@ class Critorino_Gateway extends WC_Payment_Gateway {
 		$saved = get_option( 'woocommerce_critorino_settings', array() );
 		/** A copy of the API at another address, for tests. */
 		return new Critorino_Api( null === $key ? (string) ( $saved['api_key'] ?? '' ) : $key, apply_filters( 'critorino_api_home', Critorino_Api::HOME ) );
+	}
+
+	/**
+	 * Whether cards are offered: they pay out on Polygon, and only with real money.
+	 *
+	 * @return bool
+	 */
+	private function cards() {
+		return 'off' !== $this->get_option( 'card', 'off' ) && 'live' === $this->get_option( 'mode' ) && trim( $this->get_option( 'evm' ) );
+	}
+
+	/**
+	 * The owner's own words, or ours for what the shop accepts.
+	 *
+	 * @param string $own   What the owner wrote, if anything.
+	 * @param string $plain Ours, for crypto alone.
+	 * @param string $cards Ours, when cards are offered too.
+	 * @return string
+	 */
+	private function words( $own, $plain, $cards ) {
+		return '' !== trim( $own ) && $own !== $plain ? $own : ( $this->cards() ? $cards : $plain );
 	}
 
 	/** The settings, in the order a new shop fills them. */
@@ -126,21 +147,24 @@ class Critorino_Gateway extends WC_Payment_Gateway {
 					'seller'   => __( 'Accept cards; I pay the service fee', 'critorino' ),
 					'customer' => __( 'Accept cards; the customer pays the service fee', 'critorino' ),
 				),
-				'description' => __( 'You receive USDC on Polygon, so fill in the first wallet. One service fee per card payment, shown before the customer pays. The card provider may ask your customer, never you, for ID. Making the customer pay the fee can cost you sales.', 'critorino' ),
+				/* translators: 1 and 2: the start and end of a link */
+				'description' => sprintf( __( 'You receive USDC on Polygon, so fill in the first wallet. One service fee per card payment (%1$ssee the fees%2$s), shown before the customer pays. The card provider may ask your customer, never you, for ID. Orders too small for a card are paid in crypto. Making the customer pay the fee can cost you sales.', 'critorino' ), '<a href="https://critorino.com/guides/fees-and-limits" target="_blank" rel="noopener">', '</a>' ),
 			),
 			'words'       => array(
 				'title' => __( 'What the customer reads', 'critorino' ),
 				'type'  => 'title',
 			),
 			'title'       => array(
-				'title'   => __( 'Name', 'critorino' ),
-				'type'    => 'safe_text',
-				'default' => __( 'Crypto', 'critorino' ),
+				'title'       => __( 'Name', 'critorino' ),
+				'type'        => 'safe_text',
+				'default'     => '',
+				'placeholder' => __( 'Crypto', 'critorino' ) . ' / ' . __( 'Card or crypto', 'critorino' ),
+				'description' => __( 'Leave both empty and they say what your shop accepts, with or without cards.', 'critorino' ),
 			),
 			'description' => array(
 				'title'   => __( 'Description', 'critorino' ),
 				'type'    => 'textarea',
-				'default' => __( 'Pay from your crypto wallet. The next page shows the coins you can use and the exact amount, and tells you when it arrives.', 'critorino' ),
+				'default' => '',
 			),
 			'more'        => array(
 				'title' => __( 'Details', 'critorino' ),
@@ -436,23 +460,25 @@ class Critorino_Gateway extends WC_Payment_Gateway {
 			'description'      => sprintf( __( 'Order %s', 'critorino' ), $order->get_order_number() ),
 			'returnUrl'        => $order->get_checkout_order_received_url(),
 			'conversions'      => 'yes' === $this->get_option( 'conversions', 'yes' ),
+			// A busy address, or an amount too small for a card, must not stop a sale that another coin can make.
+			'skipUnavailable'  => true,
 		);
 		if ( str_starts_with( determine_locale(), 'es' ) ) {
 			$body['language'] = 'es';
 		}
-		if ( 'off' !== $this->get_option( 'card', 'off' ) && 'live' === $this->get_option( 'mode' ) && trim( $this->get_option( 'evm' ) ) ) {
+		if ( $this->cards() ) {
 			$body['card'] = $this->get_option( 'card' );
 		}
 		$once = strtolower( $body['reference'] ) . '-' . substr( md5( wp_json_encode( $body ) ), 0, 12 );
 		try {
-			$payment = self::ask( $body, $once );
+			$payment = self::api()->send( 'POST', '/payments', $body, $once );
 		} catch ( Critorino_Error $error ) {
 			// With few addresses, the page this same order had before may hold the last one.
 			if ( ! $old || ! in_array( $error->reason, array( 'address_busy', 'no_address' ), true ) ) {
 				throw $error;
 			}
 			self::api()->send( 'POST', '/payments/' . rawurlencode( $old ) . '/cancel', array() );
-			$payment = self::ask( $body, $once . '-a' );
+			$payment = self::api()->send( 'POST', '/payments', $body, $once . '-a' );
 		}
 		if ( empty( $payment['checkoutUrl'] ) ) {
 			throw new Critorino_Error( 'no_page', __( 'The service has no payment page for test networks yet.', 'critorino' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
@@ -468,25 +494,5 @@ class Critorino_Gateway extends WC_Payment_Gateway {
 		$order->save();
 		Critorino_Orders::plan( $order->get_id() );
 		return $payment;
-	}
-
-	/**
-	 * Sends the request, without cards when they are down or the amount is outside their limits: the shop keeps selling in crypto.
-	 *
-	 * @param array  $body Fields of the payment.
-	 * @param string $once The same text for every try.
-	 * @return array
-	 * @throws Critorino_Error When it is refused.
-	 */
-	private static function ask( $body, $once ) {
-		try {
-			return self::api()->send( 'POST', '/payments', $body, $once );
-		} catch ( Critorino_Error $error ) {
-			if ( ! isset( $body['card'] ) || ! str_starts_with( $error->reason, 'card_' ) ) {
-				throw $error;
-			}
-			unset( $body['card'] );
-			return self::api()->send( 'POST', '/payments', $body, $once . '-c' );
-		}
 	}
 }

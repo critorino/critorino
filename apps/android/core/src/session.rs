@@ -283,7 +283,7 @@ impl Session {
 
     fn recoverable(held: &Held, digest: &[u8; 32]) -> Result<String> {
         let Secret::Curve(key) = &held.secret else { return Err(REFUSED.into()) };
-        let (signature, recovery) = key.sign_prehash_recoverable(digest).map_err(|_| "The transaction could not be signed.".to_string())?;
+        let (signature, recovery) = key.sign_prehash_recoverable(digest);
         Ok(format!("{}{:02x}", hex::encode(signature.to_bytes()), recovery.to_byte()))
     }
 

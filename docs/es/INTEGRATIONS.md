@@ -193,6 +193,9 @@ Critorino vigila las direcciones y envía un webhook firmado cuando se paga. La 
 tarjetas y permite que tus usuarios compren cripto con tarjeta o cambien monedas. La clave no necesita
 cuenta, solo un breve cálculo de prueba de trabajo. Mira la [API de pagos](./HOSTED.md) (en inglés).
 
+¿Empiezas de cero? La [tienda en Next.js](https://github.com/critorino/critorino/tree/main/examples/nextjs-store) tiene productos,
+páginas de pedido y un webhook que revisa la firma, y no necesita base de datos.
+
 También vende productos, suscripciones y paquetes de créditos. Una app sin servidor puede usarla sin llevar ninguna
 clave: el id del producto es público y solo puede vender ese producto a su precio. El servicio recuerda quién pagó, hasta
 cuándo y cuántos créditos le quedan.<!--api--> [Tu tienda](/shop) hace todo eso con botones y te da el texto para pegar en

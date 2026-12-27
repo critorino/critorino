@@ -44,6 +44,10 @@ tu asistente puede crear y revisar pagos mientras construye. [Pide una clave](/a
 
 La dirección del servidor es `%API_URL%/mcp`.
 
+¿Empiezas una tienda de cero? Pídele a tu asistente que parta de la
+[plantilla de Next.js](https://github.com/critorino/critorino/tree/main/examples/nextjs-store). Tiene productos, páginas de pedido y
+un webhook que revisa la firma, y no necesita base de datos.
+
 | Herramienta | Dónde agregarlo |
 |---|---|
 | Lovable | Connectors, Add custom, MCP server. Elige "Bearer token or API key" y pega la clave |

@@ -43,6 +43,10 @@ assistant can create and check payments while it builds. [Get a key](/api#start)
 
 The address of the server is `%API_URL%/mcp`.
 
+Starting a store from nothing? Ask your assistant to begin with the
+[Next.js starter](https://github.com/critorino/critorino/tree/main/examples/nextjs-store). It has products, order pages and a
+webhook that checks its signature, and it needs no database.
+
 | Tool | Where to add it |
 |---|---|
 | Lovable | Connectors, Add custom, MCP server. Choose "Bearer token or API key" and paste the key |

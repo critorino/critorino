@@ -71,6 +71,101 @@ hard to farm.
 `Authorization: Bearer crt_...`. `POST /api/v1/merchant/rotate-key` replaces it;
 `DELETE /api/v1/merchant` erases everything stored for it.
 
+## From no key to a paid order, in one file
+
+This gets a practice key, asks for $25, plays the customer and reads the answer. It takes about three seconds and nothing
+has to be installed. Save it, run it, then put your own address in it.
+
+With Node 22.18 or newer, Bun or Deno (`first-payment.ts`):
+
+```ts
+// From no key to a paid order. Nothing to install and no account: node first-payment.ts (Node 22.18 or newer, Bun or Deno)
+import { createHash } from "node:crypto";
+
+const API = `${process.env["CRITORINO_API"] ?? "https://api.critorino.com"}/api/v1`;
+
+async function critorino(path: string, key = "", body?: object, once = "") {
+  const answer = await fetch(`${API}/${path}`, {
+    method: body ? "POST" : "GET",
+    headers: { "content-type": "application/json", ...(key && { authorization: `Bearer ${key}` }), ...(once && { "idempotency-key": once }) },
+    ...(body && { body: JSON.stringify(body) }),
+  });
+  const said = await answer.json();
+  if (!answer.ok) throw new Error(`${said.error.message} ${said.error.hint ?? ""}`);
+  return said;
+}
+
+// 1. A key costs your computer a few seconds of work instead of a sign-up. Keep it: it is shown once.
+const { challenge, difficulty } = await critorino("keys/challenge");
+let nonce = 0;
+while (Number(`0x${createHash("sha256").update(`${challenge}:${nonce}`).digest("hex").slice(0, 8)}`) >= 2 ** (32 - difficulty)) nonce += 1;
+const { apiKey } = await critorino("keys", "", { mode: "test", challenge, nonce: String(nonce) });
+console.log("Your practice key:", apiKey);
+
+// 2. Ask for the money. Put your own address here: that is where it goes.
+const payment = await critorino("payments", apiKey, {
+  reference: "ORDER-1042",
+  amount: "25.00",
+  accept: [{ network: "BASE", coin: "USDC", address: "0x927FcC1d1860E22448E7031cd74D47695178eADA" }],
+}, "order-1042");
+console.log("Send your customer here:", payment.checkoutUrl);
+
+// 3. With a practice key you can play the customer.
+await critorino(`payments/${payment.id}/simulate`, apiKey, { as: "paid" });
+
+// 4. Has it been paid? In your app a webhook tells you, so there is no need to keep asking.
+const { status } = await critorino(`payments/${payment.id}`, apiKey);
+console.log("Status:", status);
+```
+
+With Python 3 (`first_payment.py`):
+
+```python
+# From no key to a paid order. Nothing to install and no account: python first_payment.py
+import hashlib, itertools, json, os, urllib.error, urllib.request
+
+API = os.environ.get("CRITORINO_API", "https://api.critorino.com") + "/api/v1"
+
+
+def critorino(path, key="", body=None, once=""):
+    headers = {"content-type": "application/json", "user-agent": "my-shop/1.0"}
+    if key:
+        headers["authorization"] = f"Bearer {key}"
+    if once:
+        headers["idempotency-key"] = once
+    data = json.dumps(body).encode() if body else None
+    try:
+        with urllib.request.urlopen(urllib.request.Request(f"{API}/{path}", data, headers), timeout=30) as answer:
+            return json.load(answer)
+    except urllib.error.HTTPError as problem:
+        said = json.load(problem)["error"]
+        raise SystemExit(f"{said['message']} {said.get('hint', '')}")
+
+
+# 1. A key costs your computer a few seconds of work instead of a sign-up. Keep it: it is shown once.
+work = critorino("keys/challenge")
+limit = 1 << (256 - work["difficulty"])
+nonce = next(str(n) for n in itertools.count() if int.from_bytes(hashlib.sha256(f"{work['challenge']}:{n}".encode()).digest(), "big") < limit)
+key = critorino("keys", body={"mode": "test", "challenge": work["challenge"], "nonce": nonce})["apiKey"]
+print("Your practice key:", key)
+
+# 2. Ask for the money. Put your own address here: that is where it goes.
+payment = critorino("payments", key, {
+    "reference": "ORDER-1042",
+    "amount": "25.00",
+    "accept": [{"network": "BASE", "coin": "USDC", "address": "0x927FcC1d1860E22448E7031cd74D47695178eADA"}],
+}, once="order-1042")
+print("Send your customer here:", payment["checkoutUrl"])
+
+# 3. With a practice key you can play the customer.
+critorino(f"payments/{payment['id']}/simulate", key, {"as": "paid"})
+
+# 4. Has it been paid? In your app a webhook tells you, so there is no need to keep asking.
+print("Status:", critorino(f"payments/{payment['id']}", key)["status"])
+```
+
+For real payments, ask for the key with `"mode": "live"` once, keep it in your server's settings, and start at step 2.
+
 ## Create a payment
 
 ```http
@@ -117,6 +212,10 @@ expires.
   others: `network_unavailable` when a network did not answer, `price_unavailable` when no price
   service did, and `amount_too_small` when Bitcoin would refuse the amount. During a price outage
   USDC and USDT keep working at their last price, if that was within 1% of a dollar.
+- **`skipUnavailable: true` is what a shop wants.** The payment is made with whatever can be offered now, instead of
+  being refused because one address is busy, the amount is too small for a card or the card service does not answer.
+  `skipped` then also says `address_busy`, `card_amount` or `card_unavailable`. The two about cards mean that only the
+  card option is missing. If nothing is left to offer, the request fails as usual.
 
 ## Try it without money
 
@@ -238,8 +337,9 @@ webhook tells you when it is paid.
   provider may have kept: up to 9%, or $3.50 on small payments. Some providers let the buyer change the amount on their
   page; if they pay less than that, the payment is `underpaid`. `received` on the Polygon rail is the exact amount. Card payments can be slow, so that
   address is watched for three hours after the deadline, and one that arrives then is `late`.
-- If the card service is not answering, the request fails with `card_unavailable` and nothing is
-  created. Send it again without `card` to keep selling in crypto.
+- **When a card cannot be offered**, because the amount is under the card minimum (`card_amount`) or the card service is
+  not answering (`card_unavailable`), the request fails and nothing is created. With `skipUnavailable: true` the payment
+  is made without the card, so you keep selling in crypto.
 
 ## Let your users buy crypto or swap
 
@@ -454,7 +554,8 @@ says how many seconds to wait.
 | `live_key_required` | 400 | Licenses apply to live keys |
 | `price_unavailable` | 503 | None of the coins has a price. Try again in a minute, add USDC or USDT, or ask for the amount in the coin itself |
 | `chain_unavailable` | 503 | A network did not answer. Try again in a few seconds |
-| `card_unavailable` | 503 | Send it again without `card` to keep selling in crypto |
+| `card_amount` | 400 | The amount is outside the card limits. Send `skipUnavailable: true` to keep selling in crypto |
+| `card_unavailable` | 503 | The same, or send it again without `card` |
 | `exchange_refused` | 400 | The message says why: often the amount or the address |
 | `exchange_unavailable` | 503 | Hide purchases and swaps until `GET /api/v1/services` says they are back |
 | `license_unavailable` | 503 | Licenses are not on sale. The free limits apply |

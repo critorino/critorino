@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: Critorino for WooCommerce
+ * Plugin Name: Critorino: Crypto and Card Payments for WooCommerce
  * Plugin URI: https://critorino.com/integrations
- * Description: Take Bitcoin, USDC, USDT and other coins straight to your own wallet. No account and no monthly fee.
- * Version: 0.1.2
+ * Description: Take crypto and card payments to your own wallet: USDC, USDT, Bitcoin and more. No account to open and no monthly fee.
+ * Version: 0.1.3
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * Requires Plugins: woocommerce
@@ -20,7 +20,7 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'CRITORINO_FILE', __FILE__ );
-define( 'CRITORINO_VERSION', '0.1.2' );
+define( 'CRITORINO_VERSION', '0.1.3' );
 
 require_once __DIR__ . '/includes/class-critorino-api.php';
 require_once __DIR__ . '/includes/class-critorino-orders.php';

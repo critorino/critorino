@@ -59,7 +59,13 @@ the amount, and count only what arrived after the order was made. On Solana, loo
 
 The [payments API](./HOSTED.md) tells their server when money arrives. For a new store in Next.js, start from the
 [starter](https://github.com/critorino/critorino/tree/main/examples/nextjs-store): products, order pages and a checked webhook, with no
-database. What goes wrong most often:
+database.
+
+```bash
+npx create-next-app@latest my-store --example https://github.com/critorino/critorino/tree/main/examples/nextjs-store
+```
+
+What goes wrong most often:
 
 - **One address serves one customer at a time.** The second order on it gets `address_busy`. Before you connect a
   shop, ask for a batch of addresses or a watch key. Solana is the exception.
@@ -110,7 +116,14 @@ address they control. Never type card details or send funds yourself.
 
 ## Give your assistant the skill
 
-One file teaches a coding assistant to add payments correctly. In a project that uses Claude Code:
+One file teaches a coding assistant to add payments correctly. This puts it in the right folder for Claude Code, Cursor,
+Codex and others:
+
+```bash
+npx skills add critorino/critorino
+```
+
+Or by hand, in a project that uses Claude Code:
 
 ```bash
 mkdir -p .claude/skills/accept-crypto-payments

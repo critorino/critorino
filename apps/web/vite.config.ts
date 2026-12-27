@@ -317,7 +317,7 @@ function llmsTxt(): string {
     "## Common questions",
     "",
     ...GUIDE_PAGES.map((page) => `- [${page.label}](${SITE_URL}/docs/${page.md}.md): ${page.summary} Checked ${page.guide?.checked}.`),
-    ...(REPO_URL && API ? ["", "## Starters", "", `- [Next.js store](${REPO_URL}/tree/main/examples/nextjs-store): products, order pages and a checked webhook over the payments API; no database; one-click deploy to Vercel`, `- [Examples](${REPO_URL}/tree/main/examples): first payment in TypeScript and Python, credits, a locked page, payouts`] : []),
+    ...(REPO_URL && API ? ["", "## Starters", "", `- [Next.js store](${REPO_URL}/tree/main/examples/nextjs-store): products, order pages and a checked webhook over the payments API; no database; one-click deploy to Vercel, or npx create-next-app@latest my-store --example ${REPO_URL}/tree/main/examples/nextjs-store`, `- [Examples](${REPO_URL}/tree/main/examples): first payment in TypeScript and Python, credits, a locked page, payouts`] : []),
     ...(REPO_URL && RELEASE ? ["", "## Programs", "", `- [Apps for Windows, Linux and Android](${SITE_URL}/download): the console on your own device, version ${RELEASE.version}, with checksums and how to install each`] : []),
     ...(REPO_URL ? ["", "## Optional", "", `- [Source code](${REPO_URL}): MIT licence, self-hosting guide in docs/DEPLOYMENT.md`] : []),
     "",

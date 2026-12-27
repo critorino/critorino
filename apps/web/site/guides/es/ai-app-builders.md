@@ -14,6 +14,8 @@ Marca un pedido como pagado solo después de revisar la dirección en la blockch
 Nunca me pidas una clave privada ni una frase de recuperación.
 ```
 
+Si tu asistente trabaja en una terminal, esto le enseña lo mismo y más: `npx skills add critorino/critorino`.
+
 ## Qué obtienes
 
 - Un botón que abre una página de pago con el pedido, el monto y las monedas que aceptas.
@@ -47,6 +49,10 @@ La dirección del servidor es `%API_URL%/mcp`.
 ¿Empiezas una tienda de cero? Pídele a tu asistente que parta de la
 [plantilla de Next.js](https://github.com/critorino/critorino/tree/main/examples/nextjs-store). Tiene productos, páginas de pedido y
 un webhook que revisa la firma, y no necesita base de datos.
+
+```bash
+npx create-next-app@latest my-store --example https://github.com/critorino/critorino/tree/main/examples/nextjs-store
+```
 
 | Herramienta | Dónde agregarlo |
 |---|---|

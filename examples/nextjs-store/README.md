@@ -10,7 +10,8 @@ no script in the customer's browser beyond Next.js itself. The money goes from y
 You need Node 22.18 or newer.
 
 ```bash
-npm install
+npx create-next-app@latest my-store --example https://github.com/critorino/critorino/tree/main/examples/nextjs-store
+cd my-store
 npm run key      # a practice key, without an account
 ```
 

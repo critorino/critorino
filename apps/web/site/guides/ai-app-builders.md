@@ -14,6 +14,8 @@ Mark an order as paid only after checking the address on the blockchain. A visit
 Never ask me for a private key or a recovery phrase.
 ```
 
+If your assistant works in a terminal, this teaches it the same and more: `npx skills add critorino/critorino`.
+
 ## What you get
 
 - A button that opens a checkout with the order, the amount and the coins you accept.
@@ -46,6 +48,10 @@ The address of the server is `%API_URL%/mcp`.
 Starting a store from nothing? Ask your assistant to begin with the
 [Next.js starter](https://github.com/critorino/critorino/tree/main/examples/nextjs-store). It has products, order pages and a
 webhook that checks its signature, and it needs no database.
+
+```bash
+npx create-next-app@latest my-store --example https://github.com/critorino/critorino/tree/main/examples/nextjs-store
+```
 
 | Tool | Where to add it |
 |---|---|

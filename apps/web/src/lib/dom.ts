@@ -80,6 +80,12 @@ export function bindMenus(): void {
   });
 }
 
+/** Buy and Swap show their form while the list of coins arrives. What was typed meanwhile stays. */
+export function formReady(name: "buy" | "swap"): void {
+  byId(`${name}-grid`).removeAttribute("aria-busy");
+  for (const id of [`${name}-submit`, `${name}-bar-submit`]) byId<HTMLButtonElement>(id).disabled = false;
+}
+
 export function framed(): boolean {
   try {
     return window.self !== window.top;

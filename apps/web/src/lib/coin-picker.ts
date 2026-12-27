@@ -119,7 +119,6 @@ export function createCoinPicker(host: HTMLElement, options: PickerOptions): Coi
   list.setAttribute("aria-label", options.label);
   const empty = document.createElement("p");
   empty.className = "picker-empty";
-  empty.textContent = say("No coin matches that search.");
   panel.append(search, list, empty);
   host.replaceChildren(button, panel);
 
@@ -178,6 +177,7 @@ export function createCoinPicker(host: HTMLElement, options: PickerOptions): Coi
       return item;
     }));
     empty.hidden = shown.length > 0;
+    empty.textContent = coins.length ? say("No coin matches that search.") : say("Loading…");
     search.setAttribute("aria-activedescendant", shown.length ? `${listId}-${active}` : "");
   }
 
@@ -250,6 +250,7 @@ export function createCoinPicker(host: HTMLElement, options: PickerOptions): Coi
       coins = next;
       if (chosen && !coins.some((coin) => coin.id === chosen?.id)) chosen = null;
       paintButton();
+      if (!panel.hidden) filter();
     },
     focus: () => button.focus(),
     setDisabled(disabled) {

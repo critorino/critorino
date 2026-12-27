@@ -1,6 +1,6 @@
     <p class="notice" id="buy-off" hidden>Buying crypto by card is not available right now. Try again later.</p>
 
-    <div class="request-grid" id="buy-grid" hidden>
+    <div class="request-grid" id="buy-grid" aria-busy="true">
       <form class="compose" id="buy-form" novalidate>
         <section class="compose-part" data-step="amount" aria-labelledby="buy-step-amount">
           <h2 class="compose-title" id="buy-step-amount"><span class="index">1</span> Amount and coin</h2>
@@ -40,7 +40,7 @@
           </div>
           <div class="side-action">
             <p class="field-error" id="buy-error" role="alert"></p>
-            <button class="button button-accent button-block button-go" type="submit" form="buy-form" id="buy-submit">Continue to card payment</button>
+            <button class="button button-accent button-block button-go" type="submit" form="buy-form" id="buy-submit" disabled>Continue to card payment</button>
             <!--site--><p class="hint">By continuing you accept the <a href="/terms" target="_blank" rel="noopener">terms</a>.</p><!--/site--><!--app--><p class="hint">By continuing you accept the <a href="https://critorino.com/terms" target="_blank" rel="noopener">terms</a> of the service that does it.</p><!--/app-->
             <a class="button button-accent button-block button-go" id="buy-open" href="#" target="_blank" rel="noopener noreferrer" data-in-bar hidden>Open the card payment page</a>
             <p class="hint" id="buy-status" role="status" aria-live="polite"></p>
@@ -61,6 +61,6 @@
 
     <div class="request-bar" id="buy-bar" hidden>
       <span class="request-bar-amount figure" id="buy-bar-amount">-</span>
-      <button class="button button-accent button-go" type="submit" form="buy-form" id="buy-bar-submit">Continue</button>
+      <button class="button button-accent button-go" type="submit" form="buy-form" id="buy-bar-submit" disabled>Continue</button>
       <a class="button button-accent button-go" id="buy-bar-open" href="#" target="_blank" rel="noopener noreferrer" hidden>Open card payment</a>
     </div>

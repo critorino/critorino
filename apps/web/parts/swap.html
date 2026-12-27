@@ -1,6 +1,6 @@
     <p class="notice" id="swap-off" hidden>Swapping is not available right now. Try again later.</p>
 
-    <div class="request-grid" id="swap-grid" hidden>
+    <div class="request-grid" id="swap-grid" aria-busy="true">
       <form class="compose" id="swap-form" novalidate>
         <section class="compose-part" data-step="amount" aria-labelledby="swap-step-amount">
           <h2 class="compose-title" id="swap-step-amount"><span class="index">1</span> Coins and amount</h2>
@@ -41,7 +41,7 @@
           </div>
           <div class="side-action">
             <p class="field-error" id="swap-error" role="alert"></p>
-            <button class="button button-accent button-block button-go" type="submit" form="swap-form" id="swap-submit">Get deposit address</button>
+            <button class="button button-accent button-block button-go" type="submit" form="swap-form" id="swap-submit" disabled>Get deposit address</button>
             <!--site--><p class="hint">By continuing you accept the <a href="/terms" target="_blank" rel="noopener">terms</a>.</p><!--/site--><!--app--><p class="hint">By continuing you accept the <a href="https://critorino.com/terms" target="_blank" rel="noopener">terms</a> of the service that does it.</p><!--/app-->
           </div>
           <details class="fee-details">
@@ -83,5 +83,5 @@
 
     <div class="request-bar" id="swap-bar" hidden>
       <span class="request-bar-amount figure" id="swap-bar-amount">-</span>
-      <button class="button button-accent button-go" type="submit" form="swap-form" id="swap-bar-submit">Continue</button>
+      <button class="button button-accent button-go" type="submit" form="swap-form" id="swap-bar-submit" disabled>Continue</button>
     </div>

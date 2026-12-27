@@ -14,6 +14,7 @@ works. Payment links already sent keep working.
   for ID. Before, the option only said "Crypto".
 - In WooCommerce, an order too small for a card is paid in crypto instead of being refused, and a busy address only leaves
   its own coin out.
+- Buy and Swap show their form at once. It used to appear after the coins had loaded, and moved the page.
 - Newer versions of the packages that sign transactions.
 - A starter store in Next.js, in `examples/nextjs-store`.
 

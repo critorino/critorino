@@ -96,6 +96,28 @@ test("a phone that only offers a comma for decimals can type any amount", async 
   expect(a).toBe(1250.75);
 });
 
+for (const tool of ["buy", "swap"] as const) {
+  test(`${tool}: the form is there before its coins are, keeps what is typed and pushes nothing down`, async ({ page }) => {
+    let arrive = (): void => undefined;
+    const coins = new Promise<void>((done) => { arrive = done; });
+    await page.route(/\/v1\/ramp\//, async (route) => { await coins; await route.fallback(); });
+    await page.goto(`${SITE}/${tool}`);
+    const send = page.locator(`#${tool}-submit`);
+    await page.locator(`#${tool}-amount`).fill("250");
+    await expect(send).toBeDisabled();
+    await page.locator(".picker-button").first().click();
+    await expect(page.locator(".picker-empty:visible")).toHaveText("Loading…");
+    const below = page.locator(".tool-faq");
+    const before = (await below.boundingBox())!.y;
+    arrive();
+    await expect(page.locator(".picker-option:visible").first()).toBeVisible({ timeout: 20_000 });
+    await page.keyboard.press("Escape");
+    await expect(send).toBeEnabled();
+    await expect(page.locator(`#${tool}-amount`)).toHaveValue("250");
+    expect(Math.abs((await below.boundingBox())!.y - before)).toBeLessThan(40);
+  });
+}
+
 test("too small an amount is explained", async ({ page }) => {
   await page.goto(`${CONSOLE}/buy#coin=sol:sol&amount=5`);
   await expect(page.locator("#buy-quote-note")).toContainText("start at about 10 USD", { timeout: 20_000 });

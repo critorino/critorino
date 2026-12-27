@@ -3,7 +3,7 @@ import { purchaseState, rampOptions, rampQuote, startPurchase, swapQuote, type R
 
 import { createCoinPicker, currencySymbol, type CoinPicker, type PickerCoin } from "../lib/coin-picker.ts";
 import { networkName } from "@critorino/core/network-names";
-import { byId, complain, framed, typedAmount } from "../lib/dom.ts";
+import { byId, complain, formReady, framed, typedAmount } from "../lib/dom.ts";
 import { explain, f, moneyLocale, t } from "../lib/page-language.ts";
 import { aMoment, poll, unhurried } from "../lib/poll.ts";
 import { rememberExchange } from "../lib/recent.ts";
@@ -274,6 +274,7 @@ export function mountBuy(place: BuyHome, params = new URLSearchParams()): BuyFor
         throw error;
       }
       show(true);
+      formReady("buy");
       render();
       coinChanged();
       follow();

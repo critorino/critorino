@@ -5,7 +5,7 @@ import { startSwap, swapCoins, swapQuote, swapState, type RampStatus, type SwapQ
 import { createCoinPicker, type CoinPicker, type PickerCoin } from "../lib/coin-picker.ts";
 import { networkName } from "@critorino/core/network-names";
 import { bindCopy } from "../lib/copy.ts";
-import { byId, complain, glideTo, typedAmount } from "../lib/dom.ts";
+import { byId, complain, formReady, glideTo, typedAmount } from "../lib/dom.ts";
 import { explain, f, t } from "../lib/page-language.ts";
 import { qrMatrix } from "../lib/qr.ts";
 import { aMoment, poll, unhurried } from "../lib/poll.ts";
@@ -221,6 +221,8 @@ export function mountSwap(place: { remember: boolean; wallet?: OwnWallet }, para
     payout = ownAddress(input("swap-address"), place.wallet, render);
     refund = ownAddress(input("swap-refund"), place.wallet, render);
   }
+  // A swap in progress takes the place of the form as soon as it answers.
+  if (recall<string>(PENDING_KEY)) byId("swap-grid").hidden = true;
   from = createCoinPicker(byId("swap-from"), { label: t("Coin you send"), onChange: coinsChanged });
   to = createCoinPicker(byId("swap-to"), { label: t("Coin you get"), onChange: coinsChanged });
   input("swap-amount").addEventListener("input", () => void refreshQuote());
@@ -257,6 +259,7 @@ export function mountSwap(place: { remember: boolean; wallet?: OwnWallet }, para
       from.set(params.get("from") ?? "btc:btc");
       to.set(params.get("to") ?? (place.wallet ? "usdt:trx" : "xmr:xmr"));
       if (!pending) showForm();
+      formReady("swap");
       render();
       coinsChanged();
     },

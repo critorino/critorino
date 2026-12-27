@@ -15,6 +15,8 @@ works. Payment links already sent keep working.
 - In WooCommerce, an order too small for a card is paid in crypto instead of being refused, and a busy address only leaves
   its own coin out.
 - Buy and Swap show their form at once. It used to appear after the coins had loaded, and moved the page.
+- Making a shop or asking for help is much quicker on a phone. The puzzle in place of a sign-up took about 28 seconds on a slow
+  one, and now takes about 3.
 - Newer versions of the packages that sign transactions.
 - A starter store in Next.js, in `examples/nextjs-store`.
 

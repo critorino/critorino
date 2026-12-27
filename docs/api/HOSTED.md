@@ -73,7 +73,7 @@ hard to farm.
 
 ## From no key to a paid order, in one file
 
-This gets a practice key, asks for $25, plays the customer and reads the answer. It takes about three seconds and nothing
+This gets a practice key, asks for $25, plays the customer and reads the answer. It takes a few seconds and nothing
 has to be installed. Save it, run it, then put your own address in it.
 
 With Node 22.18 or newer, Bun or Deno (`first-payment.ts`):

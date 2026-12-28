@@ -1,6 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 
-import { CONSOLE, expect, fits, SITE, test } from "./helpers.ts";
+import { accessible, CONSOLE, expect, fits, SITE, test } from "./helpers.ts";
 
 const PAGES = ["/", "/request", "/buy", "/swap", "/docs", "/support", "/shop", "/license", "/download", "/integrations", "/open-source", "/terms", "/privacy", "/guides/accept-usdt", "/guides/ai-app-builders", "/guides/card-payments", "/guides/coinbase-commerce-alternative", "/guides/fees-and-limits", "/guides/get-paid-without-stripe", "/guides/invoice-in-usdc", "/guides/lemon-squeezy-alternative", "/guides/self-hosted-crypto-payments", "/guides/subscriptions-and-credits", "/guides/woocommerce-crypto-payments"];
 const ENGLISH = ["/developers", "/docs/agents", "/docs/cards", "/docs/swap", "/api"];
@@ -16,8 +15,7 @@ for (const path of every) {
     await expect(page.locator("h1").first()).toBeVisible();
     const language = path.startsWith("/es") ? "es" : "en";
     expect(await page.locator("html").getAttribute("lang")).toBe(language);
-    const found = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(found.violations.map(({ id, nodes }) => `${id}: ${nodes.slice(0, 3).map((node) => node.target.join(" ")).join(" | ")}`)).toEqual([]);
+    await accessible(page, path);
   });
 }
 
@@ -145,8 +143,7 @@ test("the first screen and the payment page can be used by everyone", async ({ p
   for (const path of ["/", "/request", "/pay#to=base:0x927FcC1d1860E22448E7031cd74D47695178eADA&to=bitcoin:bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq&amount=45.00&name=Ana"]) {
     await page.goto(`${CONSOLE}${path}`);
     await page.waitForTimeout(700);
-    const found = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(found.violations.map(({ id, nodes }) => `${path.slice(0, 9)} ${id}: ${nodes.slice(0, 3).map((node) => node.target.join(" ")).join(" | ")}`)).toEqual([]);
+    await accessible(page, path.slice(0, 9));
   }
 });
 

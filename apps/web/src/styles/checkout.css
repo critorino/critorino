@@ -225,7 +225,7 @@
   grid-template-columns: auto auto minmax(0, 1fr) auto;
 }
 
-@media (max-width: 479px) {
+@media (max-width: 29.9375em) {
   .choice-list .choice.has-mark:has(.choice-hint) {
     grid-template-columns: auto minmax(0, 1fr) auto;
     row-gap: 2px;
@@ -590,7 +590,7 @@
 
 /* Phones: the amount to send stays in view while the customer copies the address or switches apps. */
 
-@container pay (max-width: 499px) {
+@container pay (max-width: 31.1875rem) {
   /* Solid: glass inside glass does not blur, and whatever scrolls under an amount must not show through it. */
   .due {
     position: sticky;
@@ -607,7 +607,7 @@
 
 /* Wider payment pane: the code on the left, the amount and the address beside it. */
 
-@container pay (min-width: 500px) {
+@container pay (min-width: 31.25rem) {
   .pay:has(> [data-panel="manual"]:not([hidden])) {
     grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
     grid-template-areas:
@@ -646,7 +646,7 @@
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 64em) {
   .checkout-bar,
   .checkout {
     width: min(100% - 2 * var(--space-6), 1120px);
@@ -698,7 +698,7 @@
   }
 }
 
-@media (max-width: 599px) {
+@media (max-width: 37.4375em) {
   .order-pane,
   .pay-pane {
     padding: var(--space-4);
@@ -827,7 +827,7 @@
   display: block;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 64em) {
   .item {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: var(--space-6);

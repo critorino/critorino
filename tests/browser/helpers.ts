@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { test as base, expect, type Page } from "@playwright/test";
 
 import { World } from "./world.ts";
@@ -42,6 +43,12 @@ export async function fits(page: Page): Promise<void> {
       .map((control) => (control.textContent?.trim() || control.id).slice(0, 40));
   });
   expect(cut, "controls past the edge of the screen").toEqual([]);
+}
+
+/** What a person with a screen reader, a keyboard or poor sight needs, as far as a program can tell. */
+export async function accessible(page: Page, where = "this page"): Promise<void> {
+  const found = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect.soft(found.violations.map(({ id, nodes }) => `${id}: ${nodes.slice(0, 4).map((node) => `${node.target.join(" ")} ${/contrast of [\d.]+/.exec(node.failureSummary ?? "")?.[0] ?? ""}`).join(" | ")}`), where).toEqual([]);
 }
 
 /** Once the page has stopped moving, nothing lies over it: no header at its top, no bar at its middle. Being on screen is not enough. */

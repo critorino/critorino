@@ -378,7 +378,7 @@ Choose how much the service sees. Per rail, the first that applies is used:
 | Option | You send | The service sees |
 |---|---|---|
 | Per payment | `accept[].address` | Only the addresses in your requests |
-| Address batch | `POST /api/v1/addresses` with up to 100 addresses per call; each is used once | Only that batch |
+| Address batch | `POST /api/v1/addresses` with up to 100 addresses per call; each is used once. `DELETE /api/v1/addresses` removes the unused ones of a network, or only those you list | Only that batch |
 | Reusable addresses | The same, with `"reuse": true`; reused once a payment closes | Only those |
 | Watch key | `POST /api/v1/watch-keys` with an xpub, zpub or tpub (EVM, BITCOIN, TRON) | **Every address of that account and its whole history.** Check the returned `firstAddress` against your wallet |
 
@@ -513,10 +513,10 @@ says how many seconds to wait.
 |---|---|---|
 | `missing_key` | 401 | Send `Authorization: Bearer crt_...` |
 | `invalid_key` | 401 | Check for a missing character, or get a new key |
-| `invalid_request` | 400 | The message names the field and what it accepts |
+| `invalid_request` | 400 | The message names the field and what it accepts. With a practice key, a field that does not exist is refused too, with the name you probably meant; a live key ignores it |
 | `invalid_json` | 400 | Send a JSON object with `Content-Type: application/json` |
 | `body_too_large` | 413 | Keep the request under 48 KB |
-| `idempotency_key_required` | 400 | Add an `Idempotency-Key`, such as your order number |
+| `idempotency_key_required` | 400 | Add an `Idempotency-Key`, such as your order number: 1 to 128 characters, without accents or emoji |
 | `idempotency_mismatch` | 409 | That `Idempotency-Key` was used for something else. Use a new one |
 | `request_in_progress` | 409 | The same request is still being worked on. Send it again in a few seconds |
 | `duplicate_reference` | 409 | You already have a payment with this `reference`. Read it, or use another |

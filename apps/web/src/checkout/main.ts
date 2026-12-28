@@ -690,7 +690,7 @@ function renderPayment(): void {
 }
 
 function onHandheld(): boolean {
-  return window.matchMedia("(pointer: coarse)").matches && window.matchMedia("(max-width: 900px)").matches;
+  return window.matchMedia("(pointer: coarse)").matches && window.matchMedia("(max-width: 56.25em)").matches;
 }
 
 function renderHandoff(uri: string, network: Network, amount: string, coin: CoinId): void {

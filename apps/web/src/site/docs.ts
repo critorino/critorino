@@ -15,7 +15,9 @@ export function followSections(): void {
       link.classList.toggle("is-active", active);
       if (active) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
-      if (active && matchMedia("(max-width: 1023px)").matches) link.scrollIntoView({ block: "nearest", inline: "center" });
+      if (!active) continue;
+      if (matchMedia("(max-width: 63.9375em)").matches) link.scrollIntoView({ block: "nearest", inline: "center" });
+      else keepInside(link.closest("ol")!, link);
     }
   };
   const observer = new IntersectionObserver((entries) => {
@@ -28,6 +30,13 @@ export function followSections(): void {
     mark();
   }, { rootMargin: "-120px 0px -55% 0px" });
   document.querySelectorAll(".doc-section[aria-labelledby]").forEach((section) => observer.observe(section));
+}
+
+/** Scrolls only the list, so the page stays where the reader has it. */
+function keepInside(list: HTMLElement, link: HTMLElement): void {
+  const [frame, box] = [list.getBoundingClientRect(), link.getBoundingClientRect()];
+  if (box.top < frame.top) list.scrollTop -= frame.top - box.top;
+  else if (box.bottom > frame.bottom) list.scrollTop += box.bottom - frame.bottom;
 }
 
 export function copyButtons(): void {

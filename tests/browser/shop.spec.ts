@@ -1,10 +1,9 @@
-import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
 import { brandDigest, signBrand } from "../../packages/core/src/brand.ts";
 import { createPayload, encodePayload } from "../../packages/core/src/paylink.ts";
 import { FakeApi, PASS, SHOP_KEY } from "./fake-api.ts";
-import { expect, fits, SHOP, SITE, test } from "./helpers.ts";
+import { accessible, expect, fits, SHOP, SITE, test } from "./helpers.ts";
 
 const CREDITS = { id: "prd_00000000000000000001", kind: "credits", name: "100 images", description: "For the picture maker.", image: null, price: "5.00", months: null, credits: 100, accept: [{ network: "BASE", coin: "USDC" }], card: null, delivers: "Start here: https://example.com/start", archived: false, page: `${SITE}/item#prd_00000000000000000001` };
 
@@ -16,11 +15,6 @@ test.beforeEach(async ({ page, request }) => {
   await api.mount(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
 });
-
-async function accessible(page: Page): Promise<void> {
-  const found = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-  expect(found.violations.map(({ id, nodes }) => `${id}: ${nodes.slice(0, 3).map((node) => node.target.join(" ")).join(" | ")}`)).toEqual([]);
-}
 
 const tab = (page: Page, name: string): Promise<void> => page.locator(".shop-tabs button", { hasText: name }).click();
 

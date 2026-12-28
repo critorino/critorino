@@ -904,7 +904,7 @@ export const SCRIPTS: Readonly<Record<string, string>> = {
   "Loading…": "Cargando…",
   "We couldn't open this ticket": "No pudimos abrir este caso",
   "Check that you copied the whole link. Tickets are deleted 90 days after the last message.": "Comprueba que copiaste el enlace completo. Los casos se borran 90 días después del último mensaje.",
-  "Write at least 10 characters.": "Escribe al menos 10 caracteres.",
+  "Write your answer.": "Escribe tu respuesta.",
   "Sending…": "Enviando…",
   "Send reply": "Enviar respuesta",
   "Marked as solved.": "Marcado como resuelto.",

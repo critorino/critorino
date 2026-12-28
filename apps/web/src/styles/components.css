@@ -31,6 +31,15 @@
   touch-action: manipulation;
 }
 
+/* Phones set to very large letters. */
+@media (max-width: 19.9em) {
+  .button {
+    max-width: 100%;
+    padding-block: var(--space-2);
+    white-space: normal;
+  }
+}
+
 .button:hover {
   border-color: var(--field-border);
   background: var(--sunken);
@@ -339,7 +348,7 @@
 }
 
 .choice-grid-wide {
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
 }
 
 .choice {
@@ -640,6 +649,7 @@
 
 .stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 
@@ -682,6 +692,7 @@
 
 .row {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 
@@ -751,7 +762,7 @@
   letter-spacing: -0.02em;
 }
 
-@media (min-width: 600px) {
+@media (min-width: 37.5em) {
   .row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -859,7 +870,7 @@
   font-weight: 600;
 }
 
-@media (min-width: 600px) {
+@media (min-width: 37.5em) {
   .image-row:has(.image-preview:not([hidden])) {
     grid-template-columns: minmax(0, 1fr) 96px;
   }
@@ -869,7 +880,7 @@
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 26.25em) {
   .item-row {
     grid-template-columns: minmax(0, 1fr) 3.75rem var(--target);
   }
@@ -1113,7 +1124,7 @@ a.brand {
   display: none;
 }
 
-@media (min-width: 1000px) {
+@media (min-width: 62.5em) {
   .pill-nav {
     display: flex;
   }
@@ -1123,13 +1134,13 @@ a.brand {
   }
 }
 
-@media (max-width: 999px) {
+@media (max-width: 62.4375em) {
   .nav-end {
     margin-left: auto;
   }
 }
 
-@media (max-width: 599px) {
+@media (max-width: 37.4375em) {
   .site-nav .button-go::after,
   .nav-end .button-ghost-line,
   .wide-only {
@@ -1143,7 +1154,7 @@ a.brand {
 
 /* Phones: a smaller logo beside the action, and only its icon on the narrowest screens. */
 
-@media (max-width: 430px) {
+@media (max-width: 26.875em) {
   .site-nav {
     gap: var(--space-2);
     padding-left: var(--space-3);
@@ -1155,7 +1166,7 @@ a.brand {
   }
 }
 
-@media (max-width: 379px) {
+@media (max-width: 23.6875em) {
   .site-nav .brand {
     width: 28px;
     overflow: hidden;
@@ -1316,14 +1327,14 @@ a.brand {
   text-underline-offset: 5px;
 }
 
-@media (min-width: 860px) {
+@media (min-width: 53.75em) {
   .foot-links {
     grid-template-columns: repeat(4, auto);
     justify-content: space-between;
   }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 68.75em) {
   .foot-top {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
   }
@@ -1737,7 +1748,7 @@ a.brand {
   display: none;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 39.9375em) {
   .picker-panel {
     position: fixed;
     top: auto;
@@ -1869,7 +1880,7 @@ select.is-dressed {
   min-width: 240px;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 39.9375em) {
   .field .picker-panel {
     right: 0;
     width: auto;

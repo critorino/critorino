@@ -113,7 +113,7 @@ back to another value, because a mistyped network would take real money for a te
 | --- | --- | --- |
 | `CRITORINO_CHAIN_ENV` | `mainnet` | `testnet` for test networks |
 | `PORT` | `3001` | Console port |
-| `CRITORINO_BIND` | `127.0.0.1` | Console address. Anything else prints a warning |
+| `CRITORINO_BIND` | `127.0.0.1` | Console address. Anything else prints a warning. On `127.0.0.1`, a request with this port and a name such as `site.example:3001` gets 421, unless it is the name in `CRITORINO_PUBLIC_URL` |
 | `CRITORINO_CHECKOUT_PORT` | off | Checkout-only port |
 | `CRITORINO_CHECKOUT_BIND` | `0.0.0.0` | Checkout-only address |
 | `CRITORINO_PUBLIC_URL` | none | The public checkout address. The console builds short links on it |

@@ -399,6 +399,14 @@
                       "BNB",
                       "SOLANA"
                     ]
+                  },
+                  "addresses": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Only these. Leave it out to remove every unused address of the network."
                   }
                 }
               }
@@ -2263,7 +2271,7 @@
                 "properties": {
                   "message": {
                     "type": "string",
-                    "minLength": 10,
+                    "minLength": 1,
                     "maxLength": 4000
                   }
                 }

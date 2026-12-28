@@ -17,6 +17,10 @@ works. Payment links already sent keep working.
 - Buy and Swap show their form at once. It used to appear after the coins had loaded, and moved the page.
 - Making a shop or asking for help is much quicker on a phone. The puzzle in place of a sign-up took about 28 seconds on a slow
   one, and now takes about 3.
+- Pages follow the text size chosen in the browser, up to double, and fit screens of 320 pixels. The keyboard never leaves a
+  control hidden behind a floating bar.
+- A reply in an open support ticket can be as short as "Yes".
+- The console on your computer refuses a website that points its own name at it. Open it as `http://localhost:3001`, as always.
 - Newer versions of the packages that sign transactions.
 - A starter store in Next.js, in `examples/nextjs-store`.
 

@@ -174,8 +174,8 @@ async function showTicket(id: string, token: string): Promise<void> {
     const field = byId<HTMLTextAreaElement>("reply-message");
     const button = byId<HTMLButtonElement>("reply-submit");
     const error = byId("reply-error");
-    if (field.value.trim().length < 10) {
-      error.textContent = t("Write at least 10 characters.");
+    if (!field.value.trim()) {
+      error.textContent = t("Write your answer.");
       return;
     }
     setBusy(button, true, t("Sending…"));

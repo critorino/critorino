@@ -1,7 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
-import { CONSOLE, expect, fits, openView, test, watchWallet } from "./helpers.ts";
+import { accessible, CONSOLE, expect, fits, openView, test, watchWallet } from "./helpers.ts";
 
 const SITE = "https://critorino.com";
 
@@ -28,8 +27,7 @@ test("a new version is announced once, and stays away after Not now", async ({ p
   await expect(notice.getByRole("link", { name: "Get version 0.2.0" })).toHaveAttribute("href", `${SITE}/download`);
   await expect(page.locator("[data-version-note]:visible")).toContainText("asks critorino.com which one is the newest");
   await fits(page);
-  const found = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-  expect(found.violations.map((violation) => `${violation.id}: ${violation.nodes[0]?.html}`)).toEqual([]);
+  await accessible(page);
   await notice.getByRole("button", { name: "Not now" }).click();
   await expect(notice).toHaveCount(0);
   await page.reload();

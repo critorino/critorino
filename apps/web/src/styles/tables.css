@@ -51,7 +51,7 @@
   text-align: center;
 }
 
-@media (max-width: 599px) {
+@media (max-width: 37.4375em) {
   .table-wrap {
     margin: 0;
   }

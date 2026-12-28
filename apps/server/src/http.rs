@@ -4,7 +4,7 @@ use std::sync::Arc;
 use bytes::Bytes;
 use http_body_util::{BodyExt, Full, Limited};
 use hyper::body::Body as Incoming;
-use hyper::header::{ACCEPT, ACCESS_CONTROL_ALLOW_ORIGIN, CACHE_CONTROL, CONTENT_TYPE, HeaderMap, HeaderValue, LINK, ORIGIN, VARY};
+use hyper::header::{ACCEPT, ACCESS_CONTROL_ALLOW_ORIGIN, CACHE_CONTROL, CONTENT_TYPE, HOST, HeaderMap, HeaderValue, LINK, ORIGIN, VARY};
 use hyper::{Method, Request, Response, StatusCode};
 use serde_json::{Value, json};
 use tokio::sync::Mutex;
@@ -45,6 +45,22 @@ fn from_another_site(headers: &HeaderMap) -> bool {
     let browser = headers.contains_key(ORIGIN) || headers.contains_key("sec-fetch-site");
     let json = headers.get(CONTENT_TYPE).and_then(|value| value.to_str().ok()).is_some_and(|kind| kind.trim_start().to_ascii_lowercase().starts_with("application/json"));
     browser && !json
+}
+
+/// A website can point its own name at this computer, and the browser then takes the console for a part of that website. Such a
+/// name comes with our port. A proxy in front has a port of its own, so its visitors are not affected.
+fn borrowed_name(bind: &str, port: u16, public_url: Option<&str>, headers: &HeaderMap) -> bool {
+    let only_this_computer = matches!(bind, "127.0.0.1" | "::1" | "localhost");
+    let Some((name, asked)) = headers.get(HOST).and_then(|host| host.to_str().ok()).and_then(|host| host.rsplit_once(':')) else { return false };
+    if !only_this_computer || asked != port.to_string() {
+        return false;
+    }
+    let name = name.trim_end_matches('.').to_ascii_lowercase();
+    let ours = !name.contains('.')
+        || name.ends_with(".localhost")
+        || name.parse::<std::net::Ipv4Addr>().is_ok()
+        || public_url.is_some_and(|url| url.split('/').nth(2).is_some_and(|host| host.split(':').next() == Some(name.as_str())));
+    !ours
 }
 
 fn base(status: StatusCode, content_type: &str, cache: &str, body: Bytes) -> Response<Body> {
@@ -338,6 +354,9 @@ pub async fn handle<B: Incoming>(app: Arc<App>, request: Request<B>, checkout_on
 where
     B::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
 {
+    if borrowed_name(&app.settings.bind, app.settings.port, app.settings.public_url.as_deref(), request.headers()) {
+        return text(StatusCode::MISDIRECTED_REQUEST, "Open Critorino as http://localhost, with the same port.");
+    }
     let base_path = app.settings.base_path.clone();
     let raw = request.uri().path().to_string();
     let path = if base_path.is_empty() {
@@ -463,6 +482,19 @@ mod tests {
         assert!(from_another_site(&headers(&[("sec-fetch-site", "cross-site")])));
         assert!(!from_another_site(&headers(&[("origin", "http://localhost:3001"), ("content-type", "application/json; charset=utf-8")])));
         assert!(!from_another_site(&headers(&[("content-type", "application/x-www-form-urlencoded")])));
+    }
+
+    #[test]
+    fn a_website_cannot_point_its_own_name_at_the_console() {
+        let asked = |bind: &str, host: &'static str| borrowed_name(bind, 3001, Some("https://pay.shop.example"), &HeaderMap::from_iter([(HOST, HeaderValue::from_static(host))]));
+        for host in ["evil.example:3001", "EVIL.example.:3001", "127.0.0.1.nip.example:3001", "localhost.evil.example:3001", "x.shop.example:3001"] {
+            assert!(asked("127.0.0.1", host), "{host}");
+            assert!(!asked("0.0.0.0", host), "{host}");
+        }
+        for host in ["localhost:3001", "127.0.0.1:3001", "[::1]:3001", "critorino.localhost:3001", "nas:3001", "pay.shop.example:3001", "console.shop.example", "console.shop.example:8443"] {
+            assert!(!asked("127.0.0.1", host), "{host}");
+        }
+        assert!(!borrowed_name("127.0.0.1", 3001, None, &HeaderMap::new()));
     }
 
     #[test]

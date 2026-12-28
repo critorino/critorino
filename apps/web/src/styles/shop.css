@@ -96,7 +96,7 @@ fieldset:disabled .topic-pill {
   margin-left: auto;
 }
 
-@media (max-width: 599px) {
+@media (max-width: 37.4375em) {
   .shop-top h1 {
     flex: 1 1 0;
   }
@@ -184,7 +184,7 @@ fieldset:disabled .topic-pill {
   color: var(--lime);
 }
 
-@media (min-width: 960px) {
+@media (min-width: 60em) {
   .shop-body {
     grid-template-columns: 220px minmax(0, 1fr);
     gap: var(--space-6);
@@ -611,7 +611,7 @@ details.shop-more.glass[open] {
   box-shadow: var(--shadow-glass);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 56.25em) {
   .shop-gate {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     align-items: start;
@@ -627,7 +627,7 @@ details.shop-more.glass[open] {
   }
 }
 
-@media (max-width: 599px) {
+@media (max-width: 37.4375em) {
   .shop-tabs {
     top: 72px;
     margin-inline: calc(-1 * var(--space-2));

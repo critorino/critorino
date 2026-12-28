@@ -627,7 +627,7 @@ main > .band,
 }
 
 /* Where the pieces go under the text, the choices come first: everything is one tap away from the start. */
-@media (max-width: 959px) {
+@media (max-width: 59.9375em) {
   .stage-bar {
     order: -1;
     padding: 0 0 var(--space-2);
@@ -659,7 +659,7 @@ main > .band,
   }
 }
 
-@media (min-width: 960px) {
+@media (min-width: 60em) {
   .hero-stage {
     padding: var(--space-8) var(--space-7) var(--space-5);
   }
@@ -1188,7 +1188,7 @@ main > .band,
   margin-top: auto;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 56.25em) {
   .exchange-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -1402,7 +1402,7 @@ main > .band,
   font-size: var(--text-small);
 }
 
-@media (min-width: 720px) {
+@media (min-width: 45em) {
   .shelf-row {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
@@ -1414,7 +1414,7 @@ main > .band,
   }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 68.75em) {
   .source-stage {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     column-gap: var(--space-8);
@@ -1701,7 +1701,7 @@ main > .band,
   grid-column: 1 / -1;
 }
 
-@media (min-width: 560px) {
+@media (min-width: 35em) {
   .net-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -2029,7 +2029,7 @@ main > .band,
   white-space: pre-wrap;
 }
 
-@media (min-width: 720px) {
+@media (min-width: 45em) {
   .prompt-maker {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
@@ -2101,7 +2101,7 @@ main > .band,
 
 /* Phones: a row becomes a card headed by its first cell, so nothing hides off the side. */
 
-@media (max-width: 599px) {
+@media (max-width: 37.4375em) {
   .prose .table-card {
     border: 0;
     border-radius: 0;
@@ -2277,7 +2277,7 @@ main > .band,
   color: var(--accent-text);
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 63.9375em) {
   .doc-side {
     display: contents;
   }
@@ -2333,7 +2333,7 @@ main > .band,
   }
 }
 
-@media (max-width: 599px) {
+@media (max-width: 37.4375em) {
   .doc-section {
     padding: var(--space-5) var(--space-4) var(--space-4);
   }
@@ -2344,7 +2344,7 @@ main > .band,
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 64em) {
   .doc {
     grid-template-columns: 260px minmax(0, 1fr);
     gap: var(--space-6);
@@ -2355,10 +2355,20 @@ main > .band,
     position: sticky;
     top: var(--pin);
     align-self: start;
+    grid-template-rows: minmax(0, 1fr) auto;
+    max-height: calc(100dvh - var(--pin) - var(--space-4));
   }
 
   .toc {
     display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 9rem;
+  }
+
+  .toc ol {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
   }
 
   .doc-section {
@@ -2381,7 +2391,7 @@ main > .band,
   }
 }
 
-@media (min-width: 720px) {
+@media (min-width: 45em) {
   .facts-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2403,7 +2413,7 @@ main > .band,
   }
 }
 
-@media (min-width: 960px) {
+@media (min-width: 60em) {
   .methods {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -2445,7 +2455,7 @@ main > .band,
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 64em) {
   .sticky-split {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     gap: var(--space-8);
@@ -2734,7 +2744,7 @@ main > .band,
   }
 }
 
-@media (max-width: 599px) {
+@media (max-width: 37.4375em) {
   .hero-stage,
   .field-band {
     width: 100%;
@@ -2793,7 +2803,7 @@ main > .band,
   translate: 3px 0;
 }
 
-@media (max-width: 559px) {
+@media (max-width: 34.9375em) {
   .ladder-row {
     grid-template-columns: auto minmax(0, 1fr);
   }
@@ -2972,7 +2982,7 @@ main > .band,
   box-shadow: var(--ring);
 }
 
-@media (max-width: 480px) {
+@media (max-width: 30em) {
   .term-list {
     grid-template-columns: 1fr;
   }
@@ -3058,7 +3068,7 @@ main > .band,
   scroll-margin-top: 240px;
 }
 
-@media (min-width: 1000px) {
+@media (min-width: 62.5em) {
   .api-start {
     grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
     align-items: start;
@@ -3280,7 +3290,7 @@ main > .band,
   overflow-wrap: anywhere;
 }
 
-@media (min-width: 720px) {
+@media (min-width: 45em) {
   .doc-row {
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
@@ -3292,7 +3302,7 @@ main > .band,
   }
 }
 
-@media (min-width: 1080px) {
+@media (min-width: 67.5em) {
   .docs-hub {
     grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
     gap: var(--space-7);
@@ -3492,7 +3502,7 @@ main > .band,
   list-style: none;
 }
 
-@media (min-width: 1080px) {
+@media (min-width: 67.5em) {
   .support {
     grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
     gap: var(--space-7);
@@ -3553,7 +3563,7 @@ main > .band,
   color: var(--text-2);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 56.25em) {
   .sell-cards .step-card:nth-child(2) {
     margin-left: var(--space-6);
   }
@@ -3620,7 +3630,7 @@ main > .band,
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
 }
 
-@media (min-width: 1000px) {
+@media (min-width: 62.5em) {
   .own-grid-wide {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

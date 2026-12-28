@@ -12,6 +12,11 @@ html {
   caret-color: var(--accent-text);
 }
 
+/* Moving with the keyboard never leaves a control under a header or a bar that floats over the page. */
+:is(a, button, input, select, textarea, summary) {
+  scroll-margin-block: 5.5rem;
+}
+
 ::selection {
   background: var(--lime);
   color: var(--ink);
@@ -40,6 +45,7 @@ h3 {
   line-height: 1.2;
   letter-spacing: -0.01em;
   text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
 h1 {

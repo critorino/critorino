@@ -159,7 +159,7 @@ test("the console buys any coin on sale, for the wallet's own address when it ca
   await page.getByRole("button", { name: "Use my address" }).first().click();
   await expect(address).not.toHaveValue("");
   const mine = await address.inputValue();
-  await expect(page.locator("#buy-receive")).toContainText("SOL");
+  await expect(page.locator("#buy-recap-get")).toContainText("SOL");
   await address.press("Enter");
   await expect(page.locator("#buy-status")).not.toBeEmpty();
   expect(world.bought).toEqual([expect.objectContaining({ address: mine })]);

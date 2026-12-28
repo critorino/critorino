@@ -14,9 +14,11 @@ import android.os.Build;
 import android.os.Bundle;
 import android.util.Base64;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -41,6 +43,7 @@ public final class MainActivity extends Activity {
 
     private WebView web;
     private boolean inFront;
+    private boolean lost;
     private String waiting;
     private byte[] saving;
     private ValueCallback<Uri[]> picking;
@@ -69,6 +72,16 @@ public final class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (Pages.ours(request.getUrl())) return false;
                 openOutside(request.getUrl());
+                return true;
+            }
+
+            /** Android closes the pages when memory runs out. Without this it closes the app too, and the watch with it. */
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                lost = true;
+                ((ViewGroup) view.getParent()).removeView(view);
+                view.destroy();
+                if (inFront) recreate();
                 return true;
             }
         });
@@ -142,13 +155,14 @@ public final class MainActivity extends Activity {
     private void answer(String json) {
         String id = waiting;
         waiting = null;
-        if (id != null) web.evaluateJavascript("window.critorinoNative(" + JSONObject.quote(id) + "," + JSONObject.quote(json) + ")", null);
+        if (id != null && !lost) web.evaluateJavascript("window.critorinoNative(" + JSONObject.quote(id) + "," + JSONObject.quote(json) + ")", null);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         inFront = true;
+        if (lost) recreate();
     }
 
     @Override
@@ -160,14 +174,14 @@ public final class MainActivity extends Activity {
     @Override
     public void onConfigurationChanged(Configuration changed) {
         super.onConfigurationChanged(changed);
-        web.setBackgroundColor(getColor(R.color.ground));
+        if (!lost) web.setBackgroundColor(getColor(R.color.ground));
         bars(this);
     }
 
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
-        web.saveState(state);
+        if (!lost) web.saveState(state);
     }
 
     @Override
@@ -211,7 +225,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (isFinishing()) Core.close();
-        web.destroy();
+        if (!lost) web.destroy();
         super.onDestroy();
     }
 

@@ -249,7 +249,7 @@ export const PAGES: Readonly<Record<string, string>> = {
   "Fees on crypto payments, and payout delays": "Comisiones en pagos cripto y esperas para cobrar",
   "Anyone holding or freezing your money": "Que alguien retenga o congele tu dinero",
   "You give up": "Renuncias a",
-  "Cheap card payments. Cards, where offered, cost a 5-10% service fee plus the card provider's 2-5%, and the customer may face ID checks": "Pagos baratos con tarjeta. Donde se ofrecen, cuestan una comisión de servicio del 5-10% más el 2-5% del proveedor de tarjetas, y al cliente le pueden verificar la identidad",
+  "Cheap card payments. Cards, where offered, cost a 5-10% service fee plus the card provider's 3.5-7%, and the customer may face ID checks": "Pagos baratos con tarjeta. Donde se ofrecen, cuestan una comisión de servicio del 5-10% más el 3.5-7% del proveedor de tarjetas, y al cliente le pueden verificar la identidad",
   "Chargebacks and processor refunds. A refund is a payment you send back": "Contracargos y reembolsos del procesador. Un reembolso es un pago que envías de vuelta",
   "Automatic notifications, for now. You see payments in your wallet": "Avisos automáticos, por ahora. Los pagos los ves en tu billetera",
 
@@ -772,7 +772,7 @@ export const SCRIPTS: Readonly<Record<string, string>> = {
   "Customers pay by debit or credit card and you receive USDC on Polygon. No account or ID needed from you.": "Los clientes pagan con tarjeta débito o crédito y tú recibes USDC en Polygon. A ti no te piden cuenta ni documento.",
   "Cards need an amount in USD or USDC.": "Las tarjetas necesitan un monto en USD o USDC.",
   "Enter the amount to see the card total.": "Escribe el monto para ver el total con tarjeta.",
-  "Card total ${total}. You receive up to ${receive} in USDC after the {fee}% service fee. Some card providers take their own 2-5% out of that. The customer may be asked for ID.": "Total con tarjeta: ${total}. Recibes hasta ${receive} en USDC después de la comisión de servicio del {fee}%. Algunos proveedores de tarjetas descuentan de ahí su propio 2-5%. Al cliente le pueden pedir identificación.",
+  "Card total ${total}. You receive up to ${receive} in USDC after the {fee}% service fee. Some card providers take their own 3.5-7% out of that. The customer may be asked for ID.": "Total con tarjeta: ${total}. Recibes hasta ${receive} en USDC después de la comisión de servicio del {fee}%. Algunos proveedores de tarjetas descuentan de ahí su propio 3.5-7%. Al cliente le pueden pedir identificación.",
   "A higher total at the last step makes some customers give up, so tell them about the fee before they reach the checkout.": "Un total más alto en el último paso hace que algunos clientes desistan, así que avísales de la comisión antes de que lleguen a pagar.",
   "The card service is not answering, so the card total is unknown. Try again in a minute, or turn cards off for this link.": "El servicio de tarjetas no responde, así que no se conoce el total. Intenta en un minuto o desactiva las tarjetas en este enlace.",
 

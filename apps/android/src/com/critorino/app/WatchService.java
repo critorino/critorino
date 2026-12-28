@@ -13,6 +13,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -26,6 +27,7 @@ public final class WatchService extends Service {
     private static final String STORE = "watch";
     private static final String RUNNING = "running";
     private static final String PAYMENTS = "payments";
+    private static final long PAUSE_MS = 3_000;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private WebView web;
@@ -81,6 +83,14 @@ public final class WatchService extends Service {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !Pages.ours(request.getUrl());
             }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                view.destroy();
+                web = null;
+                main.postDelayed(() -> { if (web == null) start(); }, PAUSE_MS);
+                return true;
+            }
         });
         web.loadUrl(Pages.HOME + "watch.html");
     }
@@ -92,6 +102,7 @@ public final class WatchService extends Service {
 
     @Override
     public void onDestroy() {
+        main.removeCallbacksAndMessages(null);
         if (web != null) web.destroy();
         web = null;
         super.onDestroy();

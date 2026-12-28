@@ -4,6 +4,8 @@ import { followMonero, isUsable, type MoneroProgress } from "@critorino/chains/m
 import { formatAtomic } from "@critorino/core/amounts";
 import { decimalsFor, networksFor } from "@critorino/core/networks";
 
+import { keep, recall } from "../lib/store.ts";
+
 export interface WatchedRequest {
   order: string;
   label: string;
@@ -27,7 +29,18 @@ declare global {
 }
 
 const EVERY_MS = 60_000;
+const STARTS_KEY = "critorino.watch.starts.v1";
 const tracks = new Map<string, BalanceTrack>();
+/** What each address held when its request began or was last announced. A phone may close this page and open it again: what was paid
+    in between has to count, and what was already announced must not count twice. */
+const starts = new Map(Object.entries(recall<Record<string, { until: number; held: Record<string, string> }>>(STARTS_KEY) ?? {}));
+
+function remember({ order, until }: WatchedRequest, place: string, held: bigint): void {
+  const before = starts.get(order)?.held;
+  if (before?.[place] === String(held)) return;
+  starts.set(order, { until, held: { ...before, [place]: String(held) } });
+  keep(STARTS_KEY, Object.fromEntries(starts));
+}
 
 async function check(request: WatchedRequest, bridge: WatchBridge): Promise<void> {
   const networks = networksFor(request.mainnet ? "mainnet" : "testnet");
@@ -41,10 +54,15 @@ async function check(request: WatchedRequest, bridge: WatchBridge): Promise<void
     const own = usesReference(target);
     const reading = own ? await readReferenced(target, new Map()) : await readBalance(target);
     if (!reading) continue;
-    const key = `${rail.network}:${rail.asset}:${rail.address}:${rail.reference ?? ""}`;
-    const next = trackBalance(tracks.get(key) ?? { baseline: own ? 0n : null, dip: null }, reading, Date.now());
+    const place = `${rail.network}:${rail.asset}:${rail.address}:${rail.reference ?? ""}`;
+    const key = `${request.order} ${place}`;
+    const start = starts.get(request.order)?.held[place] ?? (own ? "0" : undefined);
+    const next = trackBalance(tracks.get(key) ?? { baseline: start === undefined ? null : BigInt(start), dip: null }, reading, Date.now());
     tracks.set(key, next);
+    if (next.baseline !== null) remember(request, place, next.baseline);
     if (!next.arrived || next.arrived <= 0n) continue;
+    tracks.set(key, { baseline: reading.total, dip: null });
+    remember(request, place, reading.total);
     bridge.arrived(request.order, `${formatAtomic(next.arrived, decimalsFor(network, rail.asset))} ${rail.asset} arrived`, `${request.order} on ${network.label}. Open the app to check it.`);
     return;
   }
@@ -68,6 +86,7 @@ async function tick(): Promise<void> {
   const bridge = window.CritorinoWatch;
   if (!bridge) return;
   const open = (JSON.parse(bridge.list()) as WatchedRequest[]).filter((request) => request.until > Date.now());
+  for (const [order, { until }] of starts) if (until <= Date.now()) starts.delete(order);
   if (!open.length) {
     bridge.idle();
     return;

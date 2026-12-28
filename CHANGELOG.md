@@ -22,6 +22,10 @@ works. Payment links already sent keep working.
 - On Cloudflare, a visitor who left while a page was loading could hold up the ones after them. Fixed.
 - In the console and the apps, every screen starts at its top. They used to keep the place of the screen before.
 - The Android app fits when the phone's letters are set to the largest size.
+- When Android closes the app's pages to free memory, the app stays open, keeps waiting for payments and draws itself again.
+- The Android and Windows apps announce a payment that arrived while they were not looking, as long as the request had been
+  watched before. A payment made in parts is announced once per part.
+- The card provider's own fee is described as 3.5-7%, which is what we measured. The pages said 2-5%.
 - On a small phone, picking a coin at the checkout brings its networks into view.
 - A reply in an open support ticket can be as short as "Yes".
 - The console on your computer refuses a website that points its own name at it. Open it as `http://localhost:3001`, as always.

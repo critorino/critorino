@@ -50,13 +50,13 @@ export const GUIDES: readonly Guide[] = [
       label: "Fees and limits",
       summary: "What each payment costs, the smallest and largest amounts, and what never happens.",
       title: "Fees and limits for crypto and card payments",
-      description: "No Critorino fee on a direct crypto payment. Cards: one service fee, 6% today, plus the provider's 2-5%. Every cost and limit, with a $100 example.",
+      description: "No Critorino fee on a direct crypto payment. Cards: one service fee, 6% today, plus the provider's 3.5-7%. Every cost and limit, with a $100 example.",
     },
     es: {
       label: "Comisiones y límites",
       summary: "Cuánto cuesta cada pago, los montos mínimos y máximos, y lo que nunca pasa.",
       title: "Comisiones y límites de los pagos en cripto y con tarjeta",
-      description: "Critorino no cobra por un pago directo en cripto. Con tarjeta: una comisión de servicio, hoy 6%, más el 2-5% del proveedor. Costos y límites, con un ejemplo.",
+      description: "Critorino no cobra por un pago directo en cripto. Con tarjeta: una comisión de servicio, hoy 6%, más el 3.5-7% del proveedor. Costos y límites, con un ejemplo.",
     },
   },
   {

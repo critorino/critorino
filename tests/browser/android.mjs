@@ -41,8 +41,16 @@ export async function openApp({ keep = false } = {}) {
   adb("shell", "pm", "grant", APP, "android.permission.POST_NOTIFICATIONS");
   adb("shell", "am", "start", "-n", `${APP}/.MainActivity`);
   await sleep(4000);
-  const [device] = await android.devices();
   const world = new World();
+  const { page, detach } = await attach(world);
+  await page.reload();
+  await inFront();
+  return { page, world, detach };
+}
+
+/** Puts the make-believe internet around the pages that the app has open now, and those it opens later. */
+export async function attach(world) {
+  const [device] = await android.devices();
   const follow = async (view) => {
     const page = await view.page();
     await world.install(page.context());
@@ -51,13 +59,15 @@ export async function openApp({ keep = false } = {}) {
   const page = await follow(await device.webView({ pkg: APP }));
   // The app's watcher is a second page, opened when there is something to wait for.
   device.on("webview", (view) => void follow(view).then((other) => console.log("note  another page opened:", other.url())).catch(() => {}));
-  await page.reload();
-  await inFront();
-  return { page, world };
+  return { page, detach: () => device.close() };
 }
 
 function nodes() {
-  adb("shell", "uiautomator", "dump", "/sdcard/u.xml");
+  try {
+    adb("shell", "uiautomator", "dump", "/sdcard/u.xml");
+  } catch {
+    return []; // The phone sometimes ends this tool of its own. Whoever asked looks again.
+  }
   return Array.from(adb("shell", "cat", "/sdcard/u.xml").matchAll(/<node [^>]*>/g), ([tag]) => {
     const get = (name) => new RegExp(`${name}="([^"]*)"`).exec(tag)?.[1] ?? "";
     const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = (get("bounds").match(/\d+/g) ?? []).map(Number);

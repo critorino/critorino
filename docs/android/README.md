@@ -93,7 +93,7 @@ repository, with its public fingerprint in a text file beside it. `CRITORINO_KEY
 - `cargo test -p critorino-core`: keys, addresses and signatures match the web console on every network, and
   altered transactions are refused. `node apps/android/core/tests/make-vectors.ts` rebuilds the reference file.
 
-- `node tests/browser/phone.mjs`, `phone-keys.mjs` and `phone-monero.mjs` drive a `--dev` build on an emulator: a request until
+- `node tests/browser/phone.mjs`, `phone-keys.mjs`, `phone-monero.mjs` and `phone-letters.mjs` drive a `--dev` build on an emulator: a request until
   its notification, a saved key with real fingerprint prompts, payouts, and Monero, against a make-believe internet.
 
 ## F-Droid

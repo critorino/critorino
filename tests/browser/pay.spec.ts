@@ -301,3 +301,10 @@ test("a price that arrives late never becomes the amount of the coin chosen afte
   expect(right).toMatch(/^45(?:\.00)? USDC$/);
   void world;
 });
+
+test("on a small phone, picking a coin brings its networks into view", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 640 });
+  await page.goto(`${CONSOLE}/pay#to=base:${SHOP}&to=polygon:${SHOP}&to=arbitrum:${SHOP}&to=bitcoin:${SHOP_BTC}&amount=45.00&name=Ana%20Ceramics`);
+  await page.locator('#coin-grid input[value="USDC"]').check({ force: true });
+  await expect(page.locator("#network-grid")).toBeInViewport({ ratio: 1 });
+});

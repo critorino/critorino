@@ -29,6 +29,7 @@ function show(step: Step): void {
   document.querySelectorAll<HTMLElement>(".gate-step").forEach((section) => { section.hidden = section.dataset["step"] !== step; });
   byId("gate-card").dataset["at"] = step;
   if (step === "start") showHome();
+  window.scrollTo(0, 0);
   byId("gate").querySelector<HTMLElement>(`[data-step="${step}"] input, [data-step="${step}"] textarea`)?.focus();
 }
 

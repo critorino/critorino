@@ -354,3 +354,25 @@ test("a request shows what the customer will see, and can last until a date", as
   await page.locator("#result-new").click();
   await expect(page.locator("#link-result")).toBeHidden();
 });
+
+test("every step and every screen starts at its top, however far down the last one was read", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 640 });
+  const down = () => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const top = () => expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await page.goto(CONSOLE);
+  await page.getByRole("button", { name: "Watch an existing wallet" }).click();
+  await top();
+  await page.getByRole("button", { name: "Recovery phrase" }).click();
+  await page.locator("#connect-phrase").fill(PHRASE);
+  await page.locator("#connect-done").click();
+  await top();
+  await page.locator('input[name="protection"][value="device"]').check({ force: true });
+  await page.locator("#protect-done").click();
+  await expect(page.locator("#shell")).toBeVisible();
+  await top();
+  for (const view of ["treasury", "payments", "settings", "help", "overview"]) {
+    await down();
+    await openView(page, view);
+    await top();
+  }
+});

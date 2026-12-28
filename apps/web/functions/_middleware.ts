@@ -11,20 +11,19 @@ interface Agents {
   markdown: Record<string, string>;
 }
 
-const read = new Map<string, Promise<unknown>>();
+/** Finished files only: the host drops the work of a visitor who leaves, and nobody else may be waiting for it. */
+const read = new Map<string, unknown>();
 
-function file<T>(env: Env, origin: string, name: string): Promise<T | null> {
-  let found = read.get(name);
-  if (!found) {
-    found = env.ASSETS.fetch(new URL(`/${name}`, origin).href)
-      .then((response) => (response.ok && response.headers.get("content-type")?.includes("json") ? response.json() : null))
-      .catch(() => {
-        read.delete(name);
-        return null;
-      });
-    read.set(name, found);
+async function file<T>(env: Env, origin: string, name: string): Promise<T | null> {
+  if (read.has(name)) return read.get(name) as T | null;
+  try {
+    const response = await env.ASSETS.fetch(new URL(`/${name}`, origin).href);
+    const found = response.ok && response.headers.get("content-type")?.includes("json") ? await response.json() : null;
+    if (response.status < 500) read.set(name, found);
+    return found as T | null;
+  } catch {
+    return null;
   }
-  return found as Promise<T | null>;
 }
 
 const markdown = (status: number, body: BodyInit | null, more: Record<string, string> = {}): Response =>

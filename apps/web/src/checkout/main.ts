@@ -355,7 +355,10 @@ async function renderCoins(before: Memory | null): Promise<void> {
     input.addEventListener("change", () => {
       if (input.value === "CARD" && cardApi) selectCard(cardApi);
       else if (input.value === "SWAP" && swap) selectSwap(swap);
-      else selectCoin(input.value as CoinId);
+      else {
+        selectCoin(input.value as CoinId);
+        if (!byId("step-network").hidden) glideTo(byId("step-network"));
+      }
     });
   });
   const mark = (value: string): void => {

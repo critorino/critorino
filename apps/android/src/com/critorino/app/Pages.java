@@ -27,6 +27,11 @@ final class Pages {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setGeolocationEnabled(false);
         settings.setSafeBrowsingEnabled(false);
+        // Android would enlarge the text alone, and the page would not know that it has less room. This is what browsers do.
+        float letters = web.getResources().getConfiguration().fontScale;
+        settings.setTextZoom(100);
+        settings.setDefaultFontSize(Math.round(16 * letters));
+        settings.setDefaultFixedFontSize(Math.round(13 * letters));
     }
 
     static boolean ours(Uri url) {

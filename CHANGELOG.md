@@ -19,6 +19,10 @@ works. Payment links already sent keep working.
   one, and now takes about 3.
 - Pages follow the text size chosen in the browser, up to double, and fit screens of 320 pixels. The keyboard never leaves a
   control hidden behind a floating bar.
+- On Cloudflare, a visitor who left while a page was loading could hold up the ones after them. Fixed.
+- In the console and the apps, every screen starts at its top. They used to keep the place of the screen before.
+- The Android app fits when the phone's letters are set to the largest size.
+- On a small phone, picking a coin at the checkout brings its networks into view.
 - A reply in an open support ticket can be as short as "Yes".
 - The console on your computer refuses a website that points its own name at it. Open it as `http://localhost:3001`, as always.
 - Newer versions of the packages that sign transactions.

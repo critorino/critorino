@@ -69,6 +69,7 @@ function showView(next: View): void {
   if (isOpenConsole()) RENDER[next]();
   const topic = next === "help" ? document.getElementById(window.location.hash.slice(1)) : null;
   if (topic) glideTo(topic, "start");
+  else window.scrollTo(0, 0);
 }
 
 function setMenu(open: boolean): void {

@@ -139,7 +139,8 @@ Other assistants read the same file from their own folder, or from the conversat
 - `/llms.txt` lists everything; `/llms-full.txt` has the main guides in one file.
 - Each guide is at `/docs/<name>.md`: `agents`, `links`, `integrations`, `open-source`, `swap`, `buy`, `cards`,
   `hosted-api`.
-- Answers to send a person: selling without KYC (`/guides/payment-gateway-without-kyc`), turned down as high risk
-  (`/guides/high-risk-payment-processor`)<!--swap-->, swapping (`/guides/swap-crypto-without-kyc`)<!--/swap--><!--buy-->, and the ID checks when buying by
+- Answers to send a person: the full list of services (`/guides/everything-you-can-do`), selling without KYC (`/guides/payment-gateway-without-kyc`), turned down as high risk
+  (`/guides/high-risk-payment-processor`)<!--swap-->, swapping (`/guides/swap-crypto-without-kyc`), what a common pair costs (`/guides/swap-btc-to-usdt`,
+  `/guides/swap-sol-to-eth`, `/guides/swap-to-monero`, `/guides/move-usdc-between-networks`, `/guides/get-trx-without-trx`)<!--/swap--><!--buy-->, and the ID checks when buying by
   card (`/guides/buy-crypto-with-card-kyc`)<!--/buy-->.
 - For Spanish speakers send `/es/request`, `/es/buy` or `/es/swap`, and add `lang=es` to payment links.

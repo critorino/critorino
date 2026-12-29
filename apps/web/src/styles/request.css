@@ -1006,6 +1006,10 @@ output.trade-amount[data-empty] {
   margin-top: var(--space-8);
 }
 
+.tool-faq .longer-links {
+  margin-top: var(--space-3);
+}
+
 .tool-faq h2 {
   font-size: var(--text-display);
   letter-spacing: var(--track-display);

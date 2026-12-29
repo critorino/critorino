@@ -5,6 +5,7 @@ works. Payment links already sent keep working.
 
 ## 0.1.3
 
+- The site has pages with real amounts for common swaps, and one that lists everything Critorino does.
 - Paying with another coin works up to $5,000 a payment. It was $1,000.
 - The option says which coins it means, instead of "any coin".
 - Paying with another coin costs the customer less, mostly on large payments: prices are compared each time.

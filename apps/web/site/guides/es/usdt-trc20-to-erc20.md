@@ -20,7 +20,7 @@ Estimaciones reales de nuestra página de cambios, del 29 de diciembre de 2026:
 | Ether | 0.063435 ETH | 0.317427 ETH |
 | SOL | 1.64796 SOL | 8.25342 SOL |
 
-Los montos ya tienen descontadas todas las comisiones, y de ahí el 1% es de Critorino. Cambian con el mercado. Ese día el cambio más
+Los montos ya tienen descontadas todas las comisiones, también el 1% de Critorino. Cambian con el mercado. Ese día el cambio más
 pequeño era de entre 10 y 23 USDT, según la moneda. Tu billetera además necesita TRX para enviar: unos 6.4 TRX, o unos 13 si la
 dirección a la que envías nunca ha tenido USDT.
 

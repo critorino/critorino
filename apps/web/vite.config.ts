@@ -130,7 +130,7 @@ const DOC_PAGES: DocPage[] = [
 const OWN_DOCS: DocPage[] = [
   { path: "/integrations", source: "docs/es/INTEGRATIONS.md", md: "integrations.es", language: "es", title: "Pagos en cripto en Shopify, WooCommerce o cualquier sitio", description: "Acepta cripto en Shopify, WooCommerce, cualquier sitio o tu propio código: un enlace, un botón, el pago insertado o una API. Sin cuenta ni KYC para ti.", share: "Agrega pagos en cripto a cualquier tienda" },
   { path: "/open-source", source: "docs/es/OPEN-SOURCE.md", md: "open-source.es", language: "es", title: "Pagos en cripto de código abierto, en tu propio servidor", description: "Instala Critorino tú: vigila billeteras, pide pagos, envía fondos, cambia y compra cripto, en tu propio servidor o dispositivo. Licencia MIT.", share: "Critorino en tu propio servidor" },
-  ...(TELEGRAM ? [{ path: "/docs/telegram", source: "docs/es/TELEGRAM.md", md: "telegram.es", language: "es", title: "Bot de Telegram para cobrar, cambiar y comprar cripto", description: "Cobra en cripto en cualquier chat de Telegram, cambia monedas o compra cripto con tarjeta. Sin cuenta ni KYC para quien vende. Al comprar pueden pedirte identificación.", share: "Cobra en cripto dentro de Telegram" }] : []),
+  ...(TELEGRAM ? [{ path: "/docs/telegram", source: "docs/es/TELEGRAM.md", md: "telegram.es", language: "es", title: "Bot de Telegram para cobrar, cambiar y comprar cripto", description: "Cobra en cripto en cualquier chat de Telegram, cambia monedas o compra cripto con tarjeta. Sin cuenta ni KYC para quien vende. Al comprar pueden pedirte una ID.", share: "Cobra en cripto dentro de Telegram" }] : []),
   ...GUIDE_OWN_PAGES,
   { path: "/terms", source: "docs/es/TERMS.md", language: "es", title: "Términos del servicio", description: "Las reglas de los enlaces de pago, las tarjetas, los cambios, la API, las licencias, las tiendas y las apps: qué hacemos, qué no, reembolsos y tus derechos.", share: "Critorino: términos del servicio" },
   { path: "/acceptable-use", source: "docs/es/ACCEPTABLE-USE.md", language: "es", title: "Uso aceptable", description: "Para qué nadie puede usar Critorino, qué se permite con sus permisos, cómo denunciar un enlace o una tienda y qué pasa después.", share: "Critorino: uso aceptable" },
@@ -370,6 +370,8 @@ const siteNav = (current: string): string => `<header class="site-nav glass">
     ${siteMenu(current)}
   </header>`;
 
+const aboutCoins = (page: DocPage): boolean => page.guide?.needs === "CRITORINO_BUY" || page.guide?.needs === "CRITORINO_SWAP";
+
 /* Every page links to every guide: search engines find new pages by following links from ones they know. */
 const FOOT_LINKS: [string, [string, string][]][] = [
   ["Use it", [
@@ -381,7 +383,8 @@ const FOOT_LINKS: [string, [string, string][]][] = [
     ...(TELEGRAM ? ([[`https://t.me/${TELEGRAM}`, "Telegram bot"]] as [string, string][]) : []),
     ["/support", "Support"],
   ]],
-  ["Answers", GUIDE_PAGES.map((page) => [page.path, page.label ?? page.title])],
+  ["Answers", GUIDE_PAGES.filter((page) => !aboutCoins(page)).map((page) => [page.path, page.label ?? page.title])],
+  ["Coins", GUIDE_PAGES.filter(aboutCoins).map((page) => [page.path, page.label ?? page.title])],
   ["Build", [
     ["/integrations", "Integrations"],
     ["/developers", "Payment links"],
@@ -410,7 +413,7 @@ const siteFoot = (): string => `<footer class="site-foot">
         <p class="hint">Non-custodial software. Payments go directly between the customer and the merchant's own wallet.</p>
       </div>
       <nav class="foot-links" aria-label="Footer">
-        ${FOOT_LINKS.map(([name, links]) => `<div class="foot-group"><h2 class="label">${name}</h2><ul>${links.map(([href, text]) => `<li><a href="${href}">${text}</a></li>`).join("")}</ul></div>`).join("\n        ")}
+        ${FOOT_LINKS.filter(([, links]) => links.length).map(([name, links]) => `<div class="foot-group"><h2 class="label">${name}</h2><ul>${links.map(([href, text]) => `<li><a href="${href}">${text}</a></li>`).join("")}</ul></div>`).join("\n        ")}
       </nav>
     </div>
     <div class="foot-mark"><!--WORD--></div>

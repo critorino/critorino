@@ -3169,41 +3169,6 @@ main > .band,
   padding-top: var(--space-5);
 }
 
-.longer-links {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 0 var(--space-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.longer-links a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: var(--target);
-  border-bottom: 1px solid var(--line);
-  color: var(--text);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.longer-links a::after {
-  content: "";
-  flex: none;
-  width: 16px;
-  height: 12px;
-  background: currentColor;
-  mask: var(--arrow-mask);
-  transition: translate var(--motion);
-}
-
-.longer-links a:hover::after {
-  translate: 4px 0;
-}
-
 .doc-rows {
   display: grid;
   margin: 0;

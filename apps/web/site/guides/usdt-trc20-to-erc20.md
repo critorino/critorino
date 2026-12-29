@@ -20,7 +20,7 @@ Real estimates from our swap page on 29 December 2026:
 | Ether | 0.063435 ETH | 0.317427 ETH |
 | SOL | 1.64796 SOL | 8.25342 SOL |
 
-The amounts have every fee taken out, and 1% of it is Critorino's. They change with the market. The smallest swap that day
+The amounts have every fee taken out, Critorino's 1% included. They change with the market. The smallest swap that day
 was between 10 and 23 USDT, depending on the coin. Your wallet also needs TRX to send: about 6.4 TRX, or about 13 if the address you send
 to never held USDT.
 

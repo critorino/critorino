@@ -107,7 +107,7 @@ for (const tool of ["buy", "swap"] as const) {
     await expect(send).toBeDisabled();
     await page.locator(".picker-button").first().click();
     await expect(page.locator(".picker-empty:visible")).toHaveText("Loading…");
-    const below = page.locator(".tool-faq");
+    const below = page.locator(".tool-faq").first();
     const before = (await below.boundingBox())!.y;
     arrive();
     await expect(page.locator(".picker-option:visible").first()).toBeVisible({ timeout: 20_000 });

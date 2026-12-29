@@ -1295,8 +1295,14 @@ a.brand {
 .foot-links {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
   gap: var(--space-5) var(--space-4);
   font-size: var(--text-small);
+}
+
+/* The longest list sits beside two short ones instead of leaving a hole under them. */
+.foot-group:nth-child(2) {
+  grid-row: span 2;
 }
 
 .foot-group {
@@ -1885,4 +1891,39 @@ select.is-dressed {
     right: 0;
     width: auto;
   }
+}
+
+.longer-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 0 var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.longer-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--target);
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.longer-links a::after {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 12px;
+  background: currentColor;
+  mask: var(--arrow-mask);
+  transition: translate var(--motion);
+}
+
+.longer-links a:hover::after {
+  translate: 4px 0;
 }

@@ -29,8 +29,8 @@ export interface Guide {
   checked: string;
   action: readonly [href: string, text: string];
   related: readonly string[];
-  /** Left out where the payments API does not run, because it is about it. */
-  needsApi?: true;
+  /** The service it is about. The guide is left out where that service does not run. */
+  needs?: "CRITORINO_API" | "CRITORINO_BUY" | "CRITORINO_SWAP";
   en: GuideText;
   es: GuideText;
 }
@@ -83,7 +83,7 @@ export const GUIDES: readonly Guide[] = [
     icon: "store",
     checked: "2026-12-22",
     action: REQUEST,
-    related: ["invoice-in-usdc", "fees-and-limits", "card-payments"],
+    related: ["payment-gateway-without-kyc", "invoice-in-usdc", "fees-and-limits"],
     en: {
       label: "Get paid without Stripe",
       summary: "Four ways to charge online from Argentina, Chile, Colombia, Peru or Uruguay, with their fees and countries.",
@@ -141,7 +141,7 @@ export const GUIDES: readonly Guide[] = [
     checked: "2026-12-22",
     action: ["/shop", "Open a practice shop"],
     related: ["ai-app-builders", "card-payments"],
-    needsApi: true,
+    needs: "CRITORINO_API",
     en: {
       label: "Subscriptions and credits in your app",
       summary: "Sell a monthly plan or a pack of credits from an app built with AI, with no server and no secret key.",
@@ -217,8 +217,8 @@ export const GUIDES: readonly Guide[] = [
     icon: "store",
     checked: "2026-12-24",
     action: ["/download#woocommerce", "Get the plugin"],
-    related: ["woocommerce-card-payments", "accept-usdt", "fees-and-limits"],
-    needsApi: true,
+    related: ["woocommerce-card-payments", "high-risk-payment-processor", "accept-usdt"],
+    needs: "CRITORINO_API",
     en: {
       label: "Crypto on WooCommerce",
       summary: "A free plugin that sends each payment to your own wallet and moves the order by itself. Setup, limits and refunds.",
@@ -238,7 +238,7 @@ export const GUIDES: readonly Guide[] = [
     checked: "2026-12-27",
     action: ["/download#woocommerce", "Get the plugin"],
     related: ["woocommerce-crypto-payments", "card-payments", "is-critorino-safe"],
-    needsApi: true,
+    needs: "CRITORINO_API",
     en: {
       label: "Cards on WooCommerce, paid out in USDC",
       summary: "What a $100 order costs next to WooPayments, when it is worth it, the setup and what to tell customers.",
@@ -257,7 +257,7 @@ export const GUIDES: readonly Guide[] = [
     icon: "shield",
     checked: "2026-12-27",
     action: FIRST_LINK,
-    related: ["fees-and-limits", "card-payments", "self-hosted-crypto-payments"],
+    related: ["fees-and-limits", "payment-gateway-without-kyc", "self-hosted-crypto-payments"],
     en: {
       label: "Is Critorino safe?",
       summary: "Who touches the money, five checks you can do yourself, and what nobody has audited yet.",
@@ -269,6 +269,104 @@ export const GUIDES: readonly Guide[] = [
       summary: "Quién toca el dinero, cinco cosas que puedes revisar tú y qué no ha auditado nadie todavía.",
       title: "¿Es seguro Critorino? Cómo revisarlo tú mismo",
       description: "Quién toca el dinero en cada tipo de pago, cinco cosas que puedes revisar en diez minutos, qué no te pedimos nunca y qué no ha auditado nadie todavía.",
+    },
+  },
+  {
+    slug: "payment-gateway-without-kyc",
+    icon: "shield",
+    checked: "2026-12-29",
+    action: FIRST_LINK,
+    related: ["high-risk-payment-processor", "card-payments", "woocommerce-card-payments"],
+    en: {
+      label: "A payment gateway without KYC",
+      summary: "Who shows ID and who doesn't, from cards to crypto in your wallet, and what it costs.",
+      title: "Payment gateway without KYC for the seller: cards and crypto",
+      description: "Take crypto and cards with no ID, company or account of your own. Card customers may be verified by the card provider. Steps, a $100 example and the limits.",
+    },
+    es: {
+      label: "Una pasarela de pago sin KYC",
+      summary: "Quién muestra su identificación y quién no, de la tarjeta a cripto en tu billetera, y cuánto cuesta.",
+      title: "Pasarela de pago sin KYC para quien vende: tarjetas y cripto",
+      description: "Recibe cripto y tarjetas sin identificarte, sin empresa y sin cuenta. A quien paga con tarjeta puede verificarlo el proveedor. Pasos, costos y límites.",
+    },
+  },
+  {
+    slug: "high-risk-payment-processor",
+    icon: "move",
+    checked: "2026-12-29",
+    action: FIRST_LINK,
+    related: ["payment-gateway-without-kyc", "woocommerce-crypto-payments", "fees-and-limits"],
+    en: {
+      label: "Turned down as high risk",
+      summary: "What a high-risk account holds back, what crypto to your own wallet changes, and what it can't do.",
+      title: "High-risk payment processor alternative: crypto to your wallet",
+      description: "No application and no reserve: take crypto to your own wallet when card companies turn you down. A side-by-side comparison, what cards allow and the rules.",
+    },
+    es: {
+      label: "Te rechazaron por alto riesgo",
+      summary: "Qué retiene una cuenta de alto riesgo, qué cambia con cripto en tu propia billetera y qué no puede hacer.",
+      title: "Pasarela de pago de alto riesgo: la alternativa en cripto",
+      description: "Sin solicitud y sin retenciones: cobra en cripto en tu propia billetera si te rechazan las empresas de tarjetas. Comparación, qué pasa con las tarjetas y reglas.",
+    },
+  },
+  {
+    slug: "swap-crypto-without-kyc",
+    icon: "exchange",
+    checked: "2026-12-29",
+    action: ["/swap", "Swap coins"],
+    related: ["usdt-trc20-to-erc20", "buy-crypto-with-card-kyc", "is-critorino-safe"],
+    needs: "CRITORINO_SWAP",
+    en: {
+      label: "Swap crypto without KYC",
+      summary: "How a swap with no account works, when somebody can still ask for ID, and what arrives.",
+      title: "Crypto swap without KYC: how it works and when ID is asked",
+      description: "Swap Bitcoin, Monero, USDT and about 3,000 coins with no account. When a flagged swap can be asked for ID, real amounts, and what others can see.",
+    },
+    es: {
+      label: "Cambiar cripto sin KYC",
+      summary: "Cómo funciona un cambio sin cuenta, cuándo te pueden pedir identificación y cuánto llega.",
+      title: "Cambiar cripto sin KYC: cómo funciona y cuándo piden ID",
+      description: "Cambia Bitcoin, Monero, USDT y unas 3,000 monedas sin cuenta. Cuándo pueden pedirte identificación, cuánto llega de verdad y qué pueden ver los demás.",
+    },
+  },
+  {
+    slug: "usdt-trc20-to-erc20",
+    icon: "move",
+    checked: "2026-12-29",
+    action: ["/swap#from=usdt:trx&to=usdt:eth&amount=100", "Swap USDT"],
+    related: ["swap-crypto-without-kyc", "accept-usdt"],
+    needs: "CRITORINO_SWAP",
+    en: {
+      label: "USDT from TRC-20 to ERC-20",
+      summary: "What 100 and 500 USDT on TRON become on eight other networks and coins, step by step.",
+      title: "USDT TRC-20 to ERC-20, BEP-20 or Solana: what arrives",
+      description: "Move USDT from TRON to Ethereum, BNB Smart Chain, Solana or Polygon with no account. What 100 and 500 USDT become, the steps and a cheaper way.",
+    },
+    es: {
+      label: "USDT de TRC-20 a ERC-20",
+      summary: "En qué se convierten 100 y 500 USDT de TRON en ocho redes y monedas, paso a paso.",
+      title: "Pasar USDT de TRC-20 a ERC-20, BEP-20 o Solana",
+      description: "Pasa USDT de TRON a Ethereum, BNB Smart Chain, Solana o Polygon sin cuenta. Cuánto llega de 100 y 500 USDT, los pasos y una forma más barata.",
+    },
+  },
+  {
+    slug: "buy-crypto-with-card-kyc",
+    icon: "card",
+    checked: "2026-12-29",
+    action: ["/buy", "Buy with a card"],
+    related: ["swap-crypto-without-kyc", "is-critorino-safe"],
+    needs: "CRITORINO_BUY",
+    en: {
+      label: "Buy crypto by card: the ID checks",
+      summary: "What the card provider can ask you for, what $100 and $300 become, and ways that need no card.",
+      title: "Buy crypto with a card without KYC? What they can ask you",
+      description: "A licensed provider takes the card and may ask for ID. What it can ask for, what $100 and $300 become in USDT or BTC, and ways that need no card.",
+    },
+    es: {
+      label: "Comprar cripto con tarjeta y el KYC",
+      summary: "Qué puede pedirte el proveedor de tarjetas, cuánto llega de $100 y $300, y formas sin tarjeta.",
+      title: "¿Comprar cripto con tarjeta sin KYC? Qué te pueden pedir",
+      description: "El pago lo recibe un proveedor con licencia, que puede pedirte identificación. Qué puede pedir, cuánto llega de $100 y $300 en USDT o BTC, y formas sin tarjeta.",
     },
   },
   {
@@ -294,7 +392,7 @@ export const GUIDES: readonly Guide[] = [
 
 const pathOf = (guide: Guide): string => `${FOLDER}/${guide.slug}`;
 
-const OFFERED = GUIDES.filter((guide) => !guide.needsApi || process.env["CRITORINO_API"] === "on");
+const OFFERED = GUIDES.filter((guide) => !guide.needs || process.env[guide.needs] === "on");
 
 export const GUIDE_PAGES: readonly DocPage[] = OFFERED.map((guide) => ({
   path: pathOf(guide), source: `apps/web/site/guides/${guide.slug}.md`, md: guide.slug, label: guide.en.label, summary: guide.en.summary, title: guide.en.title, description: guide.en.description, share: guide.en.title, guide,

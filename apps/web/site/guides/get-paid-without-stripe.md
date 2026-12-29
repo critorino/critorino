@@ -10,7 +10,7 @@ Colombia, Peru or Uruguay you still have four ways to charge online. This page c
 | A merchant of record: Polar, Creem or Dodo Payments | Software, downloads and subscriptions sold abroad | From 3.9% + 40¢ a sale | It depends. Dodo asks for a government ID |
 | A payment company in your country, such as Mercado Pago | Customers in your own country, in your own currency | Set in each country | The documents your country asks for |
 | A company in the United States, with Stripe | A business that already sells a lot abroad | Setting it up, plus an accountant every year | Company papers |
-| Payments to your own crypto wallet | Clients anywhere, one-off sales, work a processor turned down | 0% for crypto. For cards, 6% plus the provider's 2% to 5% | Nothing |
+| Payments to your own crypto wallet | Clients anywhere, one-off sales, work a processor turned down | 0% for crypto. For cards, 6% plus the provider's 3.5% to 7% | Nothing |
 
 ## A merchant of record
 

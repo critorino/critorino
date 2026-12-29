@@ -30,7 +30,7 @@ You can take cards too. The customer pays by card and you receive USDC at your o
 * **Crypto, in a coin you accept:** no Critorino fee. Your customer pays their network's fee.
 * **Crypto, in another coin:** nothing for you. The customer pays the conversion, inside the amount they see.
 * **Cards, only if you turn them on:** 6% of each payment, paid by you or by the customer, as you choose. The card provider adds
-  its own fee, usually 2% to 5%, or takes it out of what you receive. A card payment starts at 6 dollars.
+  its own fee, usually 3.5% to 7%, or takes it out of what you receive. A card payment starts at 6 dollars.
 * **The plugin:** free, with nothing locked.
 
 All fees, with examples: [critorino.com/guides/fees-and-limits](https://critorino.com/guides/fees-and-limits).

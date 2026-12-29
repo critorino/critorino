@@ -275,8 +275,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
       "Total con tarjeta",
     "Card, or Apple Pay, Google Pay or PayPal where available":
       "Tarjeta, o Apple Pay, Google Pay o PayPal donde estén disponibles",
-    "The card provider shows its own fee, usually 2% to 5%, before you pay. With some it is already inside this total.":
-      "El proveedor de tarjetas muestra su comisión, normalmente del 2 % al 5 %, antes de que pagues. Con algunos ya está incluida en este total.",
+    "The card provider shows its own fee, usually 3.5% to 7%, before you pay. With some it is already inside this total.":
+      "El proveedor de tarjetas muestra su comisión, normalmente del 3,5 % al 7 %, antes de que pagues. Con algunos ya está incluida en este total.",
     "The card provider may ask you to verify your identity before paying: a photo ID or passport, sometimes a selfie, proof of address, or a national ID or tax number, and may check that your name and billing address match the card. The seller never sees these documents.":
       "El proveedor de tarjetas puede pedirle que verifique su identidad antes de pagar: un documento con foto o pasaporte, a veces una selfie, un comprobante de domicilio o un número de identificación o fiscal, y puede revisar que su nombre y dirección de facturación coincidan con la tarjeta. El vendedor nunca ve estos documentos.",
     "Your email":

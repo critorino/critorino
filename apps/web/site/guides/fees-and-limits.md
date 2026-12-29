@@ -9,7 +9,7 @@ provider's own fee. This page has what each kind of payment costs, and every lim
 |---|---|---|
 | In the coin you asked for | Nothing | Their network's fee |
 | With another coin they hold | Nothing | The conversion's cost, already inside the amount they see |
-| By card, and you cover the fee | 6% today, and always between 5% and 10% | The card provider's own fee, usually 2% to 5% |
+| By card, and you cover the fee | 6% today, and always between 5% and 10% | The card provider's own fee, usually 3.5% to 7% |
 | By card, and they cover the fee | Nothing | The service fee, added to the total, and the card provider's fee |
 
 Before the customer leaves for the card provider's page, the checkout shows the card total, and the service fee if they

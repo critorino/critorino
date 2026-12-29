@@ -17,7 +17,7 @@ pedirle una identificación.
 
 | | WooPayments, tienda en Estados Unidos | Tarjeta con Critorino |
 |---|---|---|
-| A tu cliente le cobran | $100.00 | $100.00, más el 2% a 5% del proveedor |
+| A tu cliente le cobran | $100.00 | $100.00, más el 3.5% a 7% del proveedor |
 | Recibes | $96.80 | $94.00 |
 | Llega | A tu cuenta bancaria | Como USDC, a tu billetera |
 | Si el cliente disputa el pago | Te retiran los $100.00 y una comisión de $15.00 mientras se decide | No te retiran nada |

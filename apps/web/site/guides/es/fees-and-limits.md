@@ -9,7 +9,7 @@ del 6%, más la del proveedor de tarjetas. En esta página está lo que cuesta c
 |---|---|---|
 | Con la moneda que pediste | Nada | La comisión de su red |
 | Con otra moneda que ya tiene | Nada | El costo de la conversión, incluido en el monto que ve |
-| Con tarjeta, y tú cubres la comisión | 6% hoy, y siempre entre 5% y 10% | La comisión del proveedor de tarjetas, normalmente del 2% al 5% |
+| Con tarjeta, y tú cubres la comisión | 6% hoy, y siempre entre 5% y 10% | La comisión del proveedor de tarjetas, normalmente del 3.5% al 7% |
 | Con tarjeta, y tu cliente la cubre | Nada | La comisión de servicio, sumada al total, y la del proveedor de tarjetas |
 
 Antes de que el cliente pase a la página del proveedor, la página de pago muestra el total con tarjeta, y la comisión de

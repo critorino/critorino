@@ -9,7 +9,7 @@ dirección de Polygon. Tú no abres cuenta ni muestras identificación. Tu clien
    verificación de identidad.
 2. **Pasa a la página del proveedor de tarjetas.** Lleva el nombre del proveedor y pide un correo para el recibo.
 3. **El proveedor puede verificar quién es.** Eso ocurre antes de que se mueva el dinero.
-4. **Paga.** El proveedor muestra antes su comisión, normalmente del 2% al 5%. Algunos la suman al total y otros la
+4. **Paga.** El proveedor muestra antes su comisión, normalmente del 3.5% al 7%. Algunos la suman al total y otros la
    descuentan de él.
 5. **El USDC llega a tu dirección.** La comisión de servicio se descuenta en el camino, así que nadie te cobra después.
 

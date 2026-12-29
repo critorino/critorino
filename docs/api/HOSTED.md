@@ -29,7 +29,7 @@ No monthly fee, no setup fee and no charge for a key. This is every fee there is
 |---|---|---|---|
 | Crypto payment, in a coin you accept | **0%** | Nobody | The customer's own network fee |
 | Crypto payment, in [another coin](#create-a-payment) | **0.5% to 1%** of the payment | The customer, inside the amount they see | The exchange's cost, inside the same amount. You receive your full price |
-| Card payment | **6%** of the card total, card processing included. It is always between 5% and 10% | You with `"card": "seller"`, the customer with `"card": "customer"` | The card provider's own fee, usually 2% to 5%. Some providers add it to what the customer pays, others take it out, and then less reaches you |
+| Card payment | **6%** of the card total, card processing included. It is always between 5% and 10% | You with `"card": "seller"`, the customer with `"card": "customer"` | The card provider's own fee, usually 3.5% to 7%. Some providers add it to what the customer pays, others take it out, and then less reaches you |
 | Your user buys crypto with a card | **2%**, taken after the card provider's fee | The buyer, inside the estimate | The card provider's, the exchange's and the network's fees, inside the estimate |
 | Your user swaps coins | **1%** of the amount swapped | Your user, inside the estimate | The exchange's and the network's fees, inside the estimate |
 | Products, subscriptions, credits | **0%** | Nobody | Only the fee of the way your customer pays, from the rows above |

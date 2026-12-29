@@ -153,7 +153,7 @@ with crypto as before.
   Polygon address. Nobody holds the money in between.
 - **Fees.** One service fee, between 5% and 10% and currently 6%, covers card processing and
   Critorino. The payment itself splits it off, so nobody invoices you. The card provider has its
-  own fee, usually 2% to 5%, shown on its page before the customer pays. Some add it to the total and
+  own fee, usually 3.5% to 7%, shown on its page before the customer pays. Some add it to the total and
   others take it out, and then that much less reaches you. The checkout shows the
   card total and who covers the fee before the customer leaves, with the percentage when it is the
   customer. The card service's quote returns the exact figure (`docs/api/CARDS.md`).

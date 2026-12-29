@@ -29,7 +29,7 @@ Managed Payments costs 3.5% on top of Stripe's own card fee. Stores that move fr
 | On Lemon Squeezy | With us |
 |---|---|
 | A checkout link or a buy button | Yes: a link, a button, or the checkout inside your page |
-| One-off card payments | Yes, for one service fee, 6% today, plus the card provider's 2% to 5%. The customer may be asked for ID |
+| One-off card payments | Yes, for one service fee, 6% today, plus the card provider's 3.5% to 7%. The customer may be asked for ID |
 | Crypto | Yes, with no Critorino fee |
 | Items, discounts and shipping | Yes, as lines of the order |
 | Subscriptions and renewals | No |

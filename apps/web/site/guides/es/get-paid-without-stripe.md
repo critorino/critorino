@@ -10,7 +10,7 @@ Colombia, Perú o Uruguay todavía tienes cuatro formas de cobrar en línea. Est
 | Un vendedor registrado (merchant of record): Polar, Creem o Dodo Payments | Software, descargas y suscripciones que vendes al exterior | Desde 3.9% + 40¢ por venta | Depende. Dodo pide un documento de identidad oficial |
 | Una empresa de pagos de tu país, como Mercado Pago | Clientes de tu propio país, en tu moneda | Se fija en cada país | Los documentos que pida tu país |
 | Una empresa en Estados Unidos, con Stripe | Un negocio que ya vende mucho al exterior | Crearla, más un contador cada año | Papeles de la empresa |
-| Pagos a tu propia billetera de cripto | Clientes de cualquier país, ventas sueltas, trabajos que un procesador rechazó | 0% en cripto. Con tarjeta, 6% más el 2% a 5% del proveedor | Nada |
+| Pagos a tu propia billetera de cripto | Clientes de cualquier país, ventas sueltas, trabajos que un procesador rechazó | 0% en cripto. Con tarjeta, 6% más el 3.5% a 7% del proveedor | Nada |
 
 ## Un vendedor registrado
 

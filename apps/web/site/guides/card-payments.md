@@ -8,7 +8,7 @@ Polygon address. You open no account and show no ID. Your customer may have to.
 1. **They pick Card at your checkout.** The page shows the card total, who covers the service fee and a note about ID checks.
 2. **They go to the card provider's page.** It carries the provider's own name, and it asks for an email for the receipt.
 3. **The provider may check who they are.** This happens before any money moves.
-4. **They pay.** The provider shows its own fee first, usually 2% to 5%. Some add it to the total, and others take it out of it.
+4. **They pay.** The provider shows its own fee first, usually 3.5% to 7%. Some add it to the total, and others take it out of it.
 5. **USDC arrives at your address.** The service fee is split off on the way, so nobody sends you a bill.
 
 The checkout then shows "Payment received". On a $100 order you receive $94.00 if you cover the service fee. If your

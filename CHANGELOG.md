@@ -26,6 +26,8 @@ works. Payment links already sent keep working.
 - The Android and Windows apps announce a payment that arrived while they were not looking, as long as the request had been
   watched before. A payment made in parts is announced once per part.
 - The card provider's own fee is described as 3.5-7%, which is what we measured. The pages said 2-5%.
+- Five new guides: getting paid without KYC, being turned down as high risk, swapping without KYC, moving USDT between networks, and
+  the ID checks when buying with a card.
 - On a small phone, picking a coin at the checkout brings its networks into view.
 - A reply in an open support ticket can be as short as "Yes".
 - The console on your computer refuses a website that points its own name at it. Open it as `http://localhost:3001`, as always.

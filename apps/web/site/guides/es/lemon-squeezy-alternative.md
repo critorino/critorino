@@ -31,7 +31,7 @@ afiliados.
 | En Lemon Squeezy | Con nosotros |
 |---|---|
 | Un enlace de pago o un botón de compra | Sí: un enlace, un botón o el pago dentro de tu página |
-| Pagos sueltos con tarjeta | Sí, por una comisión de servicio, hoy del 6%, más el 2% a 5% del proveedor de tarjetas. Al cliente le pueden pedir identificación |
+| Pagos sueltos con tarjeta | Sí, por una comisión de servicio, hoy del 6%, más el 3.5% a 7% del proveedor de tarjetas. Al cliente le pueden pedir identificación |
 | Cripto | Sí, sin comisión de Critorino |
 | Artículos, descuentos y envío | Sí, como líneas del pedido |
 | Suscripciones y renovaciones | No |

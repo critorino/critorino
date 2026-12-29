@@ -17,7 +17,7 @@ show theirs.
 
 | | WooPayments, shop in the United States | Card through Critorino |
 |---|---|---|
-| Your customer is charged | $100.00 | $100.00, plus the provider's 2% to 5% |
+| Your customer is charged | $100.00 | $100.00, plus the provider's 3.5% to 7% |
 | You receive | $96.80 | $94.00 |
 | It arrives | In your bank account | As USDC, in your wallet |
 | If the customer disputes the payment | The $100.00 and a $15.00 fee are taken from your account while it is decided | Nothing is taken from you |

@@ -30,9 +30,9 @@ tell them to move their funds to a new wallet.
 | The checkout inside their page | An `<iframe>` with the link |
 | To charge inside an app with no server | A product from the [payments API](./HOSTED.md): its public id sells it, and a pass opens it. No key in the app |
 | Subscriptions, or credits that get used up | The same, with `kind` set to `subscription` or `credits` |
-| To be told when a payment lands | The [payments API](./HOSTED.md) with a webhook<!--noapi-->, once it is open to the public<!--/noapi--> |
-<!--api-->| Buttons instead of code | [Their shop](/shop): products, customers and practice payments |
-<!--/api-->| Their users to buy crypto or swap | Link to or embed `/buy` and `/swap` ([BUY](./BUY.md), [SWAP](./SWAP.md)) |
+| To be told when a payment lands | The [payments API](./HOSTED.md) with a webhook<!--noapi , once it is open to the public--> |<!--api-->
+| Buttons instead of code | [Their shop](/shop): products, customers and practice payments |<!--/api-->
+| Their users to buy crypto or swap | Link to or embed `/buy` and `/swap` ([BUY](./BUY.md), [SWAP](./SWAP.md)) |
 | To run all of it themselves | The [open-source version](/open-source) |
 
 ```ts

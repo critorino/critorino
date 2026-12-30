@@ -23,8 +23,8 @@ cuenta.
 - **Monedas:** BTC, ETH, BNB, SOL, USDC, USDT y XMR. Tus clientes también pueden pagar con otras, y tú recibes USDT.
 - **Tarjetas:** son una opción del mismo enlace, por una comisión de servicio. El proveedor de tarjetas puede pedirle
   identificación a tu cliente.
-- **Los reembolsos** son pagos que envías de vuelta, igual que antes.
-<!--api-->- **Webhooks:** la [API de pagos](/api) llama a tu servidor cuando llega el dinero. Una clave no necesita cuenta.
+- **Los reembolsos** son pagos que envías de vuelta, igual que antes.<!--api-->
+- **Webhooks:** la [API de pagos](/api) llama a tu servidor cuando llega el dinero. Una clave no necesita cuenta.
 <!--/api-->
 ## Múdate en tres pasos
 

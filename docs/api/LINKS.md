@@ -32,7 +32,7 @@ Easiest first. None of them needs an account.
 | Your AI assistant | One sentence | Anyone building with an assistant | Tell it: "Read <checkout host>/llms-full.txt and add Critorino payment links to my checkout" |
 | Your own code | A few lines, no key | Custom apps, SaaS, agents | Build the URL in any language (see "Building links in code") and confirm on chain |
 | Hosted API and webhooks | A key, no account | Apps that want a callback, cards, card purchases or swaps | See the [payments API](./HOSTED.md) |
-| Store plugin | Install | WooCommerce, with the payments API | <!--api-->Available ([steps](/integrations#4-store-platforms))<!--/api--><!--noapi-->Built, opens with the API<!--/noapi--> |
+| Store plugin | Install | WooCommerce, with the payments API | <!--api-->Available ([steps](/integrations#4-store-platforms))<!--/api--><!--noapi Built, opens with the API--> |
 
 The pay button is an ordinary link with inline styles:
 

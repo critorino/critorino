@@ -11,7 +11,7 @@ el dinero siempre va directo a tu billetera.
 | 1. Un enlace | Sin código, 2 minutos | Una página de pago para un cobro, enviada por chat, correo o código QR |
 | 2. Un botón o el pago insertado | Pega HTML, 5-10 minutos | Un botón de pago en tu sitio, o el pago dentro de tu página |
 | 3. Pagar y volver a tu sitio | Un campo más | El cliente vuelve a tu página de agradecimiento después de pagar |
-| 4. Tu plataforma de tienda | 15-30 minutos | Shopify y otras con su propio método de pago manual<!--api-->, y un plugin para WooCommerce<!--/api--><!--noapi-->, también WooCommerce<!--/noapi--> |
+| 4. Tu plataforma de tienda | 15-30 minutos | Shopify y otras con su propio método de pago manual<!--api-->, y un plugin para WooCommerce<!--/api--><!--noapi , también WooCommerce--> |
 | 5. Tu propio código | Pocas líneas, sin clave | Enlaces creados por pedido en tu servidor, pago confirmado en la blockchain |
 | 6. API y webhooks | Una clave, sin cuenta | Pagos en cripto y con tarjeta con aviso a tu servidor, compras con tarjeta y cambios |
 | 7. Tu asistente o agente de IA | Una frase | Cualquiera de los anteriores, escrito para ti |
@@ -106,9 +106,9 @@ moneda que eligió cada cliente. Si tu tienda vende en otra moneda, pon tú el m
 dólares o fija el precio en una criptomoneda con `currency=USDC`, y muestra tu moneda con `local=`
 (por ejemplo `local=45.00 EUR`), que la página de pago enseña junto al precio en dólares.
 
-### WooCommerce
+### WooCommerce<!--api-->
 
-<!--api-->**Con el plugin.** Los pedidos pasan solos a "procesando" cuando el pago se confirma.
+**Con el plugin.** Los pedidos pasan solos a "procesando" cuando el pago se confirma.
 
 1. Descarga `critorino-woocommerce-<version>.zip` de las versiones publicadas en el repositorio público, y agrégalo en **Plugins,
    Añadir plugin, Subir**.
@@ -120,9 +120,9 @@ dólares o fija el precio en una criptomoneda con `currency=USDC`, y muestra tu 
 El cliente elige la moneda en la página de pago. Un pago incompleto o tarde deja el pedido en espera con una nota, y
 tú decides. El plugin le envía al servicio el número y el total del pedido, nunca quién es tu cliente.
 
-**Sin el plugin**, y sin el servicio:
+**Sin el plugin**, y sin el servicio:<!--/api-->
 
-<!--/api-->1. **WooCommerce, Ajustes, Pagos, Pagos por cheque.** Actívalo, cambia el título a `Cripto` y pon como
+1. **WooCommerce, Ajustes, Pagos, Pagos por cheque.** Actívalo, cambia el título a `Cripto` y pon como
    descripción "Recibirás un enlace de pago en la página siguiente."
 2. Agrega esto al `functions.php` de tu tema o a un plugin de fragmentos de código. Muestra un botón de
    pago en la página de pedido recibido para ese método:

@@ -34,6 +34,7 @@ works. Payment links already sent keep working.
 - The console on your computer refuses a website that points its own name at it. Open it as `http://localhost:3001`, as always.
 - Newer versions of the packages that sign transactions.
 - A starter store in Next.js, in `examples/nextjs-store`.
+- The guides read the same on GitHub as on the site. One said there that the payments API was still in development; it is open.
 
 ## 0.1.2
 

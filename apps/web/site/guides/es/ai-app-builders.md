@@ -29,10 +29,10 @@ Dos clientes que pagan a la misma dirección al mismo tiempo no se pueden distin
 opciones:
 
 - **Varias direcciones**, una por cada pedido abierto. La mayoría de las billeteras pueden crear más.
-- **Solana**, donde cada enlace lleva su propia referencia, así que basta una dirección.
-<!--api-->- **La API de pagos**, que reparte tus direcciones y le avisa a tu servidor quién pagó.<!--/api-->
+- **Solana**, donde cada enlace lleva su propia referencia, así que basta una dirección.<!--api-->
+- **La API de pagos**, que reparte tus direcciones y le avisa a tu servidor quién pagó.<!--/api--><!--api-->
 
-<!--api-->## Suscripciones, créditos y descargas
+## Suscripciones, créditos y descargas
 
 Para cobrar por mes o vender paquetes de créditos, crea un producto en [tu tienda](/shop). Te da un texto como el de
 arriba, ya completo, y tu app no necesita servidor ni clave secreta.
@@ -93,9 +93,9 @@ Esta conexión es para construir. Tu app terminada llama a la API por su cuenta,
 nunca en la página.
 
 Con una clave, un asistente puede crear, leer y cancelar pedidos de pago, y preparar compras y cambios para que los pague
-una persona. No puede mover tu dinero, porque la clave no da acceso a tu billetera.
+una persona. No puede mover tu dinero, porque la clave no da acceso a tu billetera.<!--/api-->
 
-<!--/api-->## Antes de publicar
+## Antes de publicar
 
 1. Abre un enlace tú y revisa la dirección, letra por letra.
 2. Paga un monto pequeño y mira que llegue a tu billetera.

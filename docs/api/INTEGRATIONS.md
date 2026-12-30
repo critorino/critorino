@@ -11,7 +11,7 @@ the money always goes straight to your own wallet.
 | 1. A link | No code, 2 minutes | A checkout page for one payment, sent by chat, email or QR code |
 | 2. A button or embedded checkout | Paste HTML, 5-10 minutes | A pay button on your site, or the checkout inside your page |
 | 3. Checkout, then back to your site | One extra field | The customer returns to your thank-you page after paying |
-| 4. Your store platform | 15-30 minutes | Shopify and others with their own manual payment method<!--api-->, and a plugin for WooCommerce<!--/api--><!--noapi-->, WooCommerce too<!--/noapi--> |
+| 4. Your store platform | 15-30 minutes | Shopify and others with their own manual payment method<!--api-->, and a plugin for WooCommerce<!--/api--><!--noapi , WooCommerce too--> |
 | 5. Your own code | A few lines, no key | Links built per order on your server, payment confirmed from the blockchain |
 | 6. Hosted API and webhooks | A key, no account | Crypto and card payments with a callback, card purchases and swaps |
 | 7. Your AI assistant or agent | One sentence | Any of the above, written for you |
@@ -101,9 +101,9 @@ each customer chose. If your store sells in another currency, add the converted 
 amount yourself or price the link in a coin with `currency=USDC`, and show your own currency with
 `local=` (for example `local=45.00 EUR`), which the checkout displays next to the dollar price.
 
-### WooCommerce
+### WooCommerce<!--api-->
 
-<!--api-->**With the plugin.** Orders change to "processing" by themselves when the payment is confirmed.
+**With the plugin.** Orders change to "processing" by themselves when the payment is confirmed.
 
 1. Download `critorino-woocommerce-<version>.zip` from the releases of the public repository, and add it in **Plugins, Add
    plugin, Upload**.
@@ -115,9 +115,9 @@ amount yourself or price the link in a coin with `currency=USDC`, and show your 
 The customer picks the coin on the payment page. A payment that is short or late puts the order on hold with a note, and
 you decide. The plugin sends the service the order's number and total, never who your customer is.
 
-**Without the plugin**, and without the service:
+**Without the plugin**, and without the service:<!--/api-->
 
-<!--/api-->1. **WooCommerce, Settings, Payments, Check payments.** Enable it, rename the title to `Crypto`, and
+1. **WooCommerce, Settings, Payments, Check payments.** Enable it, rename the title to `Crypto`, and
    set the description to "You'll get a payment link on the next page."
 2. Add this to your theme's `functions.php` or a code-snippets plugin. It prints a pay button on the
    order-received page for that method:

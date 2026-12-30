@@ -52,6 +52,15 @@ test("every text a translated page shows from its script has a translation, and 
   assert.deepEqual(Object.keys(SHOP).filter((text) => !shop.source.includes(JSON.stringify(text))), []);
 });
 
+test("the guides read the same on GitHub: no text starts right after a marker, and nothing says that the API is closed", () => {
+  for (const name of globSync(["README.md", "docs/**/*.md", "apps/web/site/guides/**/*.md"], { cwd: ROOT })) {
+    const shown = read(name);
+    assert.doesNotMatch(shown, /^<!--\/?[a-z]+-->(?!<!--|$)/m, name);
+    assert.doesNotMatch(shown, /<!--noapi-->/, name);
+    assert.doesNotMatch(shown.replace(/<!--[\s\S]*?-->/g, ""), /in development|not open to the public|en desarrollo/i, name);
+  }
+});
+
 test("a translated document has the sections, code, links and figures of its English", () => {
   const documents: Record<string, string> = { INTEGRATIONS: "docs/api/INTEGRATIONS.md", "OPEN-SOURCE": "docs/OPEN-SOURCE.md", TELEGRAM: "docs/TELEGRAM.md", TERMS: "docs/legal/TERMS.md", "ACCEPTABLE-USE": "docs/legal/ACCEPTABLE-USE.md", PRIVACY: "docs/legal/PRIVACY.md", "DATA-PROCESSING": "docs/legal/DATA-PROCESSING.md" };
   for (const { code } of LANGUAGES) {

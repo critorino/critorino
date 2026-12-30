@@ -13,12 +13,12 @@ del 6%, más la del proveedor de tarjetas. En esta página está lo que cuesta c
 | Con tarjeta, y tu cliente la cubre | Nada | La comisión de servicio, sumada al total, y la del proveedor de tarjetas |
 
 Antes de que el cliente pase a la página del proveedor, la página de pago muestra el total con tarjeta, y la comisión de
-servicio si la cubre él. Allí el proveedor muestra la suya, antes de cobrar.
+servicio si la cubre él. Allí el proveedor muestra la suya, antes de cobrar.<!--exchange-->
 
-<!--exchange-->Quien compra cripto con tarjeta o cambia monedas para sí mismo ve un solo monto: lo que le llega, con todas las
-comisiones ya descontadas. En Detalles está cada una, también la de Critorino, antes de empezar.
+Quien compra cripto con tarjeta o cambia monedas para sí mismo ve un solo monto: lo que le llega, con todas las
+comisiones ya descontadas. En Detalles está cada una, también la de Critorino, antes de empezar.<!--/exchange-->
 
-<!--/exchange-->Critorino gana con las tarjetas, las conversiones, las compras con tarjeta y los cambios. No gana nada con un pago
+Critorino gana con las tarjetas, las conversiones, las compras con tarjeta y los cambios. No gana nada con un pago
 directo en cripto.
 
 ## Una venta de US$100
@@ -51,9 +51,10 @@ menos, y en ventas pequeñas un dólar o más de menos ([lo que vimos](/guides/c
 | Con otra moneda | Depende de la moneda, y se muestra antes de enviar | US$5,000 |
 | Pago con tarjeta | De US$2 a US$20 o más, según el país del cliente | US$10,000 |
 
-<!--buy-->Comprar cripto con tarjeta empieza en unos 10 y llega a unos 15,000 en la moneda del comprador.
-<!--/buy--><!--swap-->Los límites para cambiar monedas dependen de cada par y aparecen junto a la tasa.
-<!--/swap--><!--exchange-->El servicio de cambio decide qué países acepta.<!--/exchange-->
+<!--buy-->
+Comprar cripto con tarjeta empieza en unos 10 y llega a unos 15,000 en la moneda del comprador.<!--/buy--><!--swap-->
+Los límites para cambiar monedas dependen de cada par y aparecen junto a la tasa.<!--/swap--><!--exchange-->
+El servicio de cambio decide qué países acepta.<!--/exchange-->
 
 ## Enlaces de pago
 
@@ -61,24 +62,24 @@ menos, y en ventas pequeñas un dólar o más de menos ([lo que vimos](/guides/c
 - Un precio en dólares se convierte cuando el cliente abre el enlace, y ese precio se mantiene 15 minutos.
 - Un pago está completo cuando llega al menos el 99.9% del monto. Si llega menos, aparece como pago parcial.
 - Un pedido puede tener hasta 25 artículos. Un enlace de más de unos 2,000 caracteres funciona, pero sin código QR.
-- Una dirección puede esperar un pago a la vez, porque dos no se podrían distinguir. Solana es la excepción.
+- Una dirección puede esperar un pago a la vez, porque dos no se podrían distinguir. Solana es la excepción.<!--api-->
 
-<!--api-->## API de pagos
+## API de pagos
 
 | | Gratis | Con licencia |
 |---|---|---|
 | Pagos, productos, avisos y tu propia apariencia | Sí | Sí |
 | Clientes con suscripción o créditos | 10 | Todos |
-| Informe mensual en tu propia moneda | No | Sí |
-<!--domains-->| Tu propia dirección web para la página de pago | No | Sí |
-<!--/domains--><!--payouts-->| Pagos a otros firmados hoy y enviados en su día | No | Sí |
-<!--/payouts-->| Los pagos terminados se guardan | 30 días | 365 días |
+| Informe mensual en tu propia moneda | No | Sí |<!--domains-->
+| Tu propia dirección web para la página de pago | No | Sí |<!--/domains--><!--payouts-->
+| Pagos a otros firmados hoy y enviados en su día | No | Sí |<!--/payouts-->
+| Los pagos terminados se guardan | 30 días | 365 días |
 
 Una clave no cuesta nada ni necesita cuenta. Cada clave puede hacer 200 pagos al día y tener 100 en espera al mismo
 tiempo; si vendes más, escribe a [soporte](/support). Una licencia dura unos meses: la pagas una vez y no se renueva. Sus
-precios están en [tu tienda](/shop) cuando las licencias están a la venta.
+precios están en [tu tienda](/shop) cuando las licencias están a la venta.<!--/api-->
 
-<!--/api-->## Lo que nunca pasa
+## Lo que nunca pasa
 
 - **No guardamos tu dinero.** No tienes un saldo con nosotros, ni día de retiro, ni nada que se pueda congelar.
 - **No podemos revertir un pago.** Un reembolso es un pago nuevo que envías tú.

@@ -49,8 +49,8 @@ receive a little more or less.
 ## Where to do it
 
 - [The swap page](/swap), in any browser.
-- [The app](/download) for Windows, Linux and Android, where the coins can arrive at a wallet you made there.
-<!--telegram-->- [The Telegram bot](/docs/telegram), without leaving the chat.
-<!--/telegram-->- [A widget on your own page](/docs/swap), if your visitors need swaps.
+- [The app](/download) for Windows, Linux and Android, where the coins can arrive at a wallet you made there.<!--telegram-->
+- [The Telegram bot](/docs/telegram), without leaving the chat.<!--/telegram-->
+- [A widget on your own page](/docs/swap), if your visitors need swaps.
 
 If you already have a verified account at an exchange, trading there can be cheaper for large amounts.

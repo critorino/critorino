@@ -49,8 +49,8 @@ recibir un poco más o un poco menos.
 ## Dónde hacerlo
 
 - [La página de cambios](/swap), en cualquier navegador.
-- [La app](/download) para Windows, Linux y Android, donde las monedas pueden llegar a una billetera que creaste ahí.
-<!--telegram-->- [El bot de Telegram](/docs/telegram), sin salir del chat.
-<!--/telegram-->- [Un widget en tu propia página](/docs/swap), si tus visitantes necesitan cambiar monedas.
+- [La app](/download) para Windows, Linux y Android, donde las monedas pueden llegar a una billetera que creaste ahí.<!--telegram-->
+- [El bot de Telegram](/docs/telegram), sin salir del chat.<!--/telegram-->
+- [Un widget en tu propia página](/docs/swap), si tus visitantes necesitan cambiar monedas.
 
 Si ya tienes una cuenta verificada en un exchange, puede salir más barato hacerlo ahí con montos grandes.

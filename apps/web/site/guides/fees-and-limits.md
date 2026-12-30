@@ -13,12 +13,12 @@ provider's own fee. This page has what each kind of payment costs, and every lim
 | By card, and they cover the fee | Nothing | The service fee, added to the total, and the card provider's fee |
 
 Before the customer leaves for the card provider's page, the checkout shows the card total, and the service fee if they
-cover it. The provider shows its own fee there, before they pay.
+cover it. The provider shows its own fee there, before they pay.<!--exchange-->
 
-<!--exchange-->Someone who buys crypto with a card or swaps coins for themselves sees one amount: what arrives, with every fee
-already taken out. Details lists them, Critorino's included, before they start.
+Someone who buys crypto with a card or swaps coins for themselves sees one amount: what arrives, with every fee
+already taken out. Details lists them, Critorino's included, before they start.<!--/exchange-->
 
-<!--/exchange-->Critorino earns from cards, conversions, card purchases and swaps. It earns nothing from a direct crypto payment.
+Critorino earns from cards, conversions, card purchases and swaps. It earns nothing from a direct crypto payment.
 
 ## A $100 sale
 
@@ -49,9 +49,10 @@ less, and a dollar or more less on small sales ([what we saw](/guides/card-payme
 | With another coin | Depends on the coin, and is shown before sending | $5,000 |
 | Card payment | From $2 to $20 or more, depending on the customer's country | $10,000 |
 
-<!--buy-->Buying crypto with a card starts at about 10 and goes up to about 15,000 in the buyer's currency.
-<!--/buy--><!--swap-->Swap limits change with each pair of coins and appear next to the rate.
-<!--/swap--><!--exchange-->The exchange service decides which countries it accepts.<!--/exchange-->
+<!--buy-->
+Buying crypto with a card starts at about 10 and goes up to about 15,000 in the buyer's currency.<!--/buy--><!--swap-->
+Swap limits change with each pair of coins and appear next to the rate.<!--/swap--><!--exchange-->
+The exchange service decides which countries it accepts.<!--/exchange-->
 
 ## Payment links
 
@@ -59,24 +60,24 @@ less, and a dollar or more less on small sales ([what we saw](/guides/card-payme
 - A dollar price is converted when the customer opens the link, and that price holds for 15 minutes.
 - A payment is complete when at least 99.9% of the amount has arrived. Less is shown as a partial payment.
 - An order can list up to 25 items. A link longer than about 2,000 characters still works but gets no QR code.
-- One address can wait for one payment at a time, because two could not be told apart. Solana is the exception.
+- One address can wait for one payment at a time, because two could not be told apart. Solana is the exception.<!--api-->
 
-<!--api-->## Payments API
+## Payments API
 
 | | Free | With a license |
 |---|---|---|
 | Payments, products, notices, your own look | Yes | Yes |
 | Customers with a subscription or credits | 10 | All of them |
-| Monthly report in your own money | No | Yes |
-<!--domains-->| Your own web address for the checkout | No | Yes |
-<!--/domains--><!--payouts-->| Payouts signed now and sent on their day | No | Yes |
-<!--/payouts-->| Finished payments are kept for | 30 days | 365 days |
+| Monthly report in your own money | No | Yes |<!--domains-->
+| Your own web address for the checkout | No | Yes |<!--/domains--><!--payouts-->
+| Payouts signed now and sent on their day | No | Yes |<!--/payouts-->
+| Finished payments are kept for | 30 days | 365 days |
 
 A key costs nothing and needs no account. Every key can make 200 payments a day and have 100 waiting at the same time; if
 you sell more, ask [support](/support). A license lasts a number of months: you pay once and nothing renews. Its prices
-are in [your shop](/shop) while licenses are on sale.
+are in [your shop](/shop) while licenses are on sale.<!--/api-->
 
-<!--/api-->## What never happens
+## What never happens
 
 - **We don't hold your money.** There is no balance with us, no payout day and nothing to freeze.
 - **We can't reverse a payment.** A refund is a new payment that you send.

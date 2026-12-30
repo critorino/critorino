@@ -12,7 +12,7 @@ several networks with almost nothing to maintain. We make Critorino, so check th
 | USDT | With a plugin: TRON, Ethereum, Polygon | Yes, adding the token's contract | Yes, on eight networks | Its pages don't say | TRON, Ethereum, BNB Smart Chain, Solana |
 | Monero | Community plugin | Yes | Yes | Planned | Yes. Your console sees the payments; you spend from a Monero wallet |
 | Server it asks for | 2 cores, 4 GB of memory, 50 GB, for Bitcoin alone | 1 GB of memory, 10 GB of disk | 2 cores, 6 GB of memory, 20 GB | 4 cores, 4 GB of memory, 30 GB | Any. The program uses about 10 MB of memory |
-| Store plugins | WooCommerce, Shopify | WooCommerce | WooCommerce, WHMCS, OpenCart, PrestaShop | Code libraries | <!--api-->WooCommerce, through our payments API<!--/api--><!--noapi-->None yet: a link goes in the store's manual payment method<!--/noapi--> |
+| Store plugins | WooCommerce, Shopify | WooCommerce | WooCommerce, WHMCS, OpenCart, PrestaShop | Code libraries | <!--api-->WooCommerce, through our payments API<!--/api--><!--noapi None yet: a link goes in the store's manual payment method--> |
 | Tells your server when paid | Yes | Yes | Yes | Yes | Not from your own copy<!--api-->. The [payments API](/api) does<!--/api--> |
 | Licence | MIT | MIT | GPL-3.0 | MIT | MIT |
 

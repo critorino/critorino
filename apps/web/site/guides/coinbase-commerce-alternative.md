@@ -22,8 +22,8 @@ no account.
   console does it for you.
 - **Coins:** BTC, ETH, BNB, SOL, USDC, USDT and XMR. Customers can also pay with other coins, and you receive USDT.
 - **Cards** are an option on the same link, for one service fee. The card provider may ask your customer for ID.
-- **Refunds** are payments you send back, as they were before.
-<!--api-->- **Webhooks:** the [payments API](/api) calls your server when money arrives. A key needs no account.
+- **Refunds** are payments you send back, as they were before.<!--api-->
+- **Webhooks:** the [payments API](/api) calls your server when money arrives. A key needs no account.
 <!--/api-->
 ## Move in three steps
 

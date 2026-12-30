@@ -99,11 +99,12 @@ const PROFILES = (process.env["CRITORINO_PROFILES"] ?? "").split(",").map((url) 
 const ACCOUNTS = [REPO_URL, TELEGRAM && `https://t.me/${TELEGRAM}`, NEWS, COMMUNITY, ...PROFILES].filter(Boolean);
 const strip = (html: string, tag: string, keep: boolean): string =>
   keep ? html.replace(new RegExp(`<!--/?${tag}-->`, "g"), "") : html.replace(new RegExp(`<!--${tag}-->[\\s\\S]*?<!--/${tag}-->`, "g"), "");
-/* Parts of pages and guides that exist only when their service or link does, written <!--api-->...<!--/api-->. */
+/* Parts of pages and guides that exist only when their service or link does, written <!--api-->...<!--/api-->.
+   In Markdown, what a copy without the API says goes inside the comment, <!--noapi ...-->, because GitHub shows these files as they are. */
 const optional = (text: string): string => ([
   ["buy", BUY], ["swap", SWAP], ["exchange", BUY || SWAP], ["api", API], ["noapi", !API],
   ["telegram", TELEGRAM !== ""], ["community", COMMUNITY !== ""], ["domains", DOMAINS], ["payouts", PAYOUTS], ["later", !API || !CARDS], ["source", REPO_URL !== ""],
-] as [string, boolean][]).reduce((result, [tag, keep]) => strip(result, tag, keep), text);
+] as [string, boolean][]).reduce((result, [tag, keep]) => strip(result, tag, keep), text).replace(/<!--noapi ([\s\S]*?)-->/g, (_, words: string) => (API ? "" : words));
 
 const LLMS_ASIDE = '<p class="doc-aside">For AI agents: <a href="/docs">every guide as Markdown</a>, or all of it in <a href="/llms-full.txt">/llms-full.txt</a>.</p>';
 

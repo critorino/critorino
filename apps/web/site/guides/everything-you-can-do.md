@@ -15,16 +15,16 @@ account, and the money goes to your own wallet. Here is the whole list, with a l
 - **[USDT](/guides/accept-usdt), USDC, BTC, ETH, SOL, BNB, TRX, POL and XMR**, on the networks you choose.
 - **[Invoices to a client abroad](/guides/invoice-in-usdc)**, with a message to copy.
 
-## Sell
+## Sell<!--api-->
 
-<!--api-->- **[A product page](/shop)** for a file, a code or a link. It takes the payment and hands over what you wrote.
-- **[Subscriptions and packs of credits](/guides/subscriptions-and-credits)** for an app, with no server of your own.
-<!--/api-->- **[WooCommerce, Shopify and other shops](/integrations#4-store-platforms)**.
-<!--api-->- **[Your name, color and logo on the checkout](/api)**, free.
+- **[A product page](/shop)** for a file, a code or a link. It takes the payment and hands over what you wrote.
+- **[Subscriptions and packs of credits](/guides/subscriptions-and-credits)** for an app, with no server of your own.<!--/api-->
+- **[WooCommerce, Shopify and other shops](/integrations#4-store-platforms)**.<!--api-->
+- **[Your name, color and logo on the checkout](/api)**, free.
 - **A month of payments as a spreadsheet**, free.
-<!--/api-->
+<!--/api--><!--swap-->
 
-<!--swap-->## Swap coins
+## Swap coins
 
 - **[About 3,000 coins and networks](/swap)**, with no account.
 - **[BTC to USDT](/guides/swap-btc-to-usdt)** and back.
@@ -37,26 +37,26 @@ account, and the money goes to your own wallet. Here is the whole list, with a l
 
 Critorino's part is 1%, already inside the amount you see. Most swaps ask for no ID, but
 [one that is flagged can](/guides/swap-crypto-without-kyc#when-they-can-ask-for-id).
-<!--/swap-->
+<!--/swap--><!--buy-->
 
-<!--buy-->## Buy crypto
+## Buy crypto
 
 - **[With a debit or credit card](/buy)**, sent to your own wallet. The card provider
   [usually asks for ID](/guides/buy-crypto-with-card-kyc). Critorino's part is 2%, already inside the amount you see.
 - **[A buying form on your own page](/docs/buy)**.
 <!--/buy-->
 
-## Manage your money
+## Manage your money<!--source-->
 
-<!--source-->- **[An app for Windows, Linux and Android](/download)**, free and open source.
-- **[A console on your own server](/open-source)**, with the same functions.
-<!--/source-->- **Watch your wallets** with public keys only, on eight networks.
+- **[An app for Windows, Linux and Android](/download)**, free and open source.
+- **[A console on your own server](/open-source)**, with the same functions.<!--/source-->
+- **Watch your wallets** with public keys only, on eight networks.
 - **Send, or collect many addresses into one.**
-- **Pay several people at once** from a list, and be reminded when it is due again.
-<!--api-->- **[Payouts you sign today and we send on their day](/api)**, in USDC, with a license.
-<!--/api-->
+- **Pay several people at once** from a list, and be reminded when it is due again.<!--api-->
+- **[Payouts you sign today and we send on their day](/api)**, in USDC, with a license.
+<!--/api--><!--telegram-->
 
-<!--telegram-->## In Telegram
+## In Telegram
 
 - **[Ask for a payment in any chat](/docs/telegram)**, and hear when it arrives.
 - **Sell a product, a subscription or credits**, swap and buy from the same bot.
@@ -64,10 +64,10 @@ Critorino's part is 1%, already inside the amount you see. Most swaps ask for no
 
 ## For apps and AI agents
 
-- **[One paragraph for your AI app builder](/guides/ai-app-builders)**, such as Lovable, Replit, Bolt or Cursor.
-<!--api-->- **[A payments API](/api)** with signed notices to your server, a practice mode, and a key without an account.
-- **Tools for assistants (MCP)**, for the same functions.
-<!--/api-->- **[A guide written for agents](/docs/agents)**, and every page as plain text.
+- **[One paragraph for your AI app builder](/guides/ai-app-builders)**, such as Lovable, Replit, Bolt or Cursor.<!--api-->
+- **[A payments API](/api)** with signed notices to your server, a practice mode, and a key without an account.
+- **Tools for assistants (MCP)**, for the same functions.<!--/api-->
+- **[A guide written for agents](/docs/agents)**, and every page as plain text.
 
 ## What we don't do
 

@@ -28,10 +28,10 @@ If your assistant works in a terminal, this teaches it the same and more: `npx s
 Two customers paying the same address at the same time can't be told apart. Ask your assistant for one of these:
 
 - **A few addresses**, and one per open order. Most wallets can create more.
-- **Solana**, where every link carries its own reference, so one address is enough.
-<!--api-->- **The payments API**, which hands out your addresses and tells your server who paid.<!--/api-->
+- **Solana**, where every link carries its own reference, so one address is enough.<!--api-->
+- **The payments API**, which hands out your addresses and tells your server who paid.<!--/api--><!--api-->
 
-<!--api-->## Subscriptions, credits and downloads
+## Subscriptions, credits and downloads
 
 To charge by the month or sell packs of credits, create a product in [your shop](/shop). It gives you a text like the
 one above, already filled in, and your app needs no server and no secret key.
@@ -92,9 +92,9 @@ This connection is for building. Your finished app calls the API itself, with th
 the page.
 
 With a key, an assistant can create, read and cancel payment requests and prepare purchases and swaps for a person to
-pay. It can't move your money, because the key gives no access to your wallet.
+pay. It can't move your money, because the key gives no access to your wallet.<!--/api-->
 
-<!--/api-->## Before you publish
+## Before you publish
 
 1. Open a link yourself and check the address, letter by letter.
 2. Pay a small amount and see it arrive in your wallet.

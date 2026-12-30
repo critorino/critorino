@@ -12,7 +12,7 @@ varias redes casi sin mantenimiento. Critorino es nuestro, así que compara la t
 | USDT | Con un complemento: TRON, Ethereum, Polygon | Sí, agregando el contrato del token | Sí, en ocho redes | Sus páginas no lo dicen | TRON, Ethereum, BNB Smart Chain, Solana |
 | Monero | Complemento de la comunidad | Sí | Sí | Planeado | Sí. Tu consola ve los pagos; gastas desde una billetera de Monero |
 | Servidor que pide | 2 núcleos, 4 GB de memoria, 50 GB, solo para Bitcoin | 1 GB de memoria, 10 GB de disco | 2 núcleos, 6 GB de memoria, 20 GB | 4 núcleos, 4 GB de memoria, 30 GB | Cualquiera. El programa usa unos 10 MB de memoria |
-| Complementos para tiendas | WooCommerce, Shopify | WooCommerce | WooCommerce, WHMCS, OpenCart, PrestaShop | Librerías de código | <!--api-->WooCommerce, con nuestra API de pagos<!--/api--><!--noapi-->Todavía ninguno: el enlace va en el pago manual de la tienda<!--/noapi--> |
+| Complementos para tiendas | WooCommerce, Shopify | WooCommerce | WooCommerce, WHMCS, OpenCart, PrestaShop | Librerías de código | <!--api-->WooCommerce, con nuestra API de pagos<!--/api--><!--noapi Todavía ninguno: el enlace va en el pago manual de la tienda--> |
 | Le avisa a tu servidor cuando pagan | Sí | Sí | Sí | Sí | No desde tu propia copia<!--api-->. La [API de pagos](/api) sí<!--/api--> |
 | Licencia | MIT | MIT | GPL-3.0 | MIT | MIT |
 

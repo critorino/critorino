@@ -1,11 +1,9 @@
 # Payments API
 
 One key and no account. Take crypto and card payments, sell subscriptions and credits, get a webhook when money
-arrives, and let your users buy or swap coins. The money goes straight to your own addresses.
+arrives, and let your users buy or swap coins. The money goes straight to your own addresses.<!--noapi **This copy of the site has no API connected.**-->
 
-<!--noapi-->**Status: in development.** It is not open to the public yet.
-
-<!--/noapi-->What your app can do with one key:
+What your app can do with one key:
 
 | | What your app gets | What it costs |
 |---|---|---|
@@ -17,11 +15,11 @@ arrives, and let your users buy or swap coins. The money goes straight to your o
 
 The API never holds your money and never asks for a private key or recovery phrase. It reports by
 webhook, by an events feed and over MCP. Payment links ([LINKS.md](./LINKS.md)) need no API at all;
-use this when your server or agent needs to know what happened.
+use this when your server or agent needs to know what happened.<!--api-->
 
-<!--api-->Everything here also has buttons: the same key opens [your shop](/shop), a page for people who do not write code.
+Everything here also has buttons: the same key opens [your shop](/shop), a page for people who do not write code.<!--/api-->
 
-<!--/api-->## What Critorino charges
+## What Critorino charges
 
 No monthly fee, no setup fee and no charge for a key. This is every fee there is, today:
 
@@ -33,9 +31,9 @@ No monthly fee, no setup fee and no charge for a key. This is every fee there is
 | Your user buys crypto with a card | **2%**, taken after the card provider's fee | The buyer, inside the estimate | The card provider's, the exchange's and the network's fees, inside the estimate |
 | Your user swaps coins | **1%** of the amount swapped | Your user, inside the estimate | The exchange's and the network's fees, inside the estimate |
 | Products, subscriptions, credits | **0%** | Nobody | Only the fee of the way your customer pays, from the rows above |
-| A refund you send | **0%** | Nobody | Your network's fee |
-<!--payouts-->| A payout on a later day | **0%** | Nobody | Nothing. We pay the network's fee. It needs a license |
-<!--/payouts-->| A [license](#limits-and-licenses), only if you want its extras | **$12** for 1 month, **$29** for 3, **$49** for 6, **$89** for 12 | You, once. Nothing renews | Nothing |
+| A refund you send | **0%** | Nobody | Your network's fee |<!--payouts-->
+| A payout on a later day | **0%** | Nobody | Nothing. We pay the network's fee. It needs a license |<!--/payouts-->
+| A [license](#limits-and-licenses), only if you want its extras | **$12** for 1 month, **$29** for 3, **$49** for 6, **$89** for 12 | You, once. Nothing renews | Nothing |
 
 On a $100 sale:
 
@@ -606,10 +604,10 @@ Everything you need to take payments and sell is free. A license adds work the s
 |---|---|---|
 | Crypto payments, cards, products, notices, brand, spreadsheet | Yes | Yes |
 | Customers with a subscription or credits at the same time | 10 | All of them |
-| Monthly report in your own money | No | Yes |
-<!--domains-->| Your own web address for the checkout | No | Yes |
-<!--/domains--><!--payouts-->| Payouts signed now and sent on their day | No | Yes |
-<!--/payouts-->| Finished payments and their events kept | 30 days | 365 days |
+| Monthly report in your own money | No | Yes |<!--domains-->
+| Your own web address for the checkout | No | Yes |<!--/domains--><!--payouts-->
+| Payouts signed now and sent on their day | No | Yes |<!--/payouts-->
+| Finished payments and their events kept | 30 days | 365 days |
 
 These limits protect the service and are the same for every key: 200 new payments a day, 100 open at once, 100 swaps and purchases a day
 that nobody has paid, and 120 requests a minute that change something (600 that read). Without a key, each connection can start 30 sales a minute. `GET /api/v1/merchant` returns the current numbers. If your shop sells more,

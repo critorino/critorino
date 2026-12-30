@@ -197,7 +197,7 @@ function writeDocPages(): void {
 }
 /* Without a contact of its own, a site answers through its Telegram bot, where a message is a private ticket, or its group. */
 const CONTACT = process.env["CRITORINO_CONTACT"] || (TELEGRAM ? `https://t.me/${TELEGRAM}` : COMMUNITY);
-const LEGAL_UPDATED = "2026-12-23";
+const LEGAL_UPDATED = "2026-12-30";
 const OPERATOR = operatorFrom(process.env, CONTACT);
 
 const FDROID = /^https:\/\/f-droid\.org\/[\w./-]+$/.exec(process.env["CRITORINO_FDROID_URL"] ?? "")?.[0] ?? "";

@@ -20,6 +20,7 @@ and we handle it for the shop under the [data processing terms](/data-processing
 | Pay with another coin | The coin, the amounts, the status and the transaction | To follow the conversion | 7 days |
 | Buy crypto or swap | The coin, the amounts, the status, the deposit address of a swap and the transaction | To follow it and to help you if it fails | 14 days |
 | Open a support ticket | The topic, the reference, your messages and, if you write it, your email | To answer you | 90 days after the last message |
+| Write us an email | Your address and what you send | To answer you | While we need it for your matter. You can ask us to delete it sooner |
 | Use the API, a shop or the bot | What sections 4 and 5 say | To give you the service | What sections 4 and 5 say |
 | Visit a page of this site | One more in the count of that page for the day, and of the site you came from. No IP address, no identifier and nothing about your device. Payment and product pages are not counted | To know which pages are useful | 400 days, only as totals |
 | Visit any page | A connection log: IP address, time, page and result | To keep the service safe and find faults | Up to 7 days on servers of our own. Our hosting provider keeps its own log under its policy |
@@ -93,6 +94,7 @@ Telegram sees and keeps these chats under its own privacy policy, and they are n
 | Public price services | Your IP address | Our own prices are not available |
 | The site that hosts a product's picture | Your IP address | The seller added a picture |
 | Our hosting provider, today Cloudflare | Everything that passes through our servers | Always |
+| Our email provider, today Zoho | The emails you send us and our answers | You write to one of our addresses |
 | Telegram | The messages of the bot and the notices | You use the bot or link a chat |
 | Courts and authorities | What they ask for, if we have it | The law obliges us |
 
@@ -128,7 +130,7 @@ and swaps.
 
 ## 10. Other countries
 
-Our hosting provider, Telegram, the card provider and the exchange service work in several countries, the United States among them, and
+Our hosting and email providers, Telegram, the card provider and the exchange service work in several countries, the United States among them, and
 your data can be handled there. Where the law asks for it, we use the standard contract clauses of the European Commission or another
 guarantee that the law accepts. By using those services you authorise this.
 
@@ -157,5 +159,7 @@ The service is not for people under 18, and we do not knowingly keep their data.
 
 We publish each new version here with its date. If it changes what we keep or who receives it, we say so on this site before it
 applies. We keep data only for the times written here.
+
+On December 30, 2026 we added the emails that people send us, and the provider that stores them.
 
 People in California: we do not sell or share personal information, and there is no tracking for a "Do Not Track" signal to stop.

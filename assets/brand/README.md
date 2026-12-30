@@ -12,7 +12,8 @@ rings are also the two letters "o" in the name.
 | [avatar-1024.png](./avatar-1024.png) | Profile pictures. The site or app cuts its own shape |
 | [banner.svg](./banner.svg) | A wide header |
 
-The picture shown when a page is shared is [`share.png`](../../apps/web/public/icons/share.png), 1200 by 630.
+The picture shown when a page is shared is [`share.png`](../../apps/web/public/icons/share.png), 1200 by 630. Emails use
+[`logo-email.png`](../../apps/web/public/icons/logo-email.png), the logo on ink at twice its size, because mail programs do not draw SVG.
 
 ## Rules
 

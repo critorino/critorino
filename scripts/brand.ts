@@ -417,6 +417,7 @@ const FILES: Record<string, string | Buffer> = {
   "apps/web/public/icons/icon-maskable-512.png": fullPng(512, 0.8),
   "apps/web/public/icons/apple-touch-icon.png": fullPng(180, 0.92),
   "apps/web/public/icons/share.png": posterPng(1200, 630),
+  "apps/web/public/icons/logo-email.png": png(Math.ceil(LOGO_WIDTH * 2), 64, scaled(logo(PAPER, LIME), 2, 0), INK),
   "fastlane/metadata/android/en-US/images/icon.png": fullPng(512, 0.84),
   "fastlane/metadata/android/en-US/images/featureGraphic.png": posterPng(1024, 500),
   "integrations/woocommerce/assets/banner-1544x500.png": posterPng(1544, 500),

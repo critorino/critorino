@@ -20,6 +20,7 @@ manejamos por ella según los [términos de tratamiento de datos](/data-processi
 | Pagas con otra moneda | La moneda, los montos, el estado y la transacción | Para seguir la conversión | 7 días |
 | Compras cripto o cambias | La moneda, los montos, el estado, la dirección de depósito de un cambio y la transacción | Para seguirlo y ayudarte si falla | 14 días |
 | Abres un caso de soporte | El tema, la referencia, tus mensajes y, si lo escribes, tu correo | Para responderte | 90 días después del último mensaje |
+| Nos escribes un correo | Tu dirección y lo que envías | Para responderte | Mientras lo necesitemos para tu asunto. Puedes pedirnos que lo borremos antes |
 | Usas la API, una tienda o el bot | Lo que dicen las secciones 4 y 5 | Para darte el servicio | Lo que dicen las secciones 4 y 5 |
 | Visitas una página de este sitio | Una más en la cuenta de esa página ese día, y del sitio del que vienes. Sin dirección IP, sin identificador y sin nada de tu dispositivo. Las páginas de pago y de productos no se cuentan | Para saber qué páginas sirven | 400 días, solo como totales |
 | Visitas cualquier página | Un registro de la conexión: dirección IP, hora, página y resultado | Para cuidar el servicio y encontrar fallas | Hasta 7 días en servidores propios. Nuestro proveedor de alojamiento lleva su propio registro según su política |
@@ -94,6 +95,7 @@ Telegram ve y conserva esos chats según su propia política de privacidad, y no
 | Servicios públicos de precios | Tu dirección IP | Nuestros propios precios no están disponibles |
 | El sitio que aloja la foto de un producto | Tu dirección IP | Quien vende agregó una foto |
 | Nuestro proveedor de alojamiento, hoy Cloudflare | Todo lo que pasa por nuestros servidores | Siempre |
+| Nuestro proveedor de correo, hoy Zoho | Los correos que nos envías y nuestras respuestas | Escribes a una de nuestras direcciones |
 | Telegram | Los mensajes del bot y los avisos | Usas el bot o vinculas un chat |
 | Jueces y autoridades | Lo que pidan, si lo tenemos | La ley nos obliga |
 
@@ -128,7 +130,7 @@ Si usas tu propia copia del software, lo que guarda es tuyo y no lo vemos. Usa n
 
 ## 10. Otros países
 
-Nuestro proveedor de alojamiento, Telegram, el proveedor de tarjetas y el servicio de cambio trabajan en varios países, entre ellos Estados
+Nuestros proveedores de alojamiento y de correo, Telegram, el proveedor de tarjetas y el servicio de cambio trabajan en varios países, entre ellos Estados
 Unidos, y tus datos pueden manejarse allí. Donde la ley lo pide, usamos las cláusulas contractuales tipo de la Comisión Europea u otra garantía
 que la ley acepte. Al usar esos servicios autorizas esto.
 
@@ -158,5 +160,7 @@ El servicio no es para menores de 18 años, y no guardamos sus datos a sabiendas
 
 Publicamos aquí cada versión nueva con su fecha. Si cambia qué guardamos o quién lo recibe, lo decimos en este sitio antes de que se aplique.
 Conservamos los datos solo durante los tiempos escritos aquí.
+
+El 30 de diciembre de 2026 agregamos los correos que las personas nos envían y el proveedor que los guarda.
 
 Personas en California: no vendemos ni compartimos información personal, y no hay rastreo que una señal de "No rastrear" tenga que detener.

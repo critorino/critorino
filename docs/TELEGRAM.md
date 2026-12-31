@@ -1,7 +1,14 @@
-# Get paid in Telegram
+# A Telegram bot to get paid, swap and buy crypto
 
-Ask for a crypto payment inside any Telegram chat, and hear about it when the money arrives. No
-account and no KYC for sellers. The money goes straight to your own wallet; the bot never holds it.
+Ask for a crypto payment inside any Telegram chat, change one coin for another, or buy crypto with a card. You
+don't open an account. What you are paid goes straight to your own wallet; the bot never holds it.
+
+| In the bot | Will you be asked for ID? |
+|---|---|
+| Get paid in crypto | No |
+| Get paid by card | Not you. The card provider may ask your customer |
+| Swap one coin for another | Usually not. If a swap is flagged in its review, you may be asked |
+| Buy crypto with a card | The card provider may ask you, so don't count on buying without KYC |
 
 The official bot and community group are linked from the [support page](/support). Any other account
 using our name is not us.
@@ -41,7 +48,7 @@ It writes to you when money is arriving and when it is confirmed, and also when 
 over, late or not at all. It checks about once a minute. **My requests** also sends you a month of them as
 a spreadsheet file.
 
-## Swap, buy, and card payments
+## Buy crypto, swap and take cards
 
 The exchange service decides which countries and people it accepts, and can hold an order while it checks.
 

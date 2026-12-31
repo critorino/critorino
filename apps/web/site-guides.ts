@@ -253,6 +253,25 @@ export const GUIDES: readonly Guide[] = [
     },
   },
   {
+    slug: "what-is-critorino",
+    icon: "store",
+    checked: "2026-12-31",
+    action: FIRST_LINK,
+    related: ["everything-you-can-do", "is-critorino-safe", "fees-and-limits"],
+    en: {
+      label: "What is Critorino?",
+      summary: "What it does, what it costs, what it is not, and how to know that you are on the right site.",
+      title: "What is Critorino? Crypto and card payments to your wallet",
+      description: "Critorino is free, open-source software to get paid in crypto or by card into your own wallet. What it does, what it costs and what it is not.",
+    },
+    es: {
+      label: "¿Qué es Critorino?",
+      summary: "Qué hace, cuánto cuesta, qué no es y cómo saber que estás en el sitio correcto.",
+      title: "¿Qué es Critorino? Cobra en cripto o con tarjeta",
+      description: "Critorino es un programa gratis y de código abierto para cobrar en cripto o con tarjeta, directo en tu billetera. Qué hace, cuánto cuesta y qué no es.",
+    },
+  },
+  {
     slug: "is-critorino-safe",
     icon: "shield",
     checked: "2026-12-27",

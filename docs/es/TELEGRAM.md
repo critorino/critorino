@@ -1,7 +1,14 @@
-# Cobra en Telegram
+# Bot de Telegram para comprar, cambiar y cobrar en cripto
 
-Pide un pago en cripto dentro de cualquier chat de Telegram y entérate cuando llegue el dinero. Sin
-cuenta y sin KYC para quien vende. El dinero va directo a tu billetera; el bot nunca lo tiene.
+Compra cripto con tarjeta, cambia una moneda por otra o pide un pago dentro de cualquier chat de Telegram. No abres una
+cuenta. Lo que te pagan va directo a tu billetera; el bot nunca lo tiene.
+
+| En el bot | ¿Te piden un documento? |
+|---|---|
+| Comprar cripto con tarjeta | El proveedor de tarjetas puede pedírtelo, así que no cuentes con comprar sin KYC |
+| Cambiar una moneda por otra | Normalmente no. Si un cambio queda marcado en la revisión, pueden pedírtelo |
+| Cobrar en cripto | No |
+| Cobrar con tarjeta | A ti no. El proveedor puede pedírselo a tu cliente |
 
 El bot y el grupo oficiales están enlazados en la [página de soporte](/support). Cualquier otra cuenta que
 use nuestro nombre no somos nosotros.
@@ -41,7 +48,7 @@ Te escribe cuando el dinero está llegando y cuando se confirma, y también cuan
 de más, tarde o no llegó. Revisa más o menos una vez por minuto. **Mis cobros** también te envía un mes de
 cobros como archivo para una hoja de cálculo.
 
-## Cambiar, comprar y pagos con tarjeta
+## Comprar cripto, cambiar y aceptar tarjetas
 
 El servicio de cambio decide qué países y personas acepta, y puede retener una operación mientras la revisa.
 
